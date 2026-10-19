@@ -1,0 +1,3 @@
+tags:
+  # Drift tests against native sqlite. See docs/DECISIONS.md for when they are excluded.
+  db: {}

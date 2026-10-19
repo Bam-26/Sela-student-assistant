@@ -1,17 +1,9 @@
-# sela
+# Sela
 
-A new Flutter project.
+A friendly personal assistant for university students. One input box, one "Today" timeline:
+type like you'd text a friend and Sela files it as a task, event, note, someday plan or
+expense. Your class timetable understands cancelled and replacement classes, a custom
+calendar shows your weeks, and Sela points out free gaps you can actually use.
+Local-first, free, English + Bahasa Indonesia.
 
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Built incrementally — see `docs/` for the spec, architecture, design and build log.
