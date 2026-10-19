@@ -25,7 +25,9 @@ void main() {
   });
 
   testWidgets('Today greets the user by the saved name', (tester) async {
-    final data = FakeData(settings: const AppSettings(name: 'Bea', onboardingDone: true));
+    final data = FakeData(
+      settings: const AppSettings(name: 'Bea', onboardingDone: true),
+    );
     await pumpSelaApp(tester, data: data);
     await tester.pump();
     expect(find.textContaining('Bea'), findsOneWidget);

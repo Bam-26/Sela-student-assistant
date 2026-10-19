@@ -488,4 +488,202 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsCurrency => 'Mata uang';
+
+  @override
+  String weekLabel(int week, String day) {
+    return 'Minggu $week · $day';
+  }
+
+  @override
+  String freeSlot(String range, String duration) {
+    return 'Kosong $range · $duration';
+  }
+
+  @override
+  String durationMinutes(int m) {
+    return '$m mnt';
+  }
+
+  @override
+  String durationHours(int h) {
+    return '$h jam';
+  }
+
+  @override
+  String durationHoursMinutes(int h, int m) {
+    return '$h jam $m mnt';
+  }
+
+  @override
+  String get badgeCancelled => 'Batal';
+
+  @override
+  String get badgeMoved => 'Pindah';
+
+  @override
+  String get badgeReplacement => 'Pengganti';
+
+  @override
+  String get badgeRoomChanged => 'Ganti ruang';
+
+  @override
+  String movedTo(String when) {
+    return 'Pindah ke $when';
+  }
+
+  @override
+  String movedFrom(String when) {
+    return 'Pindahan dari $when';
+  }
+
+  @override
+  String roomChangedFrom(String venue) {
+    return 'Biasanya $venue';
+  }
+
+  @override
+  String get nowLabel => 'Sekarang';
+
+  @override
+  String get dueSoonTitle => 'Segera tenggat';
+
+  @override
+  String get unscheduledTitle => 'Hari ini, belum dijadwalkan';
+
+  @override
+  String get dueToday => 'Hari ini';
+
+  @override
+  String get dueTomorrow => 'Besok';
+
+  @override
+  String get dueOverdue => 'Lewat tenggat';
+
+  @override
+  String get inputHint => 'Cerita apa saja ke Sela…';
+
+  @override
+  String get itemAddTitle => 'Tambah sesuatu';
+
+  @override
+  String get itemEditTitle => 'Ubah';
+
+  @override
+  String get typeTask => 'Tugas';
+
+  @override
+  String get typeEvent => 'Acara';
+
+  @override
+  String get typeNote => 'Catatan';
+
+  @override
+  String get typeSomeday => 'Nanti';
+
+  @override
+  String get labelTitle => 'Judul';
+
+  @override
+  String get labelBody => 'Detail (opsional)';
+
+  @override
+  String get labelTags => 'Tag (opsional)';
+
+  @override
+  String get labelTagsHint => 'mis. fyp, bacaan';
+
+  @override
+  String get labelEstimate => 'Kira-kira butuh berapa lama?';
+
+  @override
+  String get estimateNone => 'Belum tahu';
+
+  @override
+  String get labelNoDate => 'Tanpa tanggal';
+
+  @override
+  String get labelPickDate => 'Pilih tanggal';
+
+  @override
+  String get labelSetTime => 'Di jam tertentu';
+
+  @override
+  String get labelClearDate => 'Hapus tanggal';
+
+  @override
+  String get errorEventNeedsTime => 'Acara perlu tanggal dan jam mulai.';
+
+  @override
+  String get actionAdd => 'Tambah';
+
+  @override
+  String get actionMoveTomorrow => 'Pindah ke besok';
+
+  @override
+  String get actionMoveSomeday => 'Pindah ke Nanti';
+
+  @override
+  String get actionMarkDone => 'Tandai selesai';
+
+  @override
+  String get actionMarkUndone => 'Tandai belum selesai';
+
+  @override
+  String get msgMovedTomorrow => 'Dipindah ke besok';
+
+  @override
+  String get msgMovedSomeday => 'Disimpan untuk nanti';
+
+  @override
+  String get msgDeleted => 'Dihapus';
+
+  @override
+  String get msgDone => 'Selesai — mantap!';
+
+  @override
+  String get emptyTodayAction => 'Tambah sesuatu';
+
+  @override
+  String get somedayAdd => 'Tambah ide';
+
+  @override
+  String get somedayPromote => 'Jadikan tugas…';
+
+  @override
+  String get somedayPromoteHelp => 'Mau dikerjakan kapan?';
+
+  @override
+  String somedayPromoted(String date) {
+    return 'Sekarang jadi tugas untuk $date';
+  }
+
+  @override
+  String get notesSearchHint => 'Cari catatan atau #tag';
+
+  @override
+  String get notesNoResults => 'Tidak ada catatan yang cocok.';
+
+  @override
+  String get noteNew => 'Catatan baru';
+
+  @override
+  String get notePreview => 'Pratinjau';
+
+  @override
+  String get noteWrite => 'Tulis';
+
+  @override
+  String get noteBodyHint => 'Tulis di sini — bisa pakai markdown';
+
+  @override
+  String get noteUntitled => 'Tanpa judul';
+
+  @override
+  String get noteDeleteConfirm => 'Hapus catatan ini?';
+
+  @override
+  String get noteEmptyPreview => 'Belum ada yang bisa dipratinjau.';
+
+  @override
+  String get actionUndo => 'Urungkan';
 }

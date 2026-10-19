@@ -2,66 +2,158 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/format.dart';
 import '../../../core/greeting.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/sela_mascot.dart';
+import '../../../domain/engines/timeline_builder.dart';
+import '../../../domain/entities/time_types.dart';
+import '../../items/widgets/item_editor_sheet.dart';
+import '../providers.dart';
+import '../widgets/day_timeline.dart';
+import '../widgets/today_sections.dart';
 
-/// Today tab. For now: greeting header + empty state.
+/// Today tab (SPEC F2): header, timeline, due soon, unscheduled, input bar.
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final now = ref.watch(clockProvider).now();
+    final now = ref.watch(nowProvider);
+    final today = LocalDate.fromDateTime(now);
     final mood = SelaMood.forTime(now);
-    final name = ref.watch(settingsProvider).value?.name;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final text = Theme.of(context).textTheme;
-    final t = SelaTokens.of(context);
+    final day = ref.watch(dayTimelineProvider(today));
+
+    void add() => showItemEditor(context, date: today);
 
     return Scaffold(
       body: SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                SelaSpacing.xl,
-                SelaSpacing.xl,
-                SelaSpacing.xl,
-                0,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          greetingFor(l10n, now, name: name),
-                          style: text.titleMedium?.copyWith(color: t.inkMuted),
-                        ),
-                        const SizedBox(height: SelaSpacing.xs),
-                        Text(
-                          DateFormat.MMMMEEEEd(locale).format(now),
-                          style: text.displaySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                  SelaMascot(mood: mood, size: SelaMascotSize.card),
-                ],
-              ),
-            ),
             Expanded(
-              child: EmptyState(message: l10n.emptyToday, mood: mood),
+              child: RefreshIndicator(
+                onRefresh: () async => ref.read(nowProvider.notifier).refresh(),
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(
+                    SelaSpacing.lg,
+                    SelaSpacing.xl,
+                    SelaSpacing.lg,
+                    SelaSpacing.xl,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _Header(
+                        now: now,
+                        mood: mood,
+                        week: day.value?.academicWeek,
+                      ),
+                      const SizedBox(height: SelaSpacing.xl),
+                      if (day.value case final data?)
+                        ..._content(context, data, mood, add)
+                      else if (day.isLoading)
+                        const Center(child: CircularProgressIndicator()),
+                    ],
+                  ),
+                ),
+              ),
             ),
+            SelaInputBar(onOpen: add, mood: mood),
           ],
         ),
+      ),
+    );
+  }
+
+  List<Widget> _content(
+    BuildContext context,
+    DayTimelineData data,
+    SelaMood mood,
+    VoidCallback add,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final unscheduled = unscheduledToday(data.items, data.date);
+    final shown = {for (final i in unscheduled) i.id};
+    final due = [
+      for (final i in dueSoon(data.items, data.now))
+        if (!shown.contains(i.id)) i,
+    ];
+    if (!data.hasScheduled && due.isEmpty && unscheduled.isEmpty) {
+      return [
+        EmptyState(
+          message: l10n.emptyToday,
+          mood: mood,
+          action: FilledButton.tonalIcon(
+            onPressed: add,
+            icon: const Icon(Icons.add),
+            label: Text(l10n.emptyTodayAction),
+          ),
+        ),
+      ];
+    }
+    return [
+      DayTimeline(date: data.date, entries: data.entries, now: data.now),
+      if (due.isNotEmpty) ...[
+        SectionTitle(l10n.dueSoonTitle),
+        DueSoonRow(items: due, now: data.now),
+      ],
+      if (unscheduled.isNotEmpty) ...[
+        SectionTitle(l10n.unscheduledTitle),
+        UnscheduledList(items: unscheduled),
+      ],
+    ];
+  }
+}
+
+class _Header extends ConsumerWidget {
+  const _Header({required this.now, required this.mood, this.week});
+
+  final DateTime now;
+  final SelaMood mood;
+  final int? week;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final name = ref.watch(settingsProvider).value?.name;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final text = Theme.of(context).textTheme;
+    final t = SelaTokens.of(context);
+    final w = week;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: SelaSpacing.sm),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  greetingFor(l10n, now, name: name),
+                  style: text.titleMedium?.copyWith(color: t.inkMuted),
+                ),
+                const SizedBox(height: SelaSpacing.xs),
+                Text(
+                  DateFormat.MMMMd(locale).format(now),
+                  style: text.displaySmall,
+                ),
+                const SizedBox(height: SelaSpacing.xs),
+                Text(
+                  w == null
+                      ? Fmt.weekday(context, now.weekday, short: false)
+                      : l10n.weekLabel(w, Fmt.weekday(context, now.weekday)),
+                  key: const ValueKey('weekLabel'),
+                  style: text.labelLarge?.copyWith(color: t.brand),
+                ),
+              ],
+            ),
+          ),
+          SelaMascot(mood: mood, size: SelaMascotSize.card),
+        ],
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../features/calendar/screens/calendar_screen.dart';
 import '../features/money/screens/money_screen.dart';
 import '../features/more/screens/more_screen.dart';
+import '../features/notes/screens/note_editor_screen.dart';
 import '../features/notes/screens/notes_screen.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
 import '../features/rules/screens/rules_screen.dart';
@@ -33,7 +34,10 @@ abstract final class AppRoutes {
   /// Shown while settings load, before the onboarding gate can decide.
   static const splash = '/splash';
 
+  static const newNote = '/more/notes/new';
+
   static String course(String id) => '/more/timetable/course/$id';
+  static String note(String id) => '/more/notes/$id';
 }
 
 /// Whether onboarding is finished: null while unknown (settings loading).
@@ -104,6 +108,17 @@ GoRouter createRouter({
                 GoRoute(
                   path: 'notes',
                   builder: (context, state) => const NotesScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'new',
+                      builder: (context, state) => const NoteEditorScreen(),
+                    ),
+                    GoRoute(
+                      path: ':id',
+                      builder: (context, state) =>
+                          NoteEditorScreen(noteId: state.pathParameters['id']),
+                    ),
+                  ],
                 ),
                 GoRoute(
                   path: 'rules',

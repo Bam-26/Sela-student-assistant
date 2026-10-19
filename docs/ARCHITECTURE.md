@@ -65,6 +65,7 @@ lib/
   features/
     onboarding/  today/  calendar/  schedule/  input/  suggestions/
     notes/  someday/  money/  rules/  briefing/  settings/
+    items/  (shared item UI: add/edit sheet, long-press menu, swipe-to-done, providers)
       (each: screens/, widgets/, providers.dart)
 test/
   domain/ … unit tests mirroring lib/domain

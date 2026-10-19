@@ -490,4 +490,202 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsCurrency => 'Currency';
+
+  @override
+  String weekLabel(int week, String day) {
+    return 'Week $week · $day';
+  }
+
+  @override
+  String freeSlot(String range, String duration) {
+    return 'Free $range · $duration';
+  }
+
+  @override
+  String durationMinutes(int m) {
+    return '${m}m';
+  }
+
+  @override
+  String durationHours(int h) {
+    return '${h}h';
+  }
+
+  @override
+  String durationHoursMinutes(int h, int m) {
+    return '${h}h ${m}m';
+  }
+
+  @override
+  String get badgeCancelled => 'Cancelled';
+
+  @override
+  String get badgeMoved => 'Moved';
+
+  @override
+  String get badgeReplacement => 'Replacement';
+
+  @override
+  String get badgeRoomChanged => 'Room changed';
+
+  @override
+  String movedTo(String when) {
+    return 'Moved to $when';
+  }
+
+  @override
+  String movedFrom(String when) {
+    return 'Moved from $when';
+  }
+
+  @override
+  String roomChangedFrom(String venue) {
+    return 'Usually $venue';
+  }
+
+  @override
+  String get nowLabel => 'Now';
+
+  @override
+  String get dueSoonTitle => 'Due soon';
+
+  @override
+  String get unscheduledTitle => 'Unscheduled today';
+
+  @override
+  String get dueToday => 'Today';
+
+  @override
+  String get dueTomorrow => 'Tomorrow';
+
+  @override
+  String get dueOverdue => 'Overdue';
+
+  @override
+  String get inputHint => 'Tell Sela anything…';
+
+  @override
+  String get itemAddTitle => 'Add something';
+
+  @override
+  String get itemEditTitle => 'Edit';
+
+  @override
+  String get typeTask => 'Task';
+
+  @override
+  String get typeEvent => 'Event';
+
+  @override
+  String get typeNote => 'Note';
+
+  @override
+  String get typeSomeday => 'Someday';
+
+  @override
+  String get labelTitle => 'Title';
+
+  @override
+  String get labelBody => 'Details (optional)';
+
+  @override
+  String get labelTags => 'Tags (optional)';
+
+  @override
+  String get labelTagsHint => 'e.g. fyp, reading';
+
+  @override
+  String get labelEstimate => 'How long will it take?';
+
+  @override
+  String get estimateNone => 'Not sure';
+
+  @override
+  String get labelNoDate => 'No date';
+
+  @override
+  String get labelPickDate => 'Pick a date';
+
+  @override
+  String get labelSetTime => 'At a set time';
+
+  @override
+  String get labelClearDate => 'Remove date';
+
+  @override
+  String get errorEventNeedsTime => 'Events need a date and start time.';
+
+  @override
+  String get actionAdd => 'Add';
+
+  @override
+  String get actionMoveTomorrow => 'Move to tomorrow';
+
+  @override
+  String get actionMoveSomeday => 'Move to Someday';
+
+  @override
+  String get actionMarkDone => 'Mark done';
+
+  @override
+  String get actionMarkUndone => 'Mark not done';
+
+  @override
+  String get msgMovedTomorrow => 'Moved to tomorrow';
+
+  @override
+  String get msgMovedSomeday => 'Saved for someday';
+
+  @override
+  String get msgDeleted => 'Deleted';
+
+  @override
+  String get msgDone => 'Done — nice one!';
+
+  @override
+  String get emptyTodayAction => 'Add something';
+
+  @override
+  String get somedayAdd => 'Add an idea';
+
+  @override
+  String get somedayPromote => 'Make it a task…';
+
+  @override
+  String get somedayPromoteHelp => 'When do you want to do it?';
+
+  @override
+  String somedayPromoted(String date) {
+    return 'Now a task for $date';
+  }
+
+  @override
+  String get notesSearchHint => 'Search notes or #tag';
+
+  @override
+  String get notesNoResults => 'No notes match that.';
+
+  @override
+  String get noteNew => 'New note';
+
+  @override
+  String get notePreview => 'Preview';
+
+  @override
+  String get noteWrite => 'Write';
+
+  @override
+  String get noteBodyHint => 'Write here — markdown works';
+
+  @override
+  String get noteUntitled => 'Untitled';
+
+  @override
+  String get noteDeleteConfirm => 'Delete this note?';
+
+  @override
+  String get noteEmptyPreview => 'Nothing to preview yet.';
+
+  @override
+  String get actionUndo => 'Undo';
 }

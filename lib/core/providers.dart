@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -24,6 +26,44 @@ import 'clock.dart';
 
 /// The app-wide clock. Override in tests with a `FakeClock`.
 final clockProvider = Provider<Clock>((ref) => const SystemClock());
+
+/// "Now", refreshed at every minute boundary so time-based views (the
+/// timeline's now-line, free slots) recompute. Reads [clockProvider].
+final nowProvider = NotifierProvider<NowNotifier, DateTime>(NowNotifier.new);
+
+class NowNotifier extends Notifier<DateTime> {
+  Timer? _timer;
+
+  @override
+  DateTime build() {
+    final clock = ref.watch(clockProvider);
+    ref.onDispose(() => _timer?.cancel());
+    final now = clock.now();
+    _schedule(clock, now);
+    return now;
+  }
+
+  void _schedule(Clock clock, DateTime now) {
+    _timer?.cancel();
+    final untilNextMinute = Duration(
+      seconds: 60 - now.second,
+      milliseconds: -now.millisecond,
+    );
+    _timer = Timer(untilNextMinute, () {
+      final next = clock.now();
+      state = next;
+      _schedule(clock, next);
+    });
+  }
+
+  /// Re-reads the clock now (pull to refresh).
+  void refresh() {
+    final clock = ref.read(clockProvider);
+    final now = clock.now();
+    state = now;
+    _schedule(clock, now);
+  }
+}
 
 /// Creates ids for new entities (UUID v4). Override in tests for stable ids.
 final idGeneratorProvider = Provider<String Function()>(

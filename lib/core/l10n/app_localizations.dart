@@ -925,6 +925,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Currency'**
   String get settingsCurrency;
+
+  /// No description provided for @weekLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week} · {day}'**
+  String weekLabel(int week, String day);
+
+  /// No description provided for @freeSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Free {range} · {duration}'**
+  String freeSlot(String range, String duration);
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{m}m'**
+  String durationMinutes(int m);
+
+  /// No description provided for @durationHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{h}h'**
+  String durationHours(int h);
+
+  /// No description provided for @durationHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{h}h {m}m'**
+  String durationHoursMinutes(int h, int m);
+
+  /// No description provided for @badgeCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get badgeCancelled;
+
+  /// No description provided for @badgeMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved'**
+  String get badgeMoved;
+
+  /// No description provided for @badgeReplacement.
+  ///
+  /// In en, this message translates to:
+  /// **'Replacement'**
+  String get badgeReplacement;
+
+  /// No description provided for @badgeRoomChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Room changed'**
+  String get badgeRoomChanged;
+
+  /// No description provided for @movedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {when}'**
+  String movedTo(String when);
+
+  /// No description provided for @movedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved from {when}'**
+  String movedFrom(String when);
+
+  /// No description provided for @roomChangedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually {venue}'**
+  String roomChangedFrom(String venue);
+
+  /// No description provided for @nowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get nowLabel;
+
+  /// No description provided for @dueSoonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Due soon'**
+  String get dueSoonTitle;
+
+  /// No description provided for @unscheduledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unscheduled today'**
+  String get unscheduledTitle;
+
+  /// No description provided for @dueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dueToday;
+
+  /// No description provided for @dueTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get dueTomorrow;
+
+  /// No description provided for @dueOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get dueOverdue;
+
+  /// No description provided for @inputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell Sela anything…'**
+  String get inputHint;
+
+  /// No description provided for @itemAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add something'**
+  String get itemAddTitle;
+
+  /// No description provided for @itemEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get itemEditTitle;
+
+  /// No description provided for @typeTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get typeTask;
+
+  /// No description provided for @typeEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get typeEvent;
+
+  /// No description provided for @typeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get typeNote;
+
+  /// No description provided for @typeSomeday.
+  ///
+  /// In en, this message translates to:
+  /// **'Someday'**
+  String get typeSomeday;
+
+  /// No description provided for @labelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get labelTitle;
+
+  /// No description provided for @labelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Details (optional)'**
+  String get labelBody;
+
+  /// No description provided for @labelTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags (optional)'**
+  String get labelTags;
+
+  /// No description provided for @labelTagsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. fyp, reading'**
+  String get labelTagsHint;
+
+  /// No description provided for @labelEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'How long will it take?'**
+  String get labelEstimate;
+
+  /// No description provided for @estimateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure'**
+  String get estimateNone;
+
+  /// No description provided for @labelNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get labelNoDate;
+
+  /// No description provided for @labelPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get labelPickDate;
+
+  /// No description provided for @labelSetTime.
+  ///
+  /// In en, this message translates to:
+  /// **'At a set time'**
+  String get labelSetTime;
+
+  /// No description provided for @labelClearDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove date'**
+  String get labelClearDate;
+
+  /// No description provided for @errorEventNeedsTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Events need a date and start time.'**
+  String get errorEventNeedsTime;
+
+  /// No description provided for @actionAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get actionAdd;
+
+  /// No description provided for @actionMoveTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to tomorrow'**
+  String get actionMoveTomorrow;
+
+  /// No description provided for @actionMoveSomeday.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Someday'**
+  String get actionMoveSomeday;
+
+  /// No description provided for @actionMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark done'**
+  String get actionMarkDone;
+
+  /// No description provided for @actionMarkUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark not done'**
+  String get actionMarkUndone;
+
+  /// No description provided for @msgMovedTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to tomorrow'**
+  String get msgMovedTomorrow;
+
+  /// No description provided for @msgMovedSomeday.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved for someday'**
+  String get msgMovedSomeday;
+
+  /// No description provided for @msgDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get msgDeleted;
+
+  /// No description provided for @msgDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done — nice one!'**
+  String get msgDone;
+
+  /// No description provided for @emptyTodayAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add something'**
+  String get emptyTodayAction;
+
+  /// No description provided for @somedayAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an idea'**
+  String get somedayAdd;
+
+  /// No description provided for @somedayPromote.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it a task…'**
+  String get somedayPromote;
+
+  /// No description provided for @somedayPromoteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'When do you want to do it?'**
+  String get somedayPromoteHelp;
+
+  /// No description provided for @somedayPromoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Now a task for {date}'**
+  String somedayPromoted(String date);
+
+  /// No description provided for @notesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search notes or #tag'**
+  String get notesSearchHint;
+
+  /// No description provided for @notesNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes match that.'**
+  String get notesNoResults;
+
+  /// No description provided for @noteNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get noteNew;
+
+  /// No description provided for @notePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get notePreview;
+
+  /// No description provided for @noteWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get noteWrite;
+
+  /// No description provided for @noteBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write here — markdown works'**
+  String get noteBodyHint;
+
+  /// No description provided for @noteUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled'**
+  String get noteUntitled;
+
+  /// No description provided for @noteDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this note?'**
+  String get noteDeleteConfirm;
+
+  /// No description provided for @noteEmptyPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to preview yet.'**
+  String get noteEmptyPreview;
+
+  /// No description provided for @actionUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get actionUndo;
 }
 
 class _AppLocalizationsDelegate

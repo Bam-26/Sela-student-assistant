@@ -299,5 +299,137 @@
   "settingsStudyDays": "Study days",
   "settingsActiveHours": "Active hours",
   "settingsSemester": "Semester & courses",
-  "settingsCurrency": "Currency"
+  "settingsCurrency": "Currency",
+  "weekLabel": "Week {week} · {day}",
+  "@weekLabel": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "freeSlot": "Free {range} · {duration}",
+  "@freeSlot": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMinutes": "{m}m",
+  "@durationMinutes": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{h}h",
+  "@durationHours": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursMinutes": "{h}h {m}m",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeCancelled": "Cancelled",
+  "badgeMoved": "Moved",
+  "badgeReplacement": "Replacement",
+  "badgeRoomChanged": "Room changed",
+  "movedTo": "Moved to {when}",
+  "@movedTo": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "movedFrom": "Moved from {when}",
+  "@movedFrom": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "roomChangedFrom": "Usually {venue}",
+  "@roomChangedFrom": {
+    "placeholders": {
+      "venue": {
+        "type": "String"
+      }
+    }
+  },
+  "nowLabel": "Now",
+  "dueSoonTitle": "Due soon",
+  "unscheduledTitle": "Unscheduled today",
+  "dueToday": "Today",
+  "dueTomorrow": "Tomorrow",
+  "dueOverdue": "Overdue",
+  "inputHint": "Tell Sela anything…",
+  "itemAddTitle": "Add something",
+  "itemEditTitle": "Edit",
+  "typeTask": "Task",
+  "typeEvent": "Event",
+  "typeNote": "Note",
+  "typeSomeday": "Someday",
+  "labelTitle": "Title",
+  "labelBody": "Details (optional)",
+  "labelTags": "Tags (optional)",
+  "labelTagsHint": "e.g. fyp, reading",
+  "labelEstimate": "How long will it take?",
+  "estimateNone": "Not sure",
+  "labelNoDate": "No date",
+  "labelPickDate": "Pick a date",
+  "labelSetTime": "At a set time",
+  "labelClearDate": "Remove date",
+  "errorEventNeedsTime": "Events need a date and start time.",
+  "actionAdd": "Add",
+  "actionMoveTomorrow": "Move to tomorrow",
+  "actionMoveSomeday": "Move to Someday",
+  "actionMarkDone": "Mark done",
+  "actionMarkUndone": "Mark not done",
+  "msgMovedTomorrow": "Moved to tomorrow",
+  "msgMovedSomeday": "Saved for someday",
+  "msgDeleted": "Deleted",
+  "msgDone": "Done — nice one!",
+  "emptyTodayAction": "Add something",
+  "somedayAdd": "Add an idea",
+  "somedayPromote": "Make it a task…",
+  "somedayPromoteHelp": "When do you want to do it?",
+  "somedayPromoted": "Now a task for {date}",
+  "@somedayPromoted": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notesSearchHint": "Search notes or #tag",
+  "notesNoResults": "No notes match that.",
+  "noteNew": "New note",
+  "notePreview": "Preview",
+  "noteWrite": "Write",
+  "noteBodyHint": "Write here — markdown works",
+  "noteUntitled": "Untitled",
+  "noteDeleteConfirm": "Delete this note?",
+  "noteEmptyPreview": "Nothing to preview yet.",
+  "actionUndo": "Undo"
 }
