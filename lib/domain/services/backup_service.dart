@@ -1,0 +1,20 @@
+/// Exports all user data to a JSON string and imports it back (replace).
+abstract interface class BackupService {
+  /// A self-describing JSON document with every entity and the settings.
+  Future<String> exportJson();
+
+  /// Replaces ALL local data with the backup's contents.
+  ///
+  /// The document is fully validated before anything is deleted; on invalid
+  /// input a [BackupFormatException] is thrown and local data is untouched.
+  Future<void> importJson(String json);
+}
+
+class BackupFormatException implements Exception {
+  const BackupFormatException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'BackupFormatException: $message';
+}

@@ -5,6 +5,7 @@ import 'app.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // Database, Firebase and notifications are initialised in later increments.
+  // The database opens lazily through `databaseProvider` on first query
+  // (settings load right away). Firebase and notifications: later increments.
   runApp(const ProviderScope(child: SelaApp()));
 }

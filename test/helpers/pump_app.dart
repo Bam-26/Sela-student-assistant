@@ -8,16 +8,23 @@ import 'package:sela/core/providers.dart';
 import 'package:sela/core/router.dart';
 
 import 'fake_clock.dart';
+import 'fake_data.dart';
 
-/// Pumps the full app with a fake clock and a fresh router.
+/// Pumps the full app with a fake clock, in-memory repositories ([data])
+/// and a fresh router. The real database is never opened.
 Future<void> pumpSelaApp(
   WidgetTester tester, {
   Clock? clock,
+  FakeData? data,
   Locale locale = const Locale('en'),
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        ...(data ?? FakeData()).overrides,
+        databaseProvider.overrideWith(
+          (ref) => throw StateError('Tests must use fake repositories'),
+        ),
         clockProvider.overrideWithValue(
           clock ?? FakeClock(DateTime(2026, 10, 19, 9)),
         ),

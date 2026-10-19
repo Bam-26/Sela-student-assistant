@@ -1,6 +1,93 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/db/database.dart';
+import '../data/repositories/drift_expense_repository.dart';
+import '../data/repositories/drift_item_repository.dart';
+import '../data/repositories/drift_rules_repository.dart';
+import '../data/repositories/drift_schedule_repository.dart';
+import '../data/repositories/drift_settings_repository.dart';
+import '../data/repositories/drift_suggestion_feedback_repository.dart';
+import '../data/services/json_backup_service.dart';
+import '../domain/entities/app_settings.dart';
+import '../domain/repositories/expense_repository.dart';
+import '../domain/repositories/item_repository.dart';
+import '../domain/repositories/rules_repository.dart';
+import '../domain/repositories/schedule_repository.dart';
+import '../domain/repositories/settings_repository.dart';
+import '../domain/repositories/suggestion_feedback_repository.dart';
+import '../domain/services/backup_service.dart';
 import 'clock.dart';
 
 /// The app-wide clock. Override in tests with a `FakeClock`.
 final clockProvider = Provider<Clock>((ref) => const SystemClock());
+
+/// The on-device database, opened lazily on first query.
+/// Tests override the repository providers (in-memory fakes) instead.
+final databaseProvider = Provider<AppDatabase>((ref) {
+  final db = AppDatabase.onDevice();
+  ref.onDispose(db.close);
+  return db;
+});
+
+final itemRepositoryProvider = Provider<ItemRepository>(
+  (ref) => DriftItemRepository(ref.watch(databaseProvider)),
+);
+
+final expenseRepositoryProvider = Provider<ExpenseRepository>(
+  (ref) => DriftExpenseRepository(ref.watch(databaseProvider)),
+);
+
+final scheduleRepositoryProvider = Provider<ScheduleRepository>(
+  (ref) => DriftScheduleRepository(ref.watch(databaseProvider)),
+);
+
+final rulesRepositoryProvider = Provider<RulesRepository>(
+  (ref) => DriftRulesRepository(ref.watch(databaseProvider)),
+);
+
+final settingsRepositoryProvider = Provider<SettingsRepository>(
+  (ref) => DriftSettingsRepository(ref.watch(databaseProvider)),
+);
+
+final suggestionFeedbackRepositoryProvider =
+    Provider<SuggestionFeedbackRepository>(
+      (ref) => DriftSuggestionFeedbackRepository(ref.watch(databaseProvider)),
+    );
+
+/// Not wrapped in a DB transaction by default (each repository's
+/// `replaceAll` is atomic on its own); see DECISIONS.
+final backupServiceProvider = Provider<BackupService>(
+  (ref) => JsonBackupService(
+    items: ref.watch(itemRepositoryProvider),
+    expenses: ref.watch(expenseRepositoryProvider),
+    schedule: ref.watch(scheduleRepositoryProvider),
+    rules: ref.watch(rulesRepositoryProvider),
+    settings: ref.watch(settingsRepositoryProvider),
+    feedback: ref.watch(suggestionFeedbackRepositoryProvider),
+    clock: ref.watch(clockProvider),
+  ),
+);
+
+/// Current settings; use [SettingsNotifier.save]/[SettingsNotifier.edit] to
+/// change them (persists, then updates state).
+final settingsProvider = AsyncNotifierProvider<SettingsNotifier, AppSettings>(
+  SettingsNotifier.new,
+);
+
+class SettingsNotifier extends AsyncNotifier<AppSettings> {
+  SettingsRepository get _repo => ref.read(settingsRepositoryProvider);
+
+  @override
+  Future<AppSettings> build() => ref.watch(settingsRepositoryProvider).load();
+
+  Future<void> save(AppSettings settings) async {
+    await _repo.save(settings);
+    state = AsyncData(settings);
+  }
+
+  /// Applies [change] to the current (or default) settings and saves.
+  Future<void> edit(AppSettings Function(AppSettings current) change) async {
+    final current = state.value ?? await future;
+    await save(change(current));
+  }
+}

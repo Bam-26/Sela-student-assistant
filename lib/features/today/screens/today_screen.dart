@@ -18,6 +18,7 @@ class TodayScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final now = ref.watch(clockProvider).now();
     final mood = SelaMood.forTime(now);
+    final name = ref.watch(settingsProvider).value?.name;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final text = Theme.of(context).textTheme;
     final t = SelaTokens.of(context);
@@ -41,7 +42,7 @@ class TodayScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          greetingFor(l10n, now),
+                          greetingFor(l10n, now, name: name),
                           style: text.titleMedium?.copyWith(color: t.inkMuted),
                         ),
                         const SizedBox(height: SelaSpacing.xs),
