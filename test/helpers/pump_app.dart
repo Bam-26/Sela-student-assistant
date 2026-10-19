@@ -1,43 +1,50 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sela/app.dart';
 import 'package:sela/core/clock.dart';
 import 'package:sela/core/l10n/app_localizations.dart';
 import 'package:sela/core/providers.dart';
 import 'package:sela/core/router.dart';
+import 'package:sela/domain/entities/app_settings.dart';
 
 import 'fake_clock.dart';
 import 'fake_data.dart';
 
 /// Pumps the full app with a fake clock, in-memory repositories ([data])
-/// and a fresh router. The real database is never opened.
+/// and a fresh (onboarding-gated) router. The real database is never
+/// opened. Without [data], onboarding counts as done.
 Future<void> pumpSelaApp(
   WidgetTester tester, {
   Clock? clock,
   FakeData? data,
   Locale locale = const Locale('en'),
+  List<Override> overrides = const [],
 }) async {
+  var n = 0;
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        ...(data ?? FakeData()).overrides,
+        ...(data ?? FakeData(settings: const AppSettings(onboardingDone: true)))
+            .overrides,
+        idGeneratorProvider.overrideWithValue(() => 'id-${n++}'),
+        ...overrides,
         databaseProvider.overrideWith(
           (ref) => throw StateError('Tests must use fake repositories'),
         ),
         clockProvider.overrideWithValue(
           clock ?? FakeClock(DateTime(2026, 10, 19, 9)),
         ),
-        routerProvider.overrideWith((ref) {
-          final router = createRouter();
-          ref.onDispose(router.dispose);
-          return router;
-        }),
+        routerProvider.overrideWith(buildAppRouter),
       ],
       child: SelaApp(locale: locale),
     ),
   );
+  // Settings load → the onboarding gate redirects away from the splash.
   await tester.pump();
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 100));
 }
 
 /// Wraps [child] in a MaterialApp with Sela's localizations.

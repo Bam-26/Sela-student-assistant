@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../data/db/database.dart';
 import '../data/repositories/drift_expense_repository.dart';
@@ -8,6 +9,7 @@ import '../data/repositories/drift_schedule_repository.dart';
 import '../data/repositories/drift_settings_repository.dart';
 import '../data/repositories/drift_suggestion_feedback_repository.dart';
 import '../data/services/json_backup_service.dart';
+import '../data/services/platform_timetable_file_picker.dart';
 import '../domain/entities/app_settings.dart';
 import '../domain/repositories/expense_repository.dart';
 import '../domain/repositories/item_repository.dart';
@@ -16,10 +18,23 @@ import '../domain/repositories/schedule_repository.dart';
 import '../domain/repositories/settings_repository.dart';
 import '../domain/repositories/suggestion_feedback_repository.dart';
 import '../domain/services/backup_service.dart';
+import '../domain/services/timetable_file_picker.dart';
+
 import 'clock.dart';
 
 /// The app-wide clock. Override in tests with a `FakeClock`.
 final clockProvider = Provider<Clock>((ref) => const SystemClock());
+
+/// Creates ids for new entities (UUID v4). Override in tests for stable ids.
+final idGeneratorProvider = Provider<String Function()>(
+  (ref) =>
+      () => const Uuid().v4(),
+);
+
+/// Picks timetable HTML files. Tests override it with a fake.
+final timetableFilePickerProvider = Provider<TimetableFilePicker>(
+  (ref) => const PlatformTimetableFilePicker(),
+);
 
 /// The on-device database, opened lazily on first query.
 /// Tests override the repository providers (in-memory fakes) instead.

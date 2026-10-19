@@ -104,4 +104,388 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get mascotLabel => 'Sela, asistenmu';
+
+  @override
+  String get actionNext => 'Lanjut';
+
+  @override
+  String get actionBack => 'Kembali';
+
+  @override
+  String get actionSkip => 'Lewati';
+
+  @override
+  String get actionSave => 'Simpan';
+
+  @override
+  String get actionCancel => 'Batal';
+
+  @override
+  String get actionDelete => 'Hapus';
+
+  @override
+  String get actionEdit => 'Ubah';
+
+  @override
+  String onboardingProgress(int step, int total) {
+    return 'Langkah $step dari $total';
+  }
+
+  @override
+  String get onbWelcomeTitle => 'Hai, aku Sela!';
+
+  @override
+  String get onbWelcomeBody =>
+      'Aku mencari sela waktu di harimu dan membantumu memakainya. Yuk siapkan dulu — cuma semenit.';
+
+  @override
+  String get onbStart => 'Mulai';
+
+  @override
+  String get onbNameTitle => 'Aku panggil kamu apa?';
+
+  @override
+  String get onbNameHint => 'Namamu';
+
+  @override
+  String get onbStudyDaysTitle => 'Hari apa saja kamu kuliah?';
+
+  @override
+  String get onbStudyDaysBody =>
+      'Pilih semua hari yang mungkin ada kelas — termasuk Sabtu.';
+
+  @override
+  String get onbHoursTitle => 'Biasanya kamu aktif jam berapa?';
+
+  @override
+  String get onbHoursBody =>
+      'Aku hanya mencari waktu kosong di antara jam ini.';
+
+  @override
+  String get labelFrom => 'Dari';
+
+  @override
+  String get labelTo => 'Sampai';
+
+  @override
+  String get onbSemesterTitle => 'Ceritakan semester ini';
+
+  @override
+  String get semesterName => 'Nama semester';
+
+  @override
+  String get semesterNameHint => 'mis. Sept 2026';
+
+  @override
+  String get semesterDefaultName => 'Semester ini';
+
+  @override
+  String get semesterWeek1 => 'Senin minggu ke-1';
+
+  @override
+  String get semesterWeeks => 'Jumlah minggu';
+
+  @override
+  String get semesterBreaks => 'Minggu libur (opsional)';
+
+  @override
+  String get semesterBreaksHint => 'mis. 8, 15';
+
+  @override
+  String get onbTimetableTitle => 'Sekarang, jadwal kuliahmu';
+
+  @override
+  String get onbTimetableBody =>
+      'Impor jadwal dari portal XMUM, atau tambahkan kelas sendiri.';
+
+  @override
+  String get importXmum => 'Impor jadwal XMUM (.html)';
+
+  @override
+  String get addManually => 'Tambah kelas manual';
+
+  @override
+  String get addManuallyNote =>
+      'Oke — nanti setelah ini aku buka jadwalmu supaya kamu bisa menambah kelas.';
+
+  @override
+  String get importNoClasses => 'Aku tidak menemukan kelas di file itu.';
+
+  @override
+  String get importFailed => 'File itu tidak bisa dibuka.';
+
+  @override
+  String importPreviewTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ketemu $count kelas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bagian tidak terbaca persis — tolong dicek.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importConfirm => 'Impor';
+
+  @override
+  String importDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kelas diimpor ✓',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importAddedDays(String days) {
+    return 'Ada kelas hari $days — $days ditambahkan ke hari kuliahmu';
+  }
+
+  @override
+  String weekRange(int start, int end) {
+    return 'Minggu $start–$end';
+  }
+
+  @override
+  String get venueTbc => 'Ruang belum ditentukan';
+
+  @override
+  String get onbBriefingTitle => 'Kapan aku kasih ringkasan?';
+
+  @override
+  String get onbBriefingBody => 'Pagi untuk hari ini, malam untuk besok.';
+
+  @override
+  String get briefingMorning => 'Ringkasan pagi';
+
+  @override
+  String get briefingTomorrow => 'Ringkasan besok';
+
+  @override
+  String get onbCurrencyTitle => 'Terakhir: mata uangmu';
+
+  @override
+  String get currencyOther => 'Lainnya';
+
+  @override
+  String get currencyCustomHint => 'Kode mata uang';
+
+  @override
+  String get onbFinish => 'Ayo mulai!';
+
+  @override
+  String semesterSummary(String date, int weeks) {
+    return 'Mulai $date · $weeks minggu';
+  }
+
+  @override
+  String semesterBreaksSummary(String weeks) {
+    return 'Minggu libur: $weeks';
+  }
+
+  @override
+  String get semesterNone => 'Belum ada semester';
+
+  @override
+  String get semesterSetUp => 'Atur semester';
+
+  @override
+  String get semesterEditTitle => 'Semester';
+
+  @override
+  String get coursesTitle => 'Mata kuliah';
+
+  @override
+  String courseSessionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kelas seminggu',
+      zero: 'Belum ada kelas mingguan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addCourse => 'Tambah mata kuliah';
+
+  @override
+  String get courseEditTitle => 'Mata kuliah';
+
+  @override
+  String get courseCode => 'Kode';
+
+  @override
+  String get courseTitle => 'Nama';
+
+  @override
+  String get courseLecturer => 'Dosen (opsional)';
+
+  @override
+  String get courseColor => 'Warna';
+
+  @override
+  String get courseElective => 'Pilihan';
+
+  @override
+  String courseDeleteConfirm(String code) {
+    return 'Hapus $code beserta semua kelasnya?';
+  }
+
+  @override
+  String get courseNotFound => 'Mata kuliah ini sudah tidak ada.';
+
+  @override
+  String get sessionsTitle => 'Kelas mingguan';
+
+  @override
+  String get addSession => 'Tambah kelas';
+
+  @override
+  String get sessionEditTitle => 'Kelas mingguan';
+
+  @override
+  String get labelWeekday => 'Hari';
+
+  @override
+  String get labelStart => 'Mulai';
+
+  @override
+  String get labelEnd => 'Selesai';
+
+  @override
+  String get labelVenue => 'Ruang (opsional)';
+
+  @override
+  String get labelWeekStart => 'Dari minggu';
+
+  @override
+  String get labelWeekEnd => 'Sampai minggu';
+
+  @override
+  String get labelDate => 'Tanggal';
+
+  @override
+  String get labelNote => 'Catatan (opsional)';
+
+  @override
+  String get errorEndBeforeStart => 'Selesai harus setelah mulai.';
+
+  @override
+  String get errorRequired => 'Wajib diisi';
+
+  @override
+  String get needSemesterFirst => 'Atur semestermu dulu.';
+
+  @override
+  String get addReplacement => 'Tambah kelas pengganti';
+
+  @override
+  String get replacementTitle => 'Kelas pengganti';
+
+  @override
+  String get changesTitle => 'Perubahan sekali';
+
+  @override
+  String exceptionCancelled(String date) {
+    return '$date · batal';
+  }
+
+  @override
+  String exceptionMoved(String date, String newDate, String time) {
+    return '$date · pindah ke $newDate $time';
+  }
+
+  @override
+  String exceptionRoom(String date, String venue) {
+    return '$date · ruang $venue';
+  }
+
+  @override
+  String exceptionExtra(String date, String time) {
+    return '$date $time · pengganti';
+  }
+
+  @override
+  String get occCancel => 'Batal minggu ini';
+
+  @override
+  String get occMove => 'Pindah minggu ini…';
+
+  @override
+  String get occRoom => 'Ganti ruang minggu ini…';
+
+  @override
+  String get occUndo => 'Batalkan perubahan';
+
+  @override
+  String get occMoveTitle => 'Pindahkan kelas ini';
+
+  @override
+  String get occRoomTitle => 'Ganti ruang';
+
+  @override
+  String get occNewVenue => 'Ruang baru';
+
+  @override
+  String get settingsSectionYou => 'Kamu';
+
+  @override
+  String get settingsSectionSchedule => 'Jadwal';
+
+  @override
+  String get settingsSectionApp => 'Aplikasi';
+
+  @override
+  String get settingsName => 'Nama';
+
+  @override
+  String get settingsNotSet => 'Belum diatur';
+
+  @override
+  String get settingsLanguage => 'Bahasa';
+
+  @override
+  String get languageSystem => 'Bahasa perangkat';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageIndonesian => 'Bahasa Indonesia';
+
+  @override
+  String get settingsTheme => 'Tema';
+
+  @override
+  String get themeSystem => 'Sistem';
+
+  @override
+  String get themeLight => 'Terang';
+
+  @override
+  String get themeDark => 'Gelap';
+
+  @override
+  String get settingsStudyDays => 'Hari kuliah';
+
+  @override
+  String get settingsActiveHours => 'Jam aktif';
+
+  @override
+  String get settingsSemester => 'Semester & mata kuliah';
+
+  @override
+  String get settingsCurrency => 'Mata uang';
 }

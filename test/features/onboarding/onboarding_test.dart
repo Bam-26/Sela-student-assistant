@@ -1,0 +1,162 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sela/core/providers.dart';
+import 'package:sela/core/router.dart';
+import 'package:sela/domain/entities/app_settings.dart';
+import 'package:sela/domain/entities/time_types.dart';
+import 'package:sela/features/onboarding/screens/onboarding_screen.dart';
+
+import '../../helpers/fake_data.dart';
+import '../../helpers/fake_services.dart';
+import '../../helpers/pump_app.dart';
+
+final _fixture = File('test/fixtures/xmum_timetable_202609.html')
+    .readAsStringSync();
+
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
+Future<void> _next(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('onboardingNext')));
+  await _settle(tester);
+}
+
+void main() {
+  test('gate: unknown stays, not done → onboarding, done leaves the gate', () {
+    expect(onboardingRedirect(null, AppRoutes.splash), isNull);
+    expect(onboardingRedirect(false, AppRoutes.today), AppRoutes.onboarding);
+    expect(onboardingRedirect(false, AppRoutes.onboarding), isNull);
+    expect(onboardingRedirect(true, AppRoutes.splash), AppRoutes.today);
+    expect(onboardingRedirect(true, AppRoutes.onboarding), AppRoutes.today);
+    expect(onboardingRedirect(true, AppRoutes.money), isNull);
+  });
+
+  testWidgets('finished onboarding boots straight to Today', (tester) async {
+    await pumpSelaApp(tester);
+    expect(find.byType(OnboardingScreen), findsNothing);
+    expect(find.text('Morning!'), findsOneWidget);
+  });
+
+  testWidgets('happy path: import fixture, Saturday added, saved', (
+    tester,
+  ) async {
+    final data = FakeData();
+    final picker = FakeTimetableFilePicker(_fixture);
+    await pumpSelaApp(
+      tester,
+      data: data,
+      overrides: [timetableFilePickerProvider.overrideWithValue(picker)],
+    );
+    expect(find.byType(OnboardingScreen), findsOneWidget);
+    expect(find.text("Hi, I'm Sela!"), findsOneWidget);
+
+    await _next(tester); // welcome
+    await tester.enterText(
+      find.byKey(const ValueKey('onboardingName')),
+      'Gartt',
+    );
+    await _next(tester); // name
+    expect(find.text('Which days do you study?'), findsOneWidget);
+    expect(find.byKey(const ValueKey('studyDay-6')), findsOneWidget);
+    await _next(tester); // study days
+    await _next(tester); // active hours
+    await tester.enterText(
+      find.byKey(const ValueKey('semesterName')),
+      'Sept 2026',
+    );
+    await _next(tester); // semester
+
+    expect(find.text('Skip'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('importXmum')));
+    await _settle(tester);
+    expect(picker.calls, 1);
+    expect(find.text('Found 8 classes'), findsOneWidget);
+    expect(find.textContaining('SWE403 · Technology'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.textContaining('SWE407'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(find.textContaining('SWE407'), findsOneWidget);
+    expect(find.textContaining('Sat 09:00–15:00 · Venue TBC'), findsOneWidget);
+    await tester.tap(find.text('Import'));
+    await _settle(tester);
+    expect(
+      find.text('Saturday classes found — added Saturday to your study days'),
+      findsOneWidget,
+    );
+    expect(find.text('8 classes imported ✓'), findsOneWidget);
+
+    await _next(tester); // timetable
+    expect(find.text('Morning briefing'), findsOneWidget);
+    await _next(tester); // briefing
+    await tester.tap(find.text('SGD'));
+    await tester.pump();
+    await tester.tap(find.text("Let's go!"));
+    await _settle(tester);
+    await _settle(tester);
+
+    expect(find.byType(OnboardingScreen), findsNothing);
+    expect(find.text('Morning, Gartt!'), findsOneWidget);
+
+    final settings = await data.settings.load();
+    expect(settings.onboardingDone, isTrue);
+    expect(settings.name, 'Gartt');
+    expect(settings.studyDays, {1, 2, 3, 4, 5, 6});
+    expect(settings.currency, 'SGD');
+    expect(settings.activeStartMinutes, const AppSettings().activeStartMinutes);
+
+    final semester = (await data.schedule.getActiveSemester())!;
+    expect(semester.name, 'Sept 2026');
+    expect(semester.week1Monday, const LocalDate(2026, 10, 19));
+    expect(semester.weekCount, 14);
+    expect(await data.schedule.getCourses(), hasLength(5));
+    final sessions = await data.schedule.getSessions(semesterId: semester.id);
+    expect(sessions, hasLength(8));
+    expect(sessions.where((s) => s.weekday == 6).single.startMinutes, 9 * 60);
+  });
+
+  testWidgets('skip timetable, back works, file with no classes is reported', (
+    tester,
+  ) async {
+    final data = FakeData();
+    await pumpSelaApp(
+      tester,
+      data: data,
+      overrides: [
+        timetableFilePickerProvider.overrideWithValue(
+          FakeTimetableFilePicker('<p>nothing</p>'),
+        ),
+      ],
+    );
+    for (var i = 0; i < 5; i++) {
+      await _next(tester);
+    }
+    await tester.tap(find.text('Back'));
+    await _settle(tester);
+    expect(find.text('Tell me about this semester'), findsOneWidget);
+    await _next(tester);
+    await tester.tap(find.byKey(const ValueKey('importXmum')));
+    await _settle(tester);
+    expect(
+      find.text("I couldn't find any classes in that file."),
+      findsOneWidget,
+    );
+    await _next(tester); // Skip
+    await _next(tester);
+    await _next(tester); // finish
+    await _settle(tester);
+    final settings = await data.settings.load();
+    expect(settings.onboardingDone, isTrue);
+    expect(settings.studyDays, AppSettings.defaultStudyDays);
+    expect(await data.schedule.getCourses(), isEmpty);
+    expect((await data.schedule.getActiveSemester())!.name, 'This semester');
+  });
+}

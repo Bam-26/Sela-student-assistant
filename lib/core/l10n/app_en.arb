@@ -1,28 +1,62 @@
 {
   "@@locale": "en",
   "appTitle": "Sela",
-  "@appTitle": {"description": "App name, not translated."},
+  "@appTitle": {
+    "description": "App name, not translated."
+  },
   "tabToday": "Today",
   "tabCalendar": "Calendar",
   "tabSomeday": "Someday",
   "tabMoney": "Money",
   "tabMore": "More",
   "greetingMorning": "Morning!",
-  "@greetingMorning": {"description": "Sela's greeting 05:00–10:59."},
+  "@greetingMorning": {
+    "description": "Sela's greeting 05:00–10:59."
+  },
   "greetingAfternoon": "Good afternoon!",
-  "@greetingAfternoon": {"description": "Sela's greeting 11:00–14:59."},
+  "@greetingAfternoon": {
+    "description": "Sela's greeting 11:00–14:59."
+  },
   "greetingEvening": "Good evening!",
-  "@greetingEvening": {"description": "Sela's greeting 15:00–18:59."},
+  "@greetingEvening": {
+    "description": "Sela's greeting 15:00–18:59."
+  },
   "greetingNight": "Hey, night owl.",
-  "@greetingNight": {"description": "Sela's greeting 19:00–04:59."},
+  "@greetingNight": {
+    "description": "Sela's greeting 19:00–04:59."
+  },
   "greetingMorningNamed": "Morning, {name}!",
-  "@greetingMorningNamed": {"placeholders": {"name": {"type": "String"}}},
+  "@greetingMorningNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "greetingAfternoonNamed": "Good afternoon, {name}!",
-  "@greetingAfternoonNamed": {"placeholders": {"name": {"type": "String"}}},
+  "@greetingAfternoonNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "greetingEveningNamed": "Good evening, {name}!",
-  "@greetingEveningNamed": {"placeholders": {"name": {"type": "String"}}},
+  "@greetingEveningNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "greetingNightNamed": "Still up, {name}?",
-  "@greetingNightNamed": {"placeholders": {"name": {"type": "String"}}},
+  "@greetingNightNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "emptyToday": "Nothing planned yet. Tell me what's on today!",
   "emptyCalendar": "Your weeks will show up here once classes are in.",
   "emptySomeday": "No someday plans yet. Café to try? Skill to learn?",
@@ -36,5 +70,234 @@
   "moreRules": "My Rules",
   "moreTimetable": "Timetable",
   "moreSettings": "Settings",
-  "mascotLabel": "Sela, your assistant"
+  "mascotLabel": "Sela, your assistant",
+  "actionNext": "Next",
+  "actionBack": "Back",
+  "actionSkip": "Skip",
+  "actionSave": "Save",
+  "actionCancel": "Cancel",
+  "actionDelete": "Delete",
+  "actionEdit": "Edit",
+  "onboardingProgress": "Step {step} of {total}",
+  "@onboardingProgress": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onbWelcomeTitle": "Hi, I'm Sela!",
+  "onbWelcomeBody": "I find the gaps in your day and help you use them well. Let's set things up — it only takes a minute.",
+  "onbStart": "Get started",
+  "onbNameTitle": "What should I call you?",
+  "onbNameHint": "Your name",
+  "onbStudyDaysTitle": "Which days do you study?",
+  "onbStudyDaysBody": "Pick every day you might have classes — Saturday too.",
+  "onbHoursTitle": "When are you usually up and about?",
+  "onbHoursBody": "I only look for free time inside these hours.",
+  "labelFrom": "From",
+  "labelTo": "To",
+  "onbSemesterTitle": "Tell me about this semester",
+  "semesterName": "Semester name",
+  "semesterNameHint": "e.g. Sept 2026",
+  "semesterDefaultName": "This semester",
+  "semesterWeek1": "Monday of week 1",
+  "semesterWeeks": "Number of weeks",
+  "semesterBreaks": "Break weeks (optional)",
+  "semesterBreaksHint": "e.g. 8, 15",
+  "onbTimetableTitle": "Now, your classes",
+  "onbTimetableBody": "Import the timetable from the XMUM portal, or add classes yourself.",
+  "importXmum": "Import XMUM timetable (.html)",
+  "addManually": "Add classes manually",
+  "addManuallyNote": "Got it — I'll open your timetable after setup so you can add classes.",
+  "importNoClasses": "I couldn't find any classes in that file.",
+  "importFailed": "I couldn't open that file.",
+  "importPreviewTitle": "{count, plural, =1{Found 1 class} other{Found {count} classes}}",
+  "@importPreviewTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importWarnings": "{count, plural, =1{1 part could not be read exactly — please check it.} other{{count} parts could not be read exactly — please check them.}}",
+  "@importWarnings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importConfirm": "Import",
+  "importDone": "{count, plural, =1{1 class imported ✓} other{{count} classes imported ✓}}",
+  "@importDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importAddedDays": "{days} classes found — added {days} to your study days",
+  "@importAddedDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "weekRange": "Weeks {start}–{end}",
+  "@weekRange": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
+  "venueTbc": "Venue TBC",
+  "onbBriefingTitle": "When should I brief you?",
+  "onbBriefingBody": "A morning look at today, and an evening look at tomorrow.",
+  "briefingMorning": "Morning briefing",
+  "briefingTomorrow": "Tomorrow summary",
+  "onbCurrencyTitle": "Last one: your currency",
+  "currencyOther": "Other",
+  "currencyCustomHint": "Currency code",
+  "onbFinish": "Let's go!",
+  "semesterSummary": "Starts {date} · {weeks} weeks",
+  "@semesterSummary": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "semesterBreaksSummary": "Break weeks: {weeks}",
+  "@semesterBreaksSummary": {
+    "placeholders": {
+      "weeks": {
+        "type": "String"
+      }
+    }
+  },
+  "semesterNone": "No semester yet",
+  "semesterSetUp": "Set up semester",
+  "semesterEditTitle": "Semester",
+  "coursesTitle": "Courses",
+  "courseSessionsCount": "{count, plural, =0{No weekly classes} =1{1 class a week} other{{count} classes a week}}",
+  "@courseSessionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addCourse": "Add course",
+  "courseEditTitle": "Course",
+  "courseCode": "Code",
+  "courseTitle": "Title",
+  "courseLecturer": "Lecturer (optional)",
+  "courseColor": "Color",
+  "courseElective": "Elective",
+  "courseDeleteConfirm": "Delete {code} and all its classes?",
+  "@courseDeleteConfirm": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "courseNotFound": "This course no longer exists.",
+  "sessionsTitle": "Weekly classes",
+  "addSession": "Add class",
+  "sessionEditTitle": "Weekly class",
+  "labelWeekday": "Day",
+  "labelStart": "Start",
+  "labelEnd": "End",
+  "labelVenue": "Venue (optional)",
+  "labelWeekStart": "From week",
+  "labelWeekEnd": "To week",
+  "labelDate": "Date",
+  "labelNote": "Note (optional)",
+  "errorEndBeforeStart": "End must be after start.",
+  "errorRequired": "Required",
+  "needSemesterFirst": "Set up your semester first.",
+  "addReplacement": "Add replacement class",
+  "replacementTitle": "Replacement class",
+  "changesTitle": "One-off changes",
+  "exceptionCancelled": "{date} · cancelled",
+  "@exceptionCancelled": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "exceptionMoved": "{date} · moved to {newDate} {time}",
+  "@exceptionMoved": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "newDate": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "exceptionRoom": "{date} · room {venue}",
+  "@exceptionRoom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "venue": {
+        "type": "String"
+      }
+    }
+  },
+  "exceptionExtra": "{date} {time} · replacement",
+  "@exceptionExtra": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "occCancel": "Cancel this week",
+  "occMove": "Move this week…",
+  "occRoom": "Change room this week…",
+  "occUndo": "Undo change",
+  "occMoveTitle": "Move this class",
+  "occRoomTitle": "Change room",
+  "occNewVenue": "New room",
+  "settingsSectionYou": "You",
+  "settingsSectionSchedule": "Schedule",
+  "settingsSectionApp": "App",
+  "settingsName": "Name",
+  "settingsNotSet": "Not set",
+  "settingsLanguage": "Language",
+  "languageSystem": "Device language",
+  "languageEnglish": "English",
+  "languageIndonesian": "Bahasa Indonesia",
+  "settingsTheme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "settingsStudyDays": "Study days",
+  "settingsActiveHours": "Active hours",
+  "settingsSemester": "Semester & courses",
+  "settingsCurrency": "Currency"
 }

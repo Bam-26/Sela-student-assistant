@@ -52,7 +52,7 @@ void main() {
       'Notes': 'No notes yet',
       'My Rules': 'Write your habits here',
       'Timetable': 'No classes yet',
-      'Settings': 'Settings are coming soon',
+      'Settings': 'Study days',
     };
     for (final entry in entries.entries) {
       await tester.tap(find.text(entry.key));

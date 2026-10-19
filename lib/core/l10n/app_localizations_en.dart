@@ -102,4 +102,392 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mascotLabel => 'Sela, your assistant';
+
+  @override
+  String get actionNext => 'Next';
+
+  @override
+  String get actionBack => 'Back';
+
+  @override
+  String get actionSkip => 'Skip';
+
+  @override
+  String get actionSave => 'Save';
+
+  @override
+  String get actionCancel => 'Cancel';
+
+  @override
+  String get actionDelete => 'Delete';
+
+  @override
+  String get actionEdit => 'Edit';
+
+  @override
+  String onboardingProgress(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get onbWelcomeTitle => 'Hi, I\'m Sela!';
+
+  @override
+  String get onbWelcomeBody =>
+      'I find the gaps in your day and help you use them well. Let\'s set things up — it only takes a minute.';
+
+  @override
+  String get onbStart => 'Get started';
+
+  @override
+  String get onbNameTitle => 'What should I call you?';
+
+  @override
+  String get onbNameHint => 'Your name';
+
+  @override
+  String get onbStudyDaysTitle => 'Which days do you study?';
+
+  @override
+  String get onbStudyDaysBody =>
+      'Pick every day you might have classes — Saturday too.';
+
+  @override
+  String get onbHoursTitle => 'When are you usually up and about?';
+
+  @override
+  String get onbHoursBody => 'I only look for free time inside these hours.';
+
+  @override
+  String get labelFrom => 'From';
+
+  @override
+  String get labelTo => 'To';
+
+  @override
+  String get onbSemesterTitle => 'Tell me about this semester';
+
+  @override
+  String get semesterName => 'Semester name';
+
+  @override
+  String get semesterNameHint => 'e.g. Sept 2026';
+
+  @override
+  String get semesterDefaultName => 'This semester';
+
+  @override
+  String get semesterWeek1 => 'Monday of week 1';
+
+  @override
+  String get semesterWeeks => 'Number of weeks';
+
+  @override
+  String get semesterBreaks => 'Break weeks (optional)';
+
+  @override
+  String get semesterBreaksHint => 'e.g. 8, 15';
+
+  @override
+  String get onbTimetableTitle => 'Now, your classes';
+
+  @override
+  String get onbTimetableBody =>
+      'Import the timetable from the XMUM portal, or add classes yourself.';
+
+  @override
+  String get importXmum => 'Import XMUM timetable (.html)';
+
+  @override
+  String get addManually => 'Add classes manually';
+
+  @override
+  String get addManuallyNote =>
+      'Got it — I\'ll open your timetable after setup so you can add classes.';
+
+  @override
+  String get importNoClasses => 'I couldn\'t find any classes in that file.';
+
+  @override
+  String get importFailed => 'I couldn\'t open that file.';
+
+  @override
+  String importPreviewTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Found $count classes',
+      one: 'Found 1 class',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts could not be read exactly — please check them.',
+      one: '1 part could not be read exactly — please check it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importConfirm => 'Import';
+
+  @override
+  String importDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count classes imported ✓',
+      one: '1 class imported ✓',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importAddedDays(String days) {
+    return '$days classes found — added $days to your study days';
+  }
+
+  @override
+  String weekRange(int start, int end) {
+    return 'Weeks $start–$end';
+  }
+
+  @override
+  String get venueTbc => 'Venue TBC';
+
+  @override
+  String get onbBriefingTitle => 'When should I brief you?';
+
+  @override
+  String get onbBriefingBody =>
+      'A morning look at today, and an evening look at tomorrow.';
+
+  @override
+  String get briefingMorning => 'Morning briefing';
+
+  @override
+  String get briefingTomorrow => 'Tomorrow summary';
+
+  @override
+  String get onbCurrencyTitle => 'Last one: your currency';
+
+  @override
+  String get currencyOther => 'Other';
+
+  @override
+  String get currencyCustomHint => 'Currency code';
+
+  @override
+  String get onbFinish => 'Let\'s go!';
+
+  @override
+  String semesterSummary(String date, int weeks) {
+    return 'Starts $date · $weeks weeks';
+  }
+
+  @override
+  String semesterBreaksSummary(String weeks) {
+    return 'Break weeks: $weeks';
+  }
+
+  @override
+  String get semesterNone => 'No semester yet';
+
+  @override
+  String get semesterSetUp => 'Set up semester';
+
+  @override
+  String get semesterEditTitle => 'Semester';
+
+  @override
+  String get coursesTitle => 'Courses';
+
+  @override
+  String courseSessionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count classes a week',
+      one: '1 class a week',
+      zero: 'No weekly classes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addCourse => 'Add course';
+
+  @override
+  String get courseEditTitle => 'Course';
+
+  @override
+  String get courseCode => 'Code';
+
+  @override
+  String get courseTitle => 'Title';
+
+  @override
+  String get courseLecturer => 'Lecturer (optional)';
+
+  @override
+  String get courseColor => 'Color';
+
+  @override
+  String get courseElective => 'Elective';
+
+  @override
+  String courseDeleteConfirm(String code) {
+    return 'Delete $code and all its classes?';
+  }
+
+  @override
+  String get courseNotFound => 'This course no longer exists.';
+
+  @override
+  String get sessionsTitle => 'Weekly classes';
+
+  @override
+  String get addSession => 'Add class';
+
+  @override
+  String get sessionEditTitle => 'Weekly class';
+
+  @override
+  String get labelWeekday => 'Day';
+
+  @override
+  String get labelStart => 'Start';
+
+  @override
+  String get labelEnd => 'End';
+
+  @override
+  String get labelVenue => 'Venue (optional)';
+
+  @override
+  String get labelWeekStart => 'From week';
+
+  @override
+  String get labelWeekEnd => 'To week';
+
+  @override
+  String get labelDate => 'Date';
+
+  @override
+  String get labelNote => 'Note (optional)';
+
+  @override
+  String get errorEndBeforeStart => 'End must be after start.';
+
+  @override
+  String get errorRequired => 'Required';
+
+  @override
+  String get needSemesterFirst => 'Set up your semester first.';
+
+  @override
+  String get addReplacement => 'Add replacement class';
+
+  @override
+  String get replacementTitle => 'Replacement class';
+
+  @override
+  String get changesTitle => 'One-off changes';
+
+  @override
+  String exceptionCancelled(String date) {
+    return '$date · cancelled';
+  }
+
+  @override
+  String exceptionMoved(String date, String newDate, String time) {
+    return '$date · moved to $newDate $time';
+  }
+
+  @override
+  String exceptionRoom(String date, String venue) {
+    return '$date · room $venue';
+  }
+
+  @override
+  String exceptionExtra(String date, String time) {
+    return '$date $time · replacement';
+  }
+
+  @override
+  String get occCancel => 'Cancel this week';
+
+  @override
+  String get occMove => 'Move this week…';
+
+  @override
+  String get occRoom => 'Change room this week…';
+
+  @override
+  String get occUndo => 'Undo change';
+
+  @override
+  String get occMoveTitle => 'Move this class';
+
+  @override
+  String get occRoomTitle => 'Change room';
+
+  @override
+  String get occNewVenue => 'New room';
+
+  @override
+  String get settingsSectionYou => 'You';
+
+  @override
+  String get settingsSectionSchedule => 'Schedule';
+
+  @override
+  String get settingsSectionApp => 'App';
+
+  @override
+  String get settingsName => 'Name';
+
+  @override
+  String get settingsNotSet => 'Not set';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get languageSystem => 'Device language';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageIndonesian => 'Bahasa Indonesia';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get settingsStudyDays => 'Study days';
+
+  @override
+  String get settingsActiveHours => 'Active hours';
+
+  @override
+  String get settingsSemester => 'Semester & courses';
+
+  @override
+  String get settingsCurrency => 'Currency';
 }

@@ -6,12 +6,16 @@ import '../features/calendar/screens/calendar_screen.dart';
 import '../features/money/screens/money_screen.dart';
 import '../features/more/screens/more_screen.dart';
 import '../features/notes/screens/notes_screen.dart';
+import '../features/onboarding/screens/onboarding_screen.dart';
 import '../features/rules/screens/rules_screen.dart';
+import '../features/schedule/screens/course_screen.dart';
 import '../features/schedule/screens/timetable_screen.dart';
 import '../features/settings/screens/settings_screen.dart';
 import '../features/someday/screens/someday_screen.dart';
 import '../features/today/screens/today_screen.dart';
+import 'providers.dart';
 import 'widgets/app_shell.dart';
+import 'widgets/splash_screen.dart';
 
 /// Route paths. Use these instead of string literals.
 abstract final class AppRoutes {
@@ -24,11 +28,36 @@ abstract final class AppRoutes {
   static const rules = '/more/rules';
   static const timetable = '/more/timetable';
   static const settings = '/more/settings';
+  static const onboarding = '/onboarding';
+
+  /// Shown while settings load, before the onboarding gate can decide.
+  static const splash = '/splash';
+
+  static String course(String id) => '/more/timetable/course/$id';
+}
+
+/// Whether onboarding is finished: null while unknown (settings loading).
+typedef OnboardingGate = bool? Function();
+
+/// Where the onboarding gate sends [location] (null = stay).
+String? onboardingRedirect(bool? done, String location) {
+  final atGate =
+      location == AppRoutes.onboarding || location == AppRoutes.splash;
+  if (done == null) return null;
+  if (!done) {
+    return location == AppRoutes.onboarding ? null : AppRoutes.onboarding;
+  }
+  return atGate ? AppRoutes.today : null;
 }
 
 /// Builds the app router: one branch per bottom-nav tab, each keeping its
-/// own navigation stack.
-GoRouter createRouter({String initialLocation = AppRoutes.today}) {
+/// own navigation stack. With a [gate], users who have not finished
+/// onboarding are sent to it (re-evaluated when [refresh] fires).
+GoRouter createRouter({
+  String initialLocation = AppRoutes.today,
+  OnboardingGate? gate,
+  Listenable? refresh,
+}) {
   GoRoute tab(
     String path,
     Widget screen, [
@@ -41,7 +70,19 @@ GoRouter createRouter({String initialLocation = AppRoutes.today}) {
 
   return GoRouter(
     initialLocation: initialLocation,
+    refreshListenable: refresh,
+    redirect: gate == null
+        ? null
+        : (context, state) => onboardingRedirect(gate(), state.matchedLocation),
     routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.onboarding,
+        builder: (context, state) => const OnboardingScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [
@@ -71,6 +112,13 @@ GoRouter createRouter({String initialLocation = AppRoutes.today}) {
                 GoRoute(
                   path: 'timetable',
                   builder: (context, state) => const TimetableScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'course/:id',
+                      builder: (context, state) =>
+                          CourseScreen(courseId: state.pathParameters['id']!),
+                    ),
+                  ],
                 ),
                 GoRoute(
                   path: 'settings',
@@ -85,8 +133,25 @@ GoRouter createRouter({String initialLocation = AppRoutes.today}) {
   );
 }
 
-final routerProvider = Provider<GoRouter>((ref) {
-  final router = createRouter();
-  ref.onDispose(router.dispose);
+/// The app router, gated by `AppSettings.onboardingDone`. Starts on the
+/// splash screen until settings have loaded.
+final routerProvider = Provider<GoRouter>(buildAppRouter);
+
+GoRouter buildAppRouter(Ref ref, {String initialLocation = AppRoutes.splash}) {
+  final refresh = ValueNotifier(0);
+  ref.listen(settingsProvider, (_, _) => refresh.value++);
+  final router = createRouter(
+    initialLocation: initialLocation,
+    refresh: refresh,
+    gate: () {
+      final settings = ref.read(settingsProvider);
+      if (settings.hasError) return true; // never lock the user out
+      return settings.value?.onboardingDone;
+    },
+  );
+  ref.onDispose(() {
+    router.dispose();
+    refresh.dispose();
+  });
   return router;
-});
+}
