@@ -1285,6 +1285,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get actionUndo;
+
+  /// No description provided for @calendarWeekMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get calendarWeekMode;
+
+  /// No description provided for @calendarMonthMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get calendarMonthMode;
+
+  /// No description provided for @calendarToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get calendarToday;
+
+  /// No description provided for @calendarAllDays.
+  ///
+  /// In en, this message translates to:
+  /// **'All days'**
+  String get calendarAllDays;
+
+  /// No description provided for @calendarWeekNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week}'**
+  String calendarWeekNumber(int week);
+
+  /// No description provided for @calendarBreakWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Break week'**
+  String get calendarBreakWeek;
+
+  /// No description provided for @calendarMoreDots.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count}'**
+  String calendarMoreDots(int count);
+
+  /// No description provided for @calendarDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline'**
+  String get calendarDeadline;
+
+  /// No description provided for @calendarWeekGutter.
+  ///
+  /// In en, this message translates to:
+  /// **'Wk'**
+  String get calendarWeekGutter;
+
+  /// No description provided for @dayNothingPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for this day yet.'**
+  String get dayNothingPlanned;
+
+  /// No description provided for @dayDueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Due this day'**
+  String get dayDueTitle;
 }
 
 class _AppLocalizationsDelegate

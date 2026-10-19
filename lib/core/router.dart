@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../domain/entities/time_types.dart';
 import '../features/calendar/screens/calendar_screen.dart';
+import '../features/calendar/screens/day_screen.dart';
 import '../features/money/screens/money_screen.dart';
 import '../features/more/screens/more_screen.dart';
 import '../features/notes/screens/note_editor_screen.dart';
@@ -38,6 +40,9 @@ abstract final class AppRoutes {
 
   static String course(String id) => '/more/timetable/course/$id';
   static String note(String id) => '/more/notes/$id';
+
+  /// The Day page of [date]: `/day/yyyy-mm-dd`.
+  static String day(LocalDate date) => '/day/${date.toIso()}';
 }
 
 /// Whether onboarding is finished: null while unknown (settings loading).
@@ -86,6 +91,11 @@ GoRouter createRouter({
       GoRoute(
         path: AppRoutes.onboarding,
         builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: '/day/:date',
+        builder: (context, state) =>
+            DayScreen(date: _parseDate(state.pathParameters['date'])),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
@@ -146,6 +156,15 @@ GoRouter createRouter({
       ),
     ],
   );
+}
+
+/// A `yyyy-mm-dd` path segment; null (= today) when malformed.
+LocalDate? _parseDate(String? iso) {
+  try {
+    return iso == null ? null : LocalDate.parse(iso);
+  } on FormatException {
+    return null;
+  }
 }
 
 /// The app router, gated by `AppSettings.onboardingDone`. Starts on the

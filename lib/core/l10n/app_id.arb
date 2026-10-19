@@ -197,5 +197,16 @@
   "noteUntitled": "Tanpa judul",
   "noteDeleteConfirm": "Hapus catatan ini?",
   "noteEmptyPreview": "Belum ada yang bisa dipratinjau.",
-  "actionUndo": "Urungkan"
+  "actionUndo": "Urungkan",
+  "calendarWeekMode": "Minggu",
+  "calendarMonthMode": "Bulan",
+  "calendarToday": "Hari ini",
+  "calendarAllDays": "Semua hari",
+  "calendarWeekNumber": "Minggu {week}",
+  "calendarBreakWeek": "Minggu libur",
+  "calendarMoreDots": "+{count}",
+  "calendarDeadline": "Tenggat",
+  "calendarWeekGutter": "Mg",
+  "dayNothingPlanned": "Belum ada rencana untuk hari ini.",
+  "dayDueTitle": "Tenggat hari ini"
 }

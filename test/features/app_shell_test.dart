@@ -27,7 +27,7 @@ void main() {
   testWidgets('tapping each tab shows its placeholder', (tester) async {
     await pumpSelaApp(tester);
     const expected = {
-      'Calendar': 'Your weeks will show up here',
+      'Calendar': 'October 2026',
       'Someday': 'No someday plans yet',
       'Money': 'No spending logged',
       'More': 'My Rules',

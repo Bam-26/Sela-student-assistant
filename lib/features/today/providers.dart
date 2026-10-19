@@ -4,7 +4,9 @@ import '../../core/providers.dart';
 import '../../domain/engines/academic_week.dart';
 import '../../domain/engines/recurrence_engine.dart';
 import '../../domain/engines/timeline_builder.dart';
+import '../../domain/entities/app_settings.dart';
 import '../../domain/entities/item.dart';
+import '../../domain/entities/semester.dart';
 import '../../domain/entities/time_types.dart';
 import '../items/providers.dart';
 import '../schedule/providers.dart';
@@ -36,56 +38,89 @@ class DayTimelineData {
       entries.any((e) => e.kind != TimelineEntryKind.freeSlot);
 }
 
-/// The timeline of any [LocalDate] (Today and, later, Calendar). Recomputes
-/// when items, the schedule or settings change, and every minute.
-final dayTimelineProvider =
-    Provider.family<AsyncValue<DayTimelineData>, LocalDate>((ref, date) {
-      final items = ref.watch(itemsProvider);
-      final semester = ref.watch(activeSemesterProvider);
-      final courses = ref.watch(coursesProvider);
-      final sessions = ref.watch(activeSessionsProvider);
-      final exceptions = ref.watch(exceptionsProvider);
-      final settings = ref.watch(settingsProvider);
-      final now = ref.watch(nowProvider);
+/// Everything needed to compute any date's schedule (no "now"): items,
+/// settings, the active semester and a [RecurrenceEngine] over it.
+class ScheduleSource {
+  const ScheduleSource({
+    required this.items,
+    required this.settings,
+    required this.semester,
+    required this.engine,
+  });
 
-      final all = <AsyncValue<Object?>>[
-        items,
-        semester,
-        courses,
-        sessions,
-        exceptions,
-        settings,
-      ];
-      for (final v in all) {
-        if (v.hasError && !v.hasValue) {
-          return AsyncValue.error(v.error!, v.stackTrace!);
-        }
-      }
-      if (all.any((v) => !v.hasValue)) return const AsyncValue.loading();
+  final List<Item> items;
+  final AppSettings settings;
+  final Semester? semester;
+  final RecurrenceEngine engine;
 
-      final s = settings.requireValue;
-      final sem = semester.requireValue;
-      final engine = RecurrenceEngine(
+  /// Teaching week of [date] (null outside the semester / in breaks).
+  int? academicWeekOf(LocalDate date) {
+    final sem = semester;
+    return sem == null ? null : academicWeek(date, sem);
+  }
+}
+
+/// Combines items, the schedule and settings; loading until all are loaded.
+/// Used by the day timeline and the Calendar views.
+final scheduleSourceProvider = Provider<AsyncValue<ScheduleSource>>((ref) {
+  final items = ref.watch(itemsProvider);
+  final semester = ref.watch(activeSemesterProvider);
+  final courses = ref.watch(coursesProvider);
+  final sessions = ref.watch(activeSessionsProvider);
+  final exceptions = ref.watch(exceptionsProvider);
+  final settings = ref.watch(settingsProvider);
+
+  final all = <AsyncValue<Object?>>[
+    items,
+    semester,
+    courses,
+    sessions,
+    exceptions,
+    settings,
+  ];
+  for (final v in all) {
+    if (v.hasError && !v.hasValue) {
+      return AsyncValue.error(v.error!, v.stackTrace!);
+    }
+  }
+  if (all.any((v) => !v.hasValue)) return const AsyncValue.loading();
+
+  final sem = semester.requireValue;
+  return AsyncData(
+    ScheduleSource(
+      items: items.requireValue,
+      settings: settings.requireValue,
+      semester: sem,
+      engine: RecurrenceEngine(
         semester: sem,
         courses: courses.requireValue,
         sessions: sessions.requireValue,
         exceptions: exceptions.requireValue,
-      );
-      final allItems = items.requireValue;
-      return AsyncData(
-        DayTimelineData(
+      ),
+    ),
+  );
+});
+
+/// The timeline of any [LocalDate] (Today, Calendar's Day page). Recomputes
+/// when items, the schedule or settings change, and every minute.
+final dayTimelineProvider =
+    Provider.family<AsyncValue<DayTimelineData>, LocalDate>((ref, date) {
+      final now = ref.watch(nowProvider);
+      return ref.watch(scheduleSourceProvider).whenData((source) {
+        final s = source.settings;
+        return DayTimelineData(
           date: date,
           now: now,
-          items: allItems,
-          academicWeek: sem == null ? null : academicWeek(date, sem),
+          items: source.items,
+          academicWeek: source.academicWeekOf(date),
           entries: buildTimeline(
             date: date,
-            occurrences: engine.occurrencesOn(date),
-            items: allItems,
+            occurrences: source.engine.occurrencesOn(date),
+            items: source.items,
             windowStart: s.activeStartMinutes,
             windowEnd: s.activeEndMinutes,
             now: now,
           ),
-        ),
-      );
+        );
+      });
     });

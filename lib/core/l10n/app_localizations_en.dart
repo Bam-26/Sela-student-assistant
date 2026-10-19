@@ -688,4 +688,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionUndo => 'Undo';
+
+  @override
+  String get calendarWeekMode => 'Week';
+
+  @override
+  String get calendarMonthMode => 'Month';
+
+  @override
+  String get calendarToday => 'Today';
+
+  @override
+  String get calendarAllDays => 'All days';
+
+  @override
+  String calendarWeekNumber(int week) {
+    return 'Week $week';
+  }
+
+  @override
+  String get calendarBreakWeek => 'Break week';
+
+  @override
+  String calendarMoreDots(int count) {
+    return '+$count';
+  }
+
+  @override
+  String get calendarDeadline => 'Deadline';
+
+  @override
+  String get calendarWeekGutter => 'Wk';
+
+  @override
+  String get dayNothingPlanned => 'Nothing planned for this day yet.';
+
+  @override
+  String get dayDueTitle => 'Due this day';
 }

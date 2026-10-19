@@ -686,4 +686,41 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get actionUndo => 'Urungkan';
+
+  @override
+  String get calendarWeekMode => 'Minggu';
+
+  @override
+  String get calendarMonthMode => 'Bulan';
+
+  @override
+  String get calendarToday => 'Hari ini';
+
+  @override
+  String get calendarAllDays => 'Semua hari';
+
+  @override
+  String calendarWeekNumber(int week) {
+    return 'Minggu $week';
+  }
+
+  @override
+  String get calendarBreakWeek => 'Minggu libur';
+
+  @override
+  String calendarMoreDots(int count) {
+    return '+$count';
+  }
+
+  @override
+  String get calendarDeadline => 'Tenggat';
+
+  @override
+  String get calendarWeekGutter => 'Mg';
+
+  @override
+  String get dayNothingPlanned => 'Belum ada rencana untuk hari ini.';
+
+  @override
+  String get dayDueTitle => 'Tenggat hari ini';
 }

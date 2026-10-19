@@ -431,5 +431,30 @@
   "noteUntitled": "Untitled",
   "noteDeleteConfirm": "Delete this note?",
   "noteEmptyPreview": "Nothing to preview yet.",
-  "actionUndo": "Undo"
+  "actionUndo": "Undo",
+  "calendarWeekMode": "Week",
+  "calendarMonthMode": "Month",
+  "calendarToday": "Today",
+  "calendarAllDays": "All days",
+  "calendarWeekNumber": "Week {week}",
+  "@calendarWeekNumber": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarBreakWeek": "Break week",
+  "calendarMoreDots": "+{count}",
+  "@calendarMoreDots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarDeadline": "Deadline",
+  "calendarWeekGutter": "Wk",
+  "dayNothingPlanned": "Nothing planned for this day yet.",
+  "dayDueTitle": "Due this day"
 }
