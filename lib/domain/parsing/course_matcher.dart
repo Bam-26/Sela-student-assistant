@@ -27,7 +27,8 @@ const _stopWords = {
 };
 
 /// Finds a course mentioned by code (`SWE403`, `swe 403`), full title
-/// ("Data Mining") or a distinctive title word that only one course has.
+/// ("Data Mining"), a short name only one course has (title initials like
+/// `FYP`, or the code's letters) or a distinctive title word.
 /// Highlights the match (it stays in the title).
 Course? matchCourse(TextScan scan, List<Course> courses) {
   if (courses.isEmpty) return null;
@@ -46,6 +47,12 @@ Course? matchCourse(TextScan scan, List<Course> courses) {
     final pattern = title.split(RegExp(r'\s+')).map(RegExp.escape).join(r'\s+');
     final m = scan.firstFree(rx('$wb$pattern$we'));
     if (m != null) return _hit(scan, m.start, m.end, c);
+  }
+  final short = _shortNameOwners(courses);
+  for (final entry in short.entries) {
+    if (entry.value.length != 1) continue;
+    final m = scan.firstFree(rx('$wb${RegExp.escape(entry.key)}$we'));
+    if (m != null) return _hit(scan, m.start, m.end, entry.value.single);
   }
   // Distinctive words: in exactly one course title.
   final owners = <String, Set<Course>>{};
@@ -82,3 +89,23 @@ Iterable<String> _words(String title) => title
     .toLowerCase()
     .split(RegExp(r'[^\p{L}\p{N}]+', unicode: true))
     .where((w) => w.length >= 4 && !_stopWords.contains(w));
+
+/// Short names (3+ letters): title initials ("Final Year Project" → `fyp`)
+/// and the code's letter prefix (`FYP401` → `fyp`), with their courses.
+Map<String, Set<Course>> _shortNameOwners(List<Course> courses) {
+  final owners = <String, Set<Course>>{};
+  for (final c in courses) {
+    final initials = c.title
+        .split(RegExp(r'[^\p{L}]+', unicode: true))
+        .where((w) => w.isNotEmpty)
+        .map((w) => w[0])
+        .join()
+        .toLowerCase();
+    final prefix =
+        RegExp(r'^\p{L}+', unicode: true).stringMatch(c.code.trim()) ?? '';
+    for (final name in {initials, prefix.toLowerCase()}) {
+      if (name.length >= 3) owners.putIfAbsent(name, () => {}).add(c);
+    }
+  }
+  return owners;
+}

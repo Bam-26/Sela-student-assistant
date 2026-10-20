@@ -340,6 +340,94 @@ final cases = <Case>[
   Case('someday learn guitar', type: ParseType.someday, title: 'learn guitar'),
   Case('kapan-kapan ke Penang', type: ParseType.someday),
   Case('nanti jam 3 rapat', type: ParseType.event, start: hm(15)),
+
+  // ---- More student sentences (polish-2) ----
+  Case(
+    'quiz SWE404 next tuesday 10am',
+    courseId: 'c-st',
+    date: d(10, 27),
+    start: hm(10),
+  ),
+  Case(
+    'assignment Data Mining due sunday',
+    type: ParseType.task,
+    courseId: 'c-dm',
+    date: d(10, 25),
+  ),
+  Case(
+    'besok jam 7 malam belajar kelompok di kos',
+    type: ParseType.event,
+    date: d(10, 20),
+    start: hm(19),
+    venue: 'kos',
+  ),
+  Case(
+    'presentasi FYP kamis jam 10.30',
+    courseId: 'c-fyp',
+    date: d(10, 22),
+    start: hm(10, 30),
+  ),
+  Case(
+    'lab report due wed 11:59pm',
+    type: ParseType.task,
+    date: d(10, 21),
+    dueAt: DateTime(2026, 10, 21, 23, 59),
+  ),
+  Case('gym 6-7am tomorrow', date: d(10, 20), start: hm(6), end: hm(7)),
+  Case(
+    'esok kelas Software Testing dibatalkan',
+    type: ParseType.classCancel,
+    courseId: 'c-st',
+    date: d(10, 20),
+  ),
+  Case(
+    'no class SWE403 tomorrow',
+    type: ParseType.classCancel,
+    courseId: 'c-dm',
+    date: d(10, 20),
+  ),
+  Case(
+    'jumpa supervisor khamis pukul 3 petang',
+    type: ParseType.event,
+    date: d(10, 22),
+    start: hm(15),
+  ),
+  Case(
+    'kumpul tugas statistik 3 hari lagi',
+    type: ParseType.task,
+    date: d(10, 22),
+  ),
+  Case(
+    'ojek 12rb',
+    currencySetting: 'IDR',
+    amount: 12000,
+    category: ExpenseCategory.transport,
+  ),
+  Case('beli pulsa 50rb', currencySetting: 'IDR', amount: 50000),
+  Case('teh tarik RM2.50', amount: 250, category: ExpenseCategory.food),
+  Case('bus fare 3.20', amount: 320, category: ExpenseCategory.transport),
+  Case('paid rent RM450', amount: 45000, category: ExpenseCategory.bills),
+  Case(
+    'idea: app to split bills with housemates',
+    type: ParseType.note,
+    title: 'app to split bills with housemates',
+  ),
+  Case('one day visit Langkawi', type: ParseType.someday),
+  Case('study for midterm 3 hours', type: ParseType.task, estimate: 180),
+  Case(
+    'meeting with group 8pm at library',
+    type: ParseType.event,
+    start: hm(20),
+    venue: 'library',
+  ),
+  Case('deadline proposal 1 Nov', type: ParseType.task, date: d(11, 1)),
+  Case('sarapan jam 7 pagi besok', date: d(10, 20), start: hm(7)),
+  Case(
+    'ulangkaji SWE403 malam ni jam 9',
+    courseId: 'c-dm',
+    date: d(10, 19),
+    start: hm(21),
+  ),
 ];
 
 ParseResult parse(Case c) => LocalParser(
@@ -423,6 +511,16 @@ void main() {
       final r = LocalParser(clock: clock).parse('kumpul laporan #fyp besok');
       expect(r.tags, ['fyp']);
       expect(r.title, 'kumpul laporan');
+    });
+
+    test('a short name matches only when one course owns it', () {
+      final p = LocalParser(clock: clock, courses: courses);
+      // "fyp": FYP401's code letters and Final Year Project's initials.
+      expect(p.parse('fyp meeting jumat').courseId, 'c-fyp');
+      // "SWE" is the prefix of both SWE403 and SWE404: no guess.
+      expect(p.parse('swe quiz jumat').courseId, isNull);
+      // Initials shorter than 3 letters ("dm", "st") are ignored.
+      expect(p.parse('st quiz jumat').courseId, isNull);
     });
 
     test('empty input', () {
