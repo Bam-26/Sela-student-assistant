@@ -9,6 +9,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/router.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/async_states.dart';
 import '../../../domain/engines/overlap_layout.dart';
 import '../../../domain/engines/timeline_builder.dart';
 import '../../../domain/entities/item.dart';
@@ -40,11 +41,14 @@ class WeekPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final source = ref.watch(scheduleSourceProvider).value;
+    final sourceAsync = ref.watch(scheduleSourceProvider);
+    final source = sourceAsync.value;
     final now = ref.watch(nowProvider);
     final today = LocalDate.fromDateTime(now);
     final dates = [for (final d in weekdays) monday.addDays(d - 1)];
-    if (source == null) return const Center(child: CircularProgressIndicator());
+    if (source == null) {
+      return sourceAsync.hasError ? const ErrorState() : const LoadingState();
+    }
 
     final entries = {
       for (final date in dates)

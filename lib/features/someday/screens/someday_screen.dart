@@ -5,6 +5,7 @@ import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/async_states.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/sela_mascot.dart';
 import '../../../domain/entities/item.dart';
@@ -22,7 +23,8 @@ class SomedayScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final ideas = [...?ref.watch(itemsOfTypeProvider(ItemType.someday)).value]
+    final ideasAsync = ref.watch(itemsOfTypeProvider(ItemType.someday));
+    final ideas = [...?ideasAsync.value]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final mood = SelaMood.forTime(ref.watch(nowProvider));
 
@@ -38,7 +40,9 @@ class SomedayScreen extends ConsumerWidget {
               icon: const Icon(Icons.add),
               label: Text(l10n.somedayAdd),
             ),
-      body: ideas.isEmpty
+      body: !ideasAsync.hasValue
+          ? (ideasAsync.hasError ? const ErrorState() : const LoadingState())
+          : ideas.isEmpty
           ? EmptyState(
               message: l10n.emptySomeday,
               mood: mood,

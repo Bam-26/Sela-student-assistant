@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/clock.dart';
+import '../../core/haptics.dart';
 import '../../core/providers.dart';
 import '../../domain/engines/free_slot_finder.dart';
 import '../../domain/engines/suggestion_engine.dart';
@@ -96,6 +97,7 @@ class SuggestionActions {
       updatedAt: _clock.now(),
     );
     await _items.save(moved);
+    Haptics.success();
     return moved;
   }
 

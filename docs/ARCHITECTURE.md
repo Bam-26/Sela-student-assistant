@@ -89,6 +89,7 @@ Note: `package:html` is a pure-Dart HTML parser — allowed in `domain/importers
 | Dates/i18n | intl, flutter_localizations (gen-l10n) |
 | Notifications | flutter_local_notifications, timezone, flutter_timezone |
 | Files | file_picker (import), share_plus (export backup) |
+| App info | package_info_plus (Settings → About version) |
 | Markdown | flutter_markdown (or markdown_widget if the former is discontinued) |
 | AI | firebase_core, firebase_ai |
 | Fonts | bundled TTF in assets/fonts (no runtime fetching) |

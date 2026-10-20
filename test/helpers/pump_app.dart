@@ -23,6 +23,7 @@ Future<void> pumpSelaApp(
   Locale locale = const Locale('en'),
   List<Override> overrides = const [],
   FakeNotificationScheduler? notifications,
+  FakeBackupFileService? backupFiles,
 }) async {
   var n = 0;
   await tester.pumpWidget(
@@ -34,6 +35,10 @@ Future<void> pumpSelaApp(
         notificationSchedulerProvider.overrideWithValue(
           notifications ?? FakeNotificationScheduler(),
         ),
+        backupFileServiceProvider.overrideWithValue(
+          backupFiles ?? FakeBackupFileService(),
+        ),
+        appVersionProvider.overrideWithValue(const AsyncData('0.1.0 (1)')),
         ...overrides,
         databaseProvider.overrideWith(
           (ref) => throw StateError('Tests must use fake repositories'),

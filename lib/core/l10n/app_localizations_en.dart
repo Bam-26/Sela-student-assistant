@@ -1030,4 +1030,144 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifPermissionAllow => 'Allow';
+
+  @override
+  String get moneyToday => 'Today';
+
+  @override
+  String get moneyWeek => 'This week';
+
+  @override
+  String get moneyMonth => 'This month';
+
+  @override
+  String get moneyByCategory => 'This month by category';
+
+  @override
+  String get moneyNoCategory => 'Nothing spent this month yet.';
+
+  @override
+  String get moneyAdd => 'Add expense';
+
+  @override
+  String get moneyNewTitle => 'New expense';
+
+  @override
+  String get moneyEditTitle => 'Edit expense';
+
+  @override
+  String get moneyAmount => 'Amount';
+
+  @override
+  String get moneyNote => 'Note (optional)';
+
+  @override
+  String get moneyDate => 'Date';
+
+  @override
+  String get moneyAmountInvalid => 'Enter an amount above 0.';
+
+  @override
+  String get moneyDeleted => 'Expense deleted';
+
+  @override
+  String moneySaved(String amount) {
+    return 'Saved $amount';
+  }
+
+  @override
+  String get dayToday => 'Today';
+
+  @override
+  String get dayYesterday => 'Yesterday';
+
+  @override
+  String get loadError => 'Hmm, I couldn\'t load this. Try again in a moment.';
+
+  @override
+  String get actionRetry => 'Try again';
+
+  @override
+  String get settingsCourses => 'Courses';
+
+  @override
+  String get settingsSectionData => 'Your data';
+
+  @override
+  String get backupExport => 'Export backup';
+
+  @override
+  String get backupExportHint => 'Save everything as a JSON file';
+
+  @override
+  String get backupImport => 'Import backup';
+
+  @override
+  String get backupImportHint => 'Replace everything with a backup file';
+
+  @override
+  String get backupImportConfirmTitle => 'Replace all data?';
+
+  @override
+  String get backupImportConfirmBody =>
+      'Everything in Sela will be replaced by this backup. This can\'t be undone.';
+
+  @override
+  String get backupImportAction => 'Replace';
+
+  @override
+  String get backupImported => 'Backup restored';
+
+  @override
+  String get backupInvalid => 'That file isn\'t a Sela backup.';
+
+  @override
+  String get backupExported => 'Backup ready';
+
+  @override
+  String get backupFailed => 'Something went wrong. Try again.';
+
+  @override
+  String get resetData => 'Reset all data';
+
+  @override
+  String get resetHint => 'Delete everything and start over';
+
+  @override
+  String get resetConfirm1Title => 'Reset all data?';
+
+  @override
+  String get resetConfirm1Body =>
+      'Your tasks, notes, timetable, spending, rules and settings will be deleted.';
+
+  @override
+  String get resetConfirm2Title => 'Are you really sure?';
+
+  @override
+  String get resetConfirm2Body =>
+      'This can\'t be undone. Export a backup first if you might need it.';
+
+  @override
+  String get resetAction => 'Reset';
+
+  @override
+  String get resetConfirmAction => 'Yes, delete everything';
+
+  @override
+  String get settingsSectionAbout => 'About';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get aboutLicenses => 'Open-source licenses';
+
+  @override
+  String get aboutTagline => 'Sela finds the gaps in your day.';
+
+  @override
+  String get settingsAiHint =>
+      'Sela understands most things offline. AI only helps with sentences it isn\'t sure about.';
 }

@@ -671,5 +671,63 @@
   "notifPermissionOn": "Notifications are on",
   "notifPermissionOff": "Notifications are off",
   "notifPermissionHint": "Allow them so Sela can send briefings and reminders.",
-  "notifPermissionAllow": "Allow"
+  "notifPermissionAllow": "Allow",
+  "moneyToday": "Today",
+  "moneyWeek": "This week",
+  "moneyMonth": "This month",
+  "moneyByCategory": "This month by category",
+  "moneyNoCategory": "Nothing spent this month yet.",
+  "moneyAdd": "Add expense",
+  "moneyNewTitle": "New expense",
+  "moneyEditTitle": "Edit expense",
+  "moneyAmount": "Amount",
+  "moneyNote": "Note (optional)",
+  "moneyDate": "Date",
+  "moneyAmountInvalid": "Enter an amount above 0.",
+  "moneyDeleted": "Expense deleted",
+  "moneySaved": "Saved {amount}",
+  "@moneySaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dayToday": "Today",
+  "dayYesterday": "Yesterday",
+  "loadError": "Hmm, I couldn't load this. Try again in a moment.",
+  "actionRetry": "Try again",
+  "settingsCourses": "Courses",
+  "settingsSectionData": "Your data",
+  "backupExport": "Export backup",
+  "backupExportHint": "Save everything as a JSON file",
+  "backupImport": "Import backup",
+  "backupImportHint": "Replace everything with a backup file",
+  "backupImportConfirmTitle": "Replace all data?",
+  "backupImportConfirmBody": "Everything in Sela will be replaced by this backup. This can't be undone.",
+  "backupImportAction": "Replace",
+  "backupImported": "Backup restored",
+  "backupInvalid": "That file isn't a Sela backup.",
+  "backupExported": "Backup ready",
+  "backupFailed": "Something went wrong. Try again.",
+  "resetData": "Reset all data",
+  "resetHint": "Delete everything and start over",
+  "resetConfirm1Title": "Reset all data?",
+  "resetConfirm1Body": "Your tasks, notes, timetable, spending, rules and settings will be deleted.",
+  "resetConfirm2Title": "Are you really sure?",
+  "resetConfirm2Body": "This can't be undone. Export a backup first if you might need it.",
+  "resetAction": "Reset",
+  "resetConfirmAction": "Yes, delete everything",
+  "settingsSectionAbout": "About",
+  "aboutVersion": "Version {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutLicenses": "Open-source licenses",
+  "aboutTagline": "Sela finds the gaps in your day.",
+  "settingsAiHint": "Sela understands most things offline. AI only helps with sentences it isn't sure about."
 }

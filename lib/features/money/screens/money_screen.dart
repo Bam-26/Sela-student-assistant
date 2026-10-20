@@ -1,15 +1,117 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/widgets/placeholder_screen.dart';
+import '../../../core/providers.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/async_states.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/sela_mascot.dart';
+import '../../briefing/providers.dart';
+import '../providers.dart';
+import '../widgets/category_bars.dart';
+import '../widgets/expense_day_list.dart';
+import '../widgets/expense_editor_sheet.dart';
+import '../widgets/money_totals.dart';
 
-/// Placeholder until the Money feature is built.
-class MoneyScreen extends StatelessWidget {
+/// Money tab (SPEC F11): today / week / month totals, this month by
+/// category, expenses grouped by day (swipe to delete, tap to edit) and a
+/// "+" quick add.
+class MoneyScreen extends ConsumerWidget {
   const MoneyScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final view = ref.watch(moneyViewProvider);
+    final isEmpty = view.value?.isEmpty ?? true;
+
+    void add() => showExpenseEditor(context);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.tabMoney)),
+      floatingActionButton: isEmpty
+          ? null
+          : FloatingActionButton.extended(
+              key: const ValueKey('moneyAdd'),
+              onPressed: add,
+              icon: const Icon(Icons.add),
+              label: Text(l10n.moneyAdd),
+            ),
+      body: AsyncBody(
+        value: view,
+        onRetry: () => ref.invalidate(expensesProvider),
+        data: (v) => v.isEmpty
+            ? EmptyState(
+                message: l10n.emptyMoney,
+                mood: SelaMood.forTime(ref.watch(nowProvider)),
+                action: FilledButton.tonalIcon(
+                  key: const ValueKey('moneyAddEmpty'),
+                  onPressed: add,
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.moneyAdd),
+                ),
+              )
+            : _MoneyList(view: v),
+      ),
+    );
+  }
+}
+
+class _MoneyList extends StatelessWidget {
+  const _MoneyList({required this.view});
+
+  final MoneyView view;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return PlaceholderScreen(title: l10n.tabMoney, message: l10n.emptyMoney);
+    final t = SelaTokens.of(context);
+    return ListView(
+      key: const ValueKey('moneyList'),
+      padding: const EdgeInsets.fromLTRB(
+        SelaSpacing.lg,
+        SelaSpacing.sm,
+        SelaSpacing.lg,
+        // Room for the extended FAB.
+        96,
+      ),
+      children: [
+        MoneyTotalsRow(totals: view.totals, currency: view.currency),
+        const SizedBox(height: SelaSpacing.lg),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              SelaSpacing.lg,
+              SelaSpacing.lg,
+              SelaSpacing.lg,
+              SelaSpacing.xs,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.moneyByCategory,
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(color: t.ink),
+                ),
+                const SizedBox(height: SelaSpacing.md),
+                CategoryBars(
+                  categories: view.categories,
+                  currency: view.currency,
+                ),
+              ],
+            ),
+          ),
+        ),
+        for (final day in view.days)
+          ExpenseDaySection(
+            key: ValueKey('expenseDay-${day.date.toIso()}'),
+            day: day,
+            today: view.today,
+            currency: view.currency,
+          ),
+      ],
+    );
   }
 }

@@ -7,6 +7,7 @@ import '../../../core/greeting.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/async_states.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/sela_mascot.dart';
 import '../../../domain/engines/timeline_builder.dart';
@@ -69,8 +70,10 @@ class TodayScreen extends ConsumerWidget {
                       const SizedBox(height: SelaSpacing.xl),
                       if (day.value case final data?)
                         ..._content(context, data, mood, add)
-                      else if (day.isLoading)
-                        const Center(child: CircularProgressIndicator()),
+                      else if (day.hasError)
+                        const ErrorState()
+                      else
+                        const LoadingState(),
                     ],
                   ),
                 ),

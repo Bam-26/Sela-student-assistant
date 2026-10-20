@@ -5,6 +5,7 @@ import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/async_states.dart';
 import '../../../domain/engines/day_summary.dart';
 import '../../../domain/engines/month_grid.dart';
 import '../../../domain/entities/time_types.dart';
@@ -77,13 +78,16 @@ class _MonthPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final source = ref.watch(scheduleSourceProvider).value;
+    final sourceAsync = ref.watch(scheduleSourceProvider);
+    final source = sourceAsync.value;
     final today = LocalDate.fromDateTime(ref.watch(nowProvider));
     final t = SelaTokens.of(context);
     final l10n = AppLocalizations.of(context);
     final labelStyle = Theme.of(context).textTheme.labelSmall
         ?.copyWith(color: t.inkMuted);
-    if (source == null) return const Center(child: CircularProgressIndicator());
+    if (source == null) {
+      return sourceAsync.hasError ? const ErrorState() : const LoadingState();
+    }
 
     final rows = monthGrid(year, month);
     final occurrences = source.engine.occurrencesBetween(

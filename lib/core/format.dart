@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import '../domain/entities/time_types.dart';
+import '../domain/parsing/money_parser.dart' show currencyDecimals;
 import 'l10n/app_localizations.dart';
 
 /// Locale-aware display helpers shared by screens.
@@ -48,4 +49,25 @@ abstract final class Fmt {
   static String dateTime(BuildContext context, DateTime t) =>
       '${date(context, LocalDate.fromDateTime(t))} '
       '${MinutesOfDay.format(MinutesOfDay.fromDateTime(t))}';
+
+  /// Minor units as money in the UI locale: "RM12.50", "Rp15.000".
+  static String money(BuildContext context, int amountMinor, String currency) =>
+      formatCurrency(_locale(context), amountMinor, currency);
+}
+
+/// Minor units as money via intl's currency symbols ("RM12.50" in `en`,
+/// "Rp15.000" in `id`). Unknown (free-text) codes are used as the symbol.
+String formatCurrency(String locale, int amountMinor, String currency) {
+  final code = currency.trim().toUpperCase();
+  final decimals = currencyDecimals(code);
+  var scale = 1;
+  for (var i = 0; i < decimals; i++) {
+    scale *= 10;
+  }
+  final f = NumberFormat.simpleCurrency(
+    locale: locale,
+    name: code,
+    decimalDigits: decimals,
+  );
+  return f.format(amountMinor / scale);
 }

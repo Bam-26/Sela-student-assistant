@@ -6,6 +6,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/router.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/async_states.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/sela_mascot.dart';
 import '../../../domain/engines/note_search.dart';
@@ -34,8 +35,8 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final notes =
-        ref.watch(itemsOfTypeProvider(ItemType.note)).value ?? const <Item>[];
+    final notesAsync = ref.watch(itemsOfTypeProvider(ItemType.note));
+    final notes = notesAsync.value ?? const <Item>[];
     final mood = SelaMood.forTime(ref.watch(nowProvider));
     final results = searchNotes(notes, _search.text);
     final tags = {
@@ -55,7 +56,9 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
               icon: const Icon(Icons.edit_outlined),
               label: Text(l10n.noteNew),
             ),
-      body: notes.isEmpty
+      body: !notesAsync.hasValue
+          ? (notesAsync.hasError ? const ErrorState() : const LoadingState())
+          : notes.isEmpty
           ? EmptyState(
               message: l10n.emptyNotes,
               mood: mood,

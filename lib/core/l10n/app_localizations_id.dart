@@ -1028,4 +1028,144 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get notifPermissionAllow => 'Izinkan';
+
+  @override
+  String get moneyToday => 'Hari ini';
+
+  @override
+  String get moneyWeek => 'Minggu ini';
+
+  @override
+  String get moneyMonth => 'Bulan ini';
+
+  @override
+  String get moneyByCategory => 'Bulan ini per kategori';
+
+  @override
+  String get moneyNoCategory => 'Belum ada pengeluaran bulan ini.';
+
+  @override
+  String get moneyAdd => 'Catat pengeluaran';
+
+  @override
+  String get moneyNewTitle => 'Pengeluaran baru';
+
+  @override
+  String get moneyEditTitle => 'Ubah pengeluaran';
+
+  @override
+  String get moneyAmount => 'Jumlah';
+
+  @override
+  String get moneyNote => 'Catatan (opsional)';
+
+  @override
+  String get moneyDate => 'Tanggal';
+
+  @override
+  String get moneyAmountInvalid => 'Isi jumlah lebih dari 0.';
+
+  @override
+  String get moneyDeleted => 'Pengeluaran dihapus';
+
+  @override
+  String moneySaved(String amount) {
+    return 'Tersimpan $amount';
+  }
+
+  @override
+  String get dayToday => 'Hari ini';
+
+  @override
+  String get dayYesterday => 'Kemarin';
+
+  @override
+  String get loadError => 'Hmm, ini gagal dimuat. Coba lagi sebentar lagi.';
+
+  @override
+  String get actionRetry => 'Coba lagi';
+
+  @override
+  String get settingsCourses => 'Mata kuliah';
+
+  @override
+  String get settingsSectionData => 'Data kamu';
+
+  @override
+  String get backupExport => 'Ekspor cadangan';
+
+  @override
+  String get backupExportHint => 'Simpan semuanya sebagai file JSON';
+
+  @override
+  String get backupImport => 'Impor cadangan';
+
+  @override
+  String get backupImportHint => 'Ganti semuanya dengan file cadangan';
+
+  @override
+  String get backupImportConfirmTitle => 'Ganti semua data?';
+
+  @override
+  String get backupImportConfirmBody =>
+      'Semua isi Sela akan diganti dengan cadangan ini. Tidak bisa dibatalkan.';
+
+  @override
+  String get backupImportAction => 'Ganti';
+
+  @override
+  String get backupImported => 'Cadangan dipulihkan';
+
+  @override
+  String get backupInvalid => 'File itu bukan cadangan Sela.';
+
+  @override
+  String get backupExported => 'Cadangan siap';
+
+  @override
+  String get backupFailed => 'Ada yang salah. Coba lagi.';
+
+  @override
+  String get resetData => 'Hapus semua data';
+
+  @override
+  String get resetHint => 'Hapus semuanya dan mulai dari awal';
+
+  @override
+  String get resetConfirm1Title => 'Hapus semua data?';
+
+  @override
+  String get resetConfirm1Body =>
+      'Tugas, catatan, jadwal, pengeluaran, aturan, dan pengaturanmu akan dihapus.';
+
+  @override
+  String get resetConfirm2Title => 'Yakin banget?';
+
+  @override
+  String get resetConfirm2Body =>
+      'Ini tidak bisa dibatalkan. Ekspor cadangan dulu kalau mungkin masih perlu.';
+
+  @override
+  String get resetAction => 'Hapus';
+
+  @override
+  String get resetConfirmAction => 'Ya, hapus semuanya';
+
+  @override
+  String get settingsSectionAbout => 'Tentang';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Versi $version';
+  }
+
+  @override
+  String get aboutLicenses => 'Lisensi open-source';
+
+  @override
+  String get aboutTagline => 'Sela mencari sela waktu di harimu.';
+
+  @override
+  String get settingsAiHint =>
+      'Sela memahami hampir semuanya secara offline. AI hanya membantu kalimat yang Sela kurang yakin.';
 }

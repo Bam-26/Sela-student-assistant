@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../haptics.dart';
 import '../l10n/app_localizations.dart';
 
 /// Scaffold with Sela's bottom navigation around the active tab.
@@ -33,8 +34,10 @@ class AppShell extends StatelessWidget {
         ),
         child: NavigationBar(
           selectedIndex: shell.currentIndex,
-          onDestinationSelected: (i) =>
-              shell.goBranch(i, initialLocation: i == shell.currentIndex),
+          onDestinationSelected: (i) {
+            if (i != shell.currentIndex) Haptics.select();
+            shell.goBranch(i, initialLocation: i == shell.currentIndex);
+          },
           destinations: [
             for (final (icon, selected, label) in tabs)
               NavigationDestination(

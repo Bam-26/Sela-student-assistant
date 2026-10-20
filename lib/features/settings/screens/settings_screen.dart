@@ -6,15 +6,18 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/router.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/async_states.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../../domain/entities/app_settings.dart';
 import '../../../domain/services/ai_service.dart';
 import '../../schedule/providers.dart';
+import '../widgets/about_settings.dart';
+import '../widgets/data_settings.dart';
 import '../widgets/notification_settings.dart';
 
-/// More → Settings (SPEC F14, first part): name, language, theme, study
-/// days, active hours, semester link, notifications, currency. Changes save
-/// immediately.
+/// More → Settings (SPEC F14): name, study days, active hours, semester and
+/// courses, notifications, currency, AI, theme, language, backup / reset and
+/// about. Changes save immediately.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -22,13 +25,17 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final t = SelaTokens.of(context);
-    final settings = ref.watch(settingsProvider).value;
+    final settingsAsync = ref.watch(settingsProvider);
+    final settings = settingsAsync.value;
     final semester = ref.watch(activeSemesterProvider).value;
+    final courses = ref.watch(coursesProvider).value ?? const [];
     final notifier = ref.read(settingsProvider.notifier);
     if (settings == null) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.moreSettings)),
-        body: const Center(child: CircularProgressIndicator()),
+        body: settingsAsync.hasError
+            ? ErrorState(onRetry: () => ref.invalidate(settingsProvider))
+            : const LoadingState(),
       );
     }
     void edit(AppSettings Function(AppSettings s) change) =>
@@ -97,6 +104,21 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(AppRoutes.timetable),
           ),
+          ListTile(
+            key: const ValueKey('settingsCourses'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.school_outlined),
+            title: Text(l10n.settingsCourses),
+            subtitle: Text(
+              courses.isEmpty
+                  ? l10n.settingsNotSet
+                  : courses.map((c) => c.code).join(' · '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(AppRoutes.timetable),
+          ),
           section(l10n.settingsSectionNotifications),
           NotificationSettings(settings: settings),
           section(l10n.settingsCurrency),
@@ -117,6 +139,11 @@ class SettingsScreen extends ConsumerWidget {
             }, key: const ValueKey('aiStatus')),
             value: settings.aiEnabled,
             onChanged: (on) => edit((s) => s.copyWith(aiEnabled: on)),
+          ),
+          Text(
+            l10n.settingsAiHint,
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: t.inkMuted),
           ),
           section(l10n.settingsSectionApp),
           Text(l10n.settingsTheme),
@@ -163,6 +190,10 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
+          section(l10n.settingsSectionData),
+          const DataSettings(),
+          section(l10n.settingsSectionAbout),
+          const AboutSettings(),
         ],
       ),
     );

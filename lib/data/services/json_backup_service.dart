@@ -89,6 +89,16 @@ class JsonBackupService implements BackupService {
     });
   }
 
+  @override
+  Future<void> resetAll() => _transaction(() async {
+    await settings.save(const AppSettings());
+    await rules.clear();
+    await items.replaceAll(const []);
+    await expenses.replaceAll(const []);
+    await schedule.replaceAll(const ScheduleSnapshot());
+    await feedback.replaceAll(const []);
+  });
+
   /// Decodes everything up-front so bad input never deletes local data.
   _ParsedBackup _parse(String json) {
     final Object? decoded;

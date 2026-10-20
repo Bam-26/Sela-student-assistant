@@ -4,6 +4,7 @@ import 'package:sela/domain/entities/planned_notification.dart';
 import 'package:sela/domain/parsing/parse_context.dart';
 import 'package:sela/domain/parsing/parse_result.dart';
 import 'package:sela/domain/services/ai_service.dart';
+import 'package:sela/domain/services/backup_file_service.dart';
 import 'package:sela/domain/services/notification_scheduler.dart';
 import 'package:sela/domain/services/timetable_file_picker.dart';
 
@@ -79,4 +80,19 @@ class FakeNotificationScheduler implements NotificationScheduler {
 
   @override
   Future<String?> launchPayload() async => launch;
+}
+
+/// Records shared backups and returns [picked] when asked to pick one.
+class FakeBackupFileService implements BackupFileService {
+  FakeBackupFileService({this.picked});
+
+  String? picked;
+  final shared = <(String fileName, String json)>[];
+
+  @override
+  Future<void> share(String json, String fileName) async =>
+      shared.add((fileName, json));
+
+  @override
+  Future<String?> pickJson() async => picked;
 }

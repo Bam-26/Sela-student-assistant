@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/haptics.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/tokens.dart';
@@ -138,6 +139,7 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar> {
       });
       return;
     }
+    Haptics.success();
     _generation++;
     _controller.clear();
     setState(_reset);

@@ -8,6 +8,10 @@ abstract interface class BackupService {
   /// The document is fully validated before anything is deleted; on invalid
   /// input a [BackupFormatException] is thrown and local data is untouched.
   Future<void> importJson(String json);
+
+  /// Deletes ALL local data and restores default settings (so onboarding
+  /// starts again).
+  Future<void> resetAll();
 }
 
 class BackupFormatException implements Exception {

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/async_states.dart';
 import '../../../core/widgets/sela_mascot.dart';
 import '../../../domain/engines/timeline_builder.dart';
 import '../../../domain/entities/item.dart';
@@ -69,8 +70,10 @@ class DayScreen extends ConsumerWidget {
               SectionTitle(l10n.dayDueTitle),
               UnscheduledList(items: unscheduled),
             ],
-          ] else if (data.isLoading)
-            const Center(child: CircularProgressIndicator()),
+          ] else if (data.hasError)
+            const ErrorState()
+          else
+            const LoadingState(),
         ],
       ),
     );

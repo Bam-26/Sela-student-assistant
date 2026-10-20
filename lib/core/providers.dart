@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:uuid/uuid.dart';
 
 import '../data/db/database.dart';
@@ -14,6 +15,7 @@ import '../data/services/disabled_ai_service.dart';
 import '../data/services/gemini_ai_service.dart';
 import '../data/services/json_backup_service.dart';
 import '../data/services/local_notification_scheduler.dart';
+import '../data/services/platform_backup_file_service.dart';
 import '../data/services/platform_timetable_file_picker.dart';
 import '../domain/entities/app_settings.dart';
 import '../domain/repositories/expense_repository.dart';
@@ -23,6 +25,7 @@ import '../domain/repositories/schedule_repository.dart';
 import '../domain/repositories/settings_repository.dart';
 import '../domain/repositories/suggestion_feedback_repository.dart';
 import '../domain/services/ai_service.dart';
+import '../domain/services/backup_file_service.dart';
 import '../domain/services/backup_service.dart';
 import '../domain/services/notification_scheduler.dart';
 import '../domain/services/timetable_file_picker.dart';
@@ -80,6 +83,17 @@ final idGeneratorProvider = Provider<String Function()>(
 final timetableFilePickerProvider = Provider<TimetableFilePicker>(
   (ref) => const PlatformTimetableFilePicker(),
 );
+
+/// Shares exported backups and picks backup files. Tests override it.
+final backupFileServiceProvider = Provider<BackupFileService>(
+  (ref) => const PlatformBackupFileService(),
+);
+
+/// "0.1.0 (1)" from the platform. Tests override it.
+final appVersionProvider = FutureProvider<String>((ref) async {
+  final info = await PackageInfo.fromPlatform();
+  return '${info.version} (${info.buildNumber})';
+});
 
 /// Local notifications (briefings, reminders). Tests override it with a
 /// fake so no plugin is ever called.

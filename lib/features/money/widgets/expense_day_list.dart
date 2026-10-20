@@ -1,0 +1,140 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/format.dart';
+import '../../../core/haptics.dart';
+import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/course_palette.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../domain/engines/money_summary.dart';
+import '../../../domain/entities/expense.dart';
+import '../../../domain/entities/time_types.dart';
+import '../../input/widgets/chip_editors.dart' show categoryLabel;
+import '../category_style.dart';
+import '../providers.dart';
+import 'expense_editor_sheet.dart';
+
+/// "Today" / "Yesterday" / "Mon 19 Oct" + the day's total, then its
+/// expenses (swipe left to delete, tap to edit).
+class ExpenseDaySection extends StatelessWidget {
+  const ExpenseDaySection({
+    super.key,
+    required this.day,
+    required this.today,
+    required this.currency,
+  });
+
+  final ExpenseDay day;
+  final LocalDate today;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = SelaTokens.of(context);
+    final text = Theme.of(context).textTheme;
+    final label = switch (today.differenceInDays(day.date)) {
+      0 => l10n.dayToday,
+      1 => l10n.dayYesterday,
+      _ => Fmt.date(context, day.date),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            SelaSpacing.xs,
+            SelaSpacing.lg,
+            SelaSpacing.xs,
+            SelaSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: text.labelLarge?.copyWith(color: t.inkMuted),
+                ),
+              ),
+              Text(
+                Fmt.money(context, day.totalMinor, currency),
+                key: ValueKey('dayTotal-${day.date.toIso()}'),
+                style: text.labelLarge?.copyWith(color: t.inkMuted),
+              ),
+            ],
+          ),
+        ),
+        for (final e in day.expenses) ExpenseTile(expense: e),
+      ],
+    );
+  }
+}
+
+class ExpenseTile extends ConsumerWidget {
+  const ExpenseTile({super.key, required this.expense});
+
+  final Expense expense;
+
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final actions = ref.read(moneyActionsProvider);
+    Haptics.delete();
+    await actions.delete(expense.id);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.moneyDeleted),
+          action: SnackBarAction(
+            label: l10n.actionUndo,
+            onPressed: () => actions.save(expense),
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final t = SelaTokens.of(context);
+    final color = CategoryStyle.color(expense.category);
+    final title = expense.note ?? categoryLabel(l10n, expense.category);
+    return Dismissible(
+      key: ValueKey('expense-${expense.id}'),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.symmetric(horizontal: SelaSpacing.xl),
+        decoration: BoxDecoration(
+          color: t.danger.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(SelaRadii.block),
+        ),
+        child: Icon(Icons.delete_outline, color: t.danger),
+      ),
+      onDismissed: (_) => _delete(context, ref),
+      child: Card(
+        margin: const EdgeInsets.only(bottom: SelaSpacing.sm),
+        child: ListTile(
+          onTap: () => showExpenseEditor(context, expense: expense),
+          leading: CircleAvatar(
+            backgroundColor: CoursePalette.tint(color, background: t.surface),
+            child: Icon(CategoryStyle.icon(expense.category), color: color),
+          ),
+          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: expense.note == null
+              ? null
+              : Text(
+                  categoryLabel(l10n, expense.category),
+                  style: TextStyle(color: t.inkMuted),
+                ),
+          trailing: Text(
+            Fmt.money(context, expense.amountMinor, expense.currency),
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1873,6 +1873,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow'**
   String get notifPermissionAllow;
+
+  /// No description provided for @moneyToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get moneyToday;
+
+  /// No description provided for @moneyWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get moneyWeek;
+
+  /// No description provided for @moneyMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get moneyMonth;
+
+  /// No description provided for @moneyByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'This month by category'**
+  String get moneyByCategory;
+
+  /// No description provided for @moneyNoCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing spent this month yet.'**
+  String get moneyNoCategory;
+
+  /// No description provided for @moneyAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get moneyAdd;
+
+  /// No description provided for @moneyNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New expense'**
+  String get moneyNewTitle;
+
+  /// No description provided for @moneyEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit expense'**
+  String get moneyEditTitle;
+
+  /// No description provided for @moneyAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get moneyAmount;
+
+  /// No description provided for @moneyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get moneyNote;
+
+  /// No description provided for @moneyDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get moneyDate;
+
+  /// No description provided for @moneyAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount above 0.'**
+  String get moneyAmountInvalid;
+
+  /// No description provided for @moneyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense deleted'**
+  String get moneyDeleted;
+
+  /// No description provided for @moneySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {amount}'**
+  String moneySaved(String amount);
+
+  /// No description provided for @dayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dayToday;
+
+  /// No description provided for @dayYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get dayYesterday;
+
+  /// No description provided for @loadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Hmm, I couldn\'t load this. Try again in a moment.'**
+  String get loadError;
+
+  /// No description provided for @actionRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get actionRetry;
+
+  /// No description provided for @settingsCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get settingsCourses;
+
+  /// No description provided for @settingsSectionData.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get settingsSectionData;
+
+  /// No description provided for @backupExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export backup'**
+  String get backupExport;
+
+  /// No description provided for @backupExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save everything as a JSON file'**
+  String get backupExportHint;
+
+  /// No description provided for @backupImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import backup'**
+  String get backupImport;
+
+  /// No description provided for @backupImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace everything with a backup file'**
+  String get backupImportHint;
+
+  /// No description provided for @backupImportConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace all data?'**
+  String get backupImportConfirmTitle;
+
+  /// No description provided for @backupImportConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in Sela will be replaced by this backup. This can\'t be undone.'**
+  String get backupImportConfirmBody;
+
+  /// No description provided for @backupImportAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get backupImportAction;
+
+  /// No description provided for @backupImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored'**
+  String get backupImported;
+
+  /// No description provided for @backupInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That file isn\'t a Sela backup.'**
+  String get backupInvalid;
+
+  /// No description provided for @backupExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup ready'**
+  String get backupExported;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get backupFailed;
+
+  /// No description provided for @resetData.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all data'**
+  String get resetData;
+
+  /// No description provided for @resetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything and start over'**
+  String get resetHint;
+
+  /// No description provided for @resetConfirm1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all data?'**
+  String get resetConfirm1Title;
+
+  /// No description provided for @resetConfirm1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tasks, notes, timetable, spending, rules and settings will be deleted.'**
+  String get resetConfirm1Body;
+
+  /// No description provided for @resetConfirm2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you really sure?'**
+  String get resetConfirm2Title;
+
+  /// No description provided for @resetConfirm2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be undone. Export a backup first if you might need it.'**
+  String get resetConfirm2Body;
+
+  /// No description provided for @resetAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get resetAction;
+
+  /// No description provided for @resetConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, delete everything'**
+  String get resetConfirmAction;
+
+  /// No description provided for @settingsSectionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsSectionAbout;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String aboutVersion(String version);
+
+  /// No description provided for @aboutLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licenses'**
+  String get aboutLicenses;
+
+  /// No description provided for @aboutTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Sela finds the gaps in your day.'**
+  String get aboutTagline;
+
+  /// No description provided for @settingsAiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sela understands most things offline. AI only helps with sentences it isn\'t sure about.'**
+  String get settingsAiHint;
 }
 
 class _AppLocalizationsDelegate
