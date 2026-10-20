@@ -54,6 +54,9 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar> {
   bool _submitted = false;
   bool _edited = false;
   bool _busy = false;
+
+  /// True while a save runs, so a second Enter / Save can't save twice.
+  bool _saving = false;
   ParseProblem? _problem;
 
   @override
@@ -98,7 +101,7 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar> {
 
   Future<void> _submit() async {
     final text = _controller.text;
-    if (text.trim().isEmpty) return;
+    if (text.trim().isEmpty || _saving) return;
     _debounce?.cancel();
     // The user already reviewed (edited) this preview: Enter saves it.
     final current = _result;
@@ -126,9 +129,17 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar> {
   }
 
   Future<void> _save(ParseResult r) async {
+    if (_saving) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final outcome = await ref.read(smartInputProvider).save(r);
+    setState(() => _saving = true);
+    final ParseOutcome saved;
+    try {
+      saved = await ref.read(smartInputProvider).save(r);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+    final outcome = saved;
     if (!mounted) return;
     if (outcome is ProblemOutcome) {
       setState(() {
@@ -173,6 +184,9 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar> {
     final courses = ref.watch(coursesProvider).value ?? const [];
     final today = ref.watch(todayProvider);
     final aiUsable = ref.watch(aiStatusProvider) == AiStatus.ready;
+    final currency = ref.watch(
+      settingsProvider.select((s) => s.value?.currency ?? 'MYR'),
+    );
     final r = _result;
     final itemType = r == null ? null : _itemTypeOf(r.type);
     return Padding(
@@ -192,7 +206,8 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar> {
               today: today,
               courses: courses,
               mood: widget.mood,
-              busy: _busy,
+              busy: _busy || _saving,
+              currency: currency,
               problem: _problem,
               notUnderstood: isNotUnderstood(r) && (_submitted || !aiUsable),
               onChanged: (next) => setState(() {
@@ -272,7 +287,7 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar> {
           IconButton(
             key: const ValueKey('inputSend'),
             tooltip: l10n.inputSend,
-            onPressed: _busy ? null : _submit,
+            onPressed: _busy || _saving ? null : _submit,
             icon: Icon(Icons.arrow_upward_rounded, color: t.brand),
           ),
           const SizedBox(width: SelaSpacing.xs),

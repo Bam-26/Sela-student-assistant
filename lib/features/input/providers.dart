@@ -87,7 +87,12 @@ class SmartInput {
 
   /// Saves [result]; returns what was saved, or a [ProblemOutcome] (and
   /// saves nothing) when something is missing.
-  Future<ParseOutcome> save(ParseResult result) async {
+  Future<ParseOutcome> save(ParseResult parsed) async {
+    // An expense without a currency (type switched in the preview) is in
+    // the settings currency.
+    final result = parsed.type == ParseType.expense && parsed.currency == null
+        ? parsed.copyWith(currency: _settings.currency)
+        : parsed;
     final now = _ref.read(clockProvider).now();
     final needsSchedule =
         result.type == ParseType.classCancel ||

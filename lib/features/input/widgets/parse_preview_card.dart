@@ -29,6 +29,7 @@ class ParsePreviewCard extends StatelessWidget {
     this.busy = false,
     this.problem,
     this.mood = SelaMood.day,
+    this.currency = 'MYR',
   });
 
   final String text;
@@ -43,6 +44,10 @@ class ParsePreviewCard extends StatelessWidget {
   final bool busy;
   final ParseProblem? problem;
   final SelaMood mood;
+
+  /// Currency of an expense that has none yet (the settings currency), e.g.
+  /// after the type was switched to Expense.
+  final String currency;
 
   @override
   Widget build(BuildContext context) {
@@ -130,6 +135,7 @@ class ParsePreviewCard extends StatelessWidget {
               result: result,
               today: today,
               courses: courses,
+              currency: currency,
               onChanged: onChanged,
             ),
             const SizedBox(height: SelaSpacing.xs),
@@ -187,12 +193,14 @@ class _PreviewChips extends StatelessWidget {
     required this.result,
     required this.today,
     required this.courses,
+    required this.currency,
     required this.onChanged,
   });
 
   final ParseResult result;
   final LocalDate today;
   final List<Course> courses;
+  final String currency;
   final ValueChanged<ParseResult> onChanged;
 
   @override
@@ -326,7 +334,7 @@ class _PreviewChips extends StatelessWidget {
     Widget Function(String, IconData, String, VoidCallback) chip,
   ) {
     final r = result;
-    final currency = r.currency ?? 'MYR';
+    final currency = r.currency ?? this.currency;
     final amount = r.amountMinor;
     final category = r.category ?? ExpenseCategory.other;
     return [

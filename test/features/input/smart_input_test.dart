@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sela/core/providers.dart';
@@ -11,6 +13,7 @@ import 'package:sela/domain/parsing/parse_result.dart';
 
 import '../../helpers/fake_clock.dart';
 import '../../helpers/fake_data.dart';
+import '../../helpers/fake_repositories.dart';
 import '../../helpers/fake_services.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/sample_data.dart';
@@ -253,4 +256,77 @@ void main() {
     expect(find.text('Add a time first.'), findsOneWidget);
     expect(await data.schedule.getExceptions(), isEmpty);
   });
+
+  testWidgets('Save and Enter while saving do not save twice', (tester) async {
+    useTallScreen(tester);
+    final data = _GatedData();
+    await pumpSelaApp(tester, data: data, clock: clock());
+    await settle(tester);
+
+    await type(tester, 'meeting 10-12 sabtu @library');
+    await tester.tap(find.byKey(const ValueKey('previewSave')));
+    await tester.pump();
+    // The first save is still running: more taps and Enter are ignored.
+    await tester.tap(
+      find.byKey(const ValueKey('previewSave')),
+      warnIfMissed: false,
+    );
+    await tester.showKeyboard(field);
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await tester.pump();
+    data.items.gate.complete();
+    await settle(tester);
+
+    expect(await data.items.getAll(), hasLength(1));
+    expect(card, findsNothing);
+  });
+
+  testWidgets('switching the type to Expense uses the settings currency', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    final data = FakeData(
+      settings: const AppSettings(onboardingDone: true, currency: 'IDR'),
+    );
+    await pumpSelaApp(tester, data: data, clock: clock());
+    await settle(tester);
+
+    await type(tester, 'beli buku');
+    await tester.tap(find.byKey(const ValueKey('chip-type')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('pick-expense')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('chip-amount')));
+    await settle(tester);
+    expect(find.text('Amount (IDR)'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('askTextField')), '45000');
+    await tester.tap(find.byKey(const ValueKey('askTextOk')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('previewSave')));
+    await settle(tester);
+
+    final expense = (await data.expenses.getAll()).single;
+    expect(expense.currency, 'IDR');
+    expect(expense.amountMinor, 45000);
+  });
+}
+
+/// An item repository whose saves wait for [gate].
+class _GatedItemRepository extends FakeItemRepository {
+  final gate = Completer<void>();
+
+  @override
+  Future<void> save(Item item) async {
+    await gate.future;
+    return super.save(item);
+  }
+}
+
+class _GatedData extends FakeData {
+  _GatedData() : super(settings: const AppSettings(onboardingDone: true));
+
+  final _gated = _GatedItemRepository();
+
+  @override
+  _GatedItemRepository get items => _gated;
 }
