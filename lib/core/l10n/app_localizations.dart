@@ -1765,6 +1765,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No meal ideas in gaps of {duration} or less'**
   String ruleNoMealUpTo(String duration);
+
+  /// No description provided for @closeDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the day'**
+  String get closeDayTitle;
+
+  /// No description provided for @closeDayTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s tasks'**
+  String get closeDayTasks;
+
+  /// No description provided for @closeDayNoTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks today.'**
+  String get closeDayNoTasks;
+
+  /// No description provided for @closeDayMoveAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Move unfinished to tomorrow'**
+  String get closeDayMoveAll;
+
+  /// No description provided for @closeDayMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Moved 1 task to tomorrow} other{Moved {count} tasks to tomorrow}}'**
+  String closeDayMoved(int count);
+
+  /// No description provided for @closeDaySpendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Any other spending today?'**
+  String get closeDaySpendTitle;
+
+  /// No description provided for @closeDaySpendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. coffee 8.5'**
+  String get closeDaySpendHint;
+
+  /// No description provided for @closeDaySpendLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged {amount}'**
+  String closeDaySpendLogged(String amount);
+
+  /// No description provided for @closeDayTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get closeDayTomorrow;
+
+  /// No description provided for @closeDayDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Good night'**
+  String get closeDayDone;
+
+  /// No description provided for @settingsSectionNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settingsSectionNotifications;
+
+  /// No description provided for @settingsClassReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Class reminder'**
+  String get settingsClassReminder;
+
+  /// No description provided for @reminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get reminderOff;
+
+  /// No description provided for @reminderMinutesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min before'**
+  String reminderMinutesBefore(int minutes);
+
+  /// No description provided for @notifPermissionOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are on'**
+  String get notifPermissionOn;
+
+  /// No description provided for @notifPermissionOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off'**
+  String get notifPermissionOff;
+
+  /// No description provided for @notifPermissionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow them so Sela can send briefings and reminders.'**
+  String get notifPermissionHint;
+
+  /// No description provided for @notifPermissionAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get notifPermissionAllow;
 }
 
 class _AppLocalizationsDelegate

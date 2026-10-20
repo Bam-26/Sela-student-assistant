@@ -11,6 +11,7 @@ import 'package:sela/domain/entities/app_settings.dart';
 
 import 'fake_clock.dart';
 import 'fake_data.dart';
+import 'fake_services.dart';
 
 /// Pumps the full app with a fake clock, in-memory repositories ([data])
 /// and a fresh (onboarding-gated) router. The real database is never
@@ -21,6 +22,7 @@ Future<void> pumpSelaApp(
   FakeData? data,
   Locale locale = const Locale('en'),
   List<Override> overrides = const [],
+  FakeNotificationScheduler? notifications,
 }) async {
   var n = 0;
   await tester.pumpWidget(
@@ -29,6 +31,9 @@ Future<void> pumpSelaApp(
         ...(data ?? FakeData(settings: const AppSettings(onboardingDone: true)))
             .overrides,
         idGeneratorProvider.overrideWithValue(() => 'id-${n++}'),
+        notificationSchedulerProvider.overrideWithValue(
+          notifications ?? FakeNotificationScheduler(),
+        ),
         ...overrides,
         databaseProvider.overrideWith(
           (ref) => throw StateError('Tests must use fake repositories'),

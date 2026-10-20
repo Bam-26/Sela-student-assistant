@@ -10,9 +10,11 @@ import '../../../core/widgets/pickers.dart';
 import '../../../domain/entities/app_settings.dart';
 import '../../../domain/services/ai_service.dart';
 import '../../schedule/providers.dart';
+import '../widgets/notification_settings.dart';
 
 /// More → Settings (SPEC F14, first part): name, language, theme, study
-/// days, active hours, semester link, currency. Changes save immediately.
+/// days, active hours, semester link, notifications, currency. Changes save
+/// immediately.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -95,6 +97,8 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(AppRoutes.timetable),
           ),
+          section(l10n.settingsSectionNotifications),
+          NotificationSettings(settings: settings),
           section(l10n.settingsCurrency),
           CurrencyPicker(
             value: settings.currency,

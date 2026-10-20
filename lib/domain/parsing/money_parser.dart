@@ -10,6 +10,16 @@ int currencyDecimals(String currency) => switch (currency.toUpperCase()) {
   _ => 2,
 };
 
+/// `MYR 12.00`, `IDR 15000`.
+String formatMoney(int amountMinor, String currency) {
+  final decimals = currencyDecimals(currency);
+  var scale = 1;
+  for (var i = 0; i < decimals; i++) {
+    scale *= 10;
+  }
+  return '$currency ${(amountMinor / scale).toStringAsFixed(decimals)}';
+}
+
 /// An amount found in the text.
 typedef Money = ({int amountMinor, String currency});
 

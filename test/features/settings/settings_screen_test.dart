@@ -105,4 +105,46 @@ void main() {
     );
     expect((await data.settings.load()).aiEnabled, isFalse);
   });
+
+  testWidgets('notifications: permission, briefing times, class reminder', (
+    tester,
+  ) async {
+    final data = FakeData(settings: const AppSettings(onboardingDone: true));
+    final notifications = FakeNotificationScheduler();
+    await pumpSelaApp(tester, data: data, notifications: notifications);
+    await tester.tap(find.text('More'));
+    await _settle(tester);
+    await tester.tap(find.text('Settings'));
+    await _settle(tester);
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('notifAllow')),
+      200,
+      scrollable: _list,
+    );
+    expect(find.text('Notifications are off'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('notifAllow')));
+    await _settle(tester);
+    expect(notifications.permissionRequests, 1);
+    expect(find.text('Notifications are on'), findsOneWidget);
+    expect(find.byKey(const ValueKey('notifAllow')), findsNothing);
+
+    expect(find.text('Morning briefing'), findsOneWidget);
+    expect(find.text('07:00'), findsOneWidget);
+    expect(find.text('22:00'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('reminder-30')),
+      200,
+      scrollable: _list,
+    );
+    await tester.tap(find.byKey(const ValueKey('reminder-30')));
+    await _settle(tester);
+    expect((await data.settings.load()).classReminderMinutes, 30);
+    await tester.ensureVisible(find.byKey(const ValueKey('reminder-0')));
+    await _settle(tester);
+    await tester.tap(find.byKey(const ValueKey('reminder-0')));
+    await _settle(tester);
+    expect((await data.settings.load()).classReminderMinutes, 0);
+  });
 }

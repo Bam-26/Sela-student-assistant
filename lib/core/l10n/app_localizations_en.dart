@@ -963,4 +963,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String ruleNoMealUpTo(String duration) {
     return 'No meal ideas in gaps of $duration or less';
   }
+
+  @override
+  String get closeDayTitle => 'Close the day';
+
+  @override
+  String get closeDayTasks => 'Today\'s tasks';
+
+  @override
+  String get closeDayNoTasks => 'No tasks today.';
+
+  @override
+  String get closeDayMoveAll => 'Move unfinished to tomorrow';
+
+  @override
+  String closeDayMoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Moved $count tasks to tomorrow',
+      one: 'Moved 1 task to tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get closeDaySpendTitle => 'Any other spending today?';
+
+  @override
+  String get closeDaySpendHint => 'e.g. coffee 8.5';
+
+  @override
+  String closeDaySpendLogged(String amount) {
+    return 'Logged $amount';
+  }
+
+  @override
+  String get closeDayTomorrow => 'Tomorrow';
+
+  @override
+  String get closeDayDone => 'Good night';
+
+  @override
+  String get settingsSectionNotifications => 'Notifications';
+
+  @override
+  String get settingsClassReminder => 'Class reminder';
+
+  @override
+  String get reminderOff => 'Off';
+
+  @override
+  String reminderMinutesBefore(int minutes) {
+    return '$minutes min before';
+  }
+
+  @override
+  String get notifPermissionOn => 'Notifications are on';
+
+  @override
+  String get notifPermissionOff => 'Notifications are off';
+
+  @override
+  String get notifPermissionHint =>
+      'Allow them so Sela can send briefings and reminders.';
+
+  @override
+  String get notifPermissionAllow => 'Allow';
 }

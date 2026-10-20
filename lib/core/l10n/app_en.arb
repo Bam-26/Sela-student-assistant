@@ -632,5 +632,44 @@
         "type": "String"
       }
     }
-  }
+  },
+  "closeDayTitle": "Close the day",
+  "closeDayTasks": "Today's tasks",
+  "closeDayNoTasks": "No tasks today.",
+  "closeDayMoveAll": "Move unfinished to tomorrow",
+  "closeDayMoved": "{count, plural, =1{Moved 1 task to tomorrow} other{Moved {count} tasks to tomorrow}}",
+  "@closeDayMoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDaySpendTitle": "Any other spending today?",
+  "closeDaySpendHint": "e.g. coffee 8.5",
+  "closeDaySpendLogged": "Logged {amount}",
+  "@closeDaySpendLogged": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "closeDayTomorrow": "Tomorrow",
+  "closeDayDone": "Good night",
+  "settingsSectionNotifications": "Notifications",
+  "settingsClassReminder": "Class reminder",
+  "reminderOff": "Off",
+  "reminderMinutesBefore": "{minutes} min before",
+  "@reminderMinutesBefore": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "notifPermissionOn": "Notifications are on",
+  "notifPermissionOff": "Notifications are off",
+  "notifPermissionHint": "Allow them so Sela can send briefings and reminders.",
+  "notifPermissionAllow": "Allow"
 }

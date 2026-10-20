@@ -12,6 +12,7 @@ import '../../../domain/entities/app_settings.dart';
 import '../../../domain/entities/semester.dart';
 import '../../../domain/entities/time_types.dart';
 import '../../../domain/importers/timetable_import.dart';
+import '../../briefing/providers.dart';
 import '../../schedule/widgets/import_flow.dart';
 import '../../schedule/widgets/semester_form.dart';
 import '../widgets/onboarding_step.dart';
@@ -117,6 +118,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         .save(
           _settings.copyWith(name: _name.text.trim(), onboardingDone: true),
         );
+    // Android 13+ asks for the notification permission here (SPEC F9).
+    await ref.read(notificationSchedulerProvider).requestPermission();
+    ref.invalidate(notificationPermissionProvider);
     router.go(_manual ? AppRoutes.timetable : AppRoutes.today);
   }
 

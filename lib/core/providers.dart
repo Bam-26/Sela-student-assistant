@@ -13,6 +13,7 @@ import '../data/repositories/drift_suggestion_feedback_repository.dart';
 import '../data/services/disabled_ai_service.dart';
 import '../data/services/gemini_ai_service.dart';
 import '../data/services/json_backup_service.dart';
+import '../data/services/local_notification_scheduler.dart';
 import '../data/services/platform_timetable_file_picker.dart';
 import '../domain/entities/app_settings.dart';
 import '../domain/repositories/expense_repository.dart';
@@ -23,6 +24,7 @@ import '../domain/repositories/settings_repository.dart';
 import '../domain/repositories/suggestion_feedback_repository.dart';
 import '../domain/services/ai_service.dart';
 import '../domain/services/backup_service.dart';
+import '../domain/services/notification_scheduler.dart';
 import '../domain/services/timetable_file_picker.dart';
 
 import 'clock.dart';
@@ -77,6 +79,12 @@ final idGeneratorProvider = Provider<String Function()>(
 /// Picks timetable HTML files. Tests override it with a fake.
 final timetableFilePickerProvider = Provider<TimetableFilePicker>(
   (ref) => const PlatformTimetableFilePicker(),
+);
+
+/// Local notifications (briefings, reminders). Tests override it with a
+/// fake so no plugin is ever called.
+final notificationSchedulerProvider = Provider<NotificationScheduler>(
+  (ref) => LocalNotificationScheduler(),
 );
 
 /// The on-device database, opened lazily on first query.

@@ -6,6 +6,7 @@ import 'package:sela/core/providers.dart';
 import 'package:sela/core/router.dart';
 import 'package:sela/domain/entities/app_settings.dart';
 import 'package:sela/domain/entities/time_types.dart';
+import 'package:sela/features/briefing/providers.dart';
 import 'package:sela/features/onboarding/screens/onboarding_screen.dart';
 
 import '../../helpers/fake_data.dart';
@@ -46,9 +47,11 @@ void main() {
   ) async {
     final data = FakeData();
     final picker = FakeTimetableFilePicker(_fixture);
+    final notifications = FakeNotificationScheduler();
     await pumpSelaApp(
       tester,
       data: data,
+      notifications: notifications,
       overrides: [timetableFilePickerProvider.overrideWithValue(picker)],
     );
     expect(find.byType(OnboardingScreen), findsOneWidget);
@@ -109,6 +112,11 @@ void main() {
     final settings = await data.settings.load();
     expect(settings.onboardingDone, isTrue);
     expect(settings.name, 'Gartt');
+    // The notification permission is asked at the end of onboarding, and
+    // the first real plan follows.
+    expect(notifications.permissionRequests, 1);
+    await tester.pump(ReminderSync.debounce);
+    expect(notifications.current, isNotEmpty);
     expect(settings.studyDays, {1, 2, 3, 4, 5, 6});
     expect(settings.currency, 'SGD');
     expect(settings.activeStartMinutes, const AppSettings().activeStartMinutes);

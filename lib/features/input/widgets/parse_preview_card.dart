@@ -7,6 +7,7 @@ import '../../../core/widgets/sela_mascot.dart';
 import '../../../domain/entities/course.dart';
 import '../../../domain/entities/expense.dart';
 import '../../../domain/entities/time_types.dart';
+import '../../../domain/parsing/money_parser.dart';
 import '../../../domain/parsing/parse_outcome.dart';
 import '../../../domain/parsing/parse_result.dart';
 import 'chip_editors.dart';

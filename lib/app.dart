@@ -7,15 +7,46 @@ import 'core/providers.dart';
 import 'core/router.dart';
 import 'core/theme/app_theme.dart';
 import 'domain/entities/app_settings.dart';
+import 'features/briefing/providers.dart';
 
-class SelaApp extends ConsumerWidget {
+class SelaApp extends ConsumerStatefulWidget {
   const SelaApp({super.key, this.locale});
 
   /// Forced locale (tests). Null = the user's setting, else the device.
   final Locale? locale;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SelaApp> createState() => _SelaAppState();
+}
+
+class _SelaAppState extends ConsumerState<SelaApp> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Re-plan notifications when the app comes back (the clock moved on;
+    // the permission may have changed in system settings).
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        ref.read(reminderSyncProvider.notifier).replanNow();
+        ref.invalidate(notificationPermissionProvider);
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Notifications: keep the plan in sync and route taps.
+    ref.watch(reminderSyncProvider);
+    ref.watch(notificationTapsProvider);
+    final locale = widget.locale;
     // Defaults are used while settings load (a few ms from the local DB).
     final settings = ref.watch(settingsProvider).value ?? const AppSettings();
     final settingsLocale = settings.locale;

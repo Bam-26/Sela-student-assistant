@@ -961,4 +961,71 @@ class AppLocalizationsId extends AppLocalizations {
   String ruleNoMealUpTo(String duration) {
     return 'Tanpa saran makan di jeda ≤ $duration';
   }
+
+  @override
+  String get closeDayTitle => 'Tutup hari';
+
+  @override
+  String get closeDayTasks => 'Tugas hari ini';
+
+  @override
+  String get closeDayNoTasks => 'Hari ini nggak ada tugas.';
+
+  @override
+  String get closeDayMoveAll => 'Pindahkan yang belum ke besok';
+
+  @override
+  String closeDayMoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tugas dipindah ke besok',
+      one: '1 tugas dipindah ke besok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get closeDaySpendTitle => 'Ada pengeluaran lain hari ini?';
+
+  @override
+  String get closeDaySpendHint => 'mis. kopi 8.5';
+
+  @override
+  String closeDaySpendLogged(String amount) {
+    return 'Tercatat $amount';
+  }
+
+  @override
+  String get closeDayTomorrow => 'Besok';
+
+  @override
+  String get closeDayDone => 'Selamat tidur';
+
+  @override
+  String get settingsSectionNotifications => 'Notifikasi';
+
+  @override
+  String get settingsClassReminder => 'Pengingat kelas';
+
+  @override
+  String get reminderOff => 'Mati';
+
+  @override
+  String reminderMinutesBefore(int minutes) {
+    return '$minutes menit sebelum';
+  }
+
+  @override
+  String get notifPermissionOn => 'Notifikasi aktif';
+
+  @override
+  String get notifPermissionOff => 'Notifikasi nonaktif';
+
+  @override
+  String get notifPermissionHint =>
+      'Izinkan supaya Sela bisa kirim briefing dan pengingat.';
+
+  @override
+  String get notifPermissionAllow => 'Izinkan';
 }

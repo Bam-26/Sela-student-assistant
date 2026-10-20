@@ -11,6 +11,8 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/sela_mascot.dart';
 import '../../../domain/engines/timeline_builder.dart';
 import '../../../domain/entities/time_types.dart';
+import '../../briefing/providers.dart';
+import '../../briefing/widgets/close_day_sheet.dart';
 import '../../input/widgets/smart_input_bar.dart';
 import '../../items/widgets/item_editor_sheet.dart';
 import '../../suggestions/widgets/sela_card.dart';
@@ -31,6 +33,15 @@ class TodayScreen extends ConsumerWidget {
     final day = ref.watch(dayTimelineProvider(today));
 
     void add() => showItemEditor(context, date: today);
+
+    // A tapped evening notification asks for the "Close the day" sheet.
+    if (ref.watch(closeDayRequestProvider)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted || !ref.read(closeDayRequestProvider)) return;
+        ref.read(closeDayRequestProvider.notifier).clear();
+        showCloseDaySheet(context);
+      });
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -113,6 +124,9 @@ class TodayScreen extends ConsumerWidget {
   }
 }
 
+/// From this hour on, Today offers "Close the day".
+const closeDayFromHour = 18;
+
 class _Header extends ConsumerWidget {
   const _Header({required this.now, required this.mood, this.week});
 
@@ -156,6 +170,14 @@ class _Header extends ConsumerWidget {
               ],
             ),
           ),
+          // "Close the day" is offered from 18:00 (SPEC F10).
+          if (now.hour >= closeDayFromHour)
+            IconButton(
+              key: const ValueKey('closeDayButton'),
+              tooltip: l10n.closeDayTitle,
+              icon: const Icon(Icons.nights_stay_outlined),
+              onPressed: () => showCloseDaySheet(context),
+            ),
           SelaMascot(mood: mood, size: SelaMascotSize.card),
         ],
       ),
