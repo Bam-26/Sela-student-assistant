@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../core/widgets/sela_mascot.dart';
 import '../../../domain/engines/timeline_builder.dart';
 import '../../../domain/entities/item.dart';
 import '../../../domain/entities/time_types.dart';
@@ -107,77 +106,4 @@ class UnscheduledList extends StatelessWidget {
         TaskTile(item: item, subtitle: item.tags.map((t) => '#$t').join(' ')),
     ],
   );
-}
-
-/// The pinned bottom bar: "Tell Sela anything…" pill plus a "+" button.
-/// For now both open the manual add sheet (smart input comes later).
-class SelaInputBar extends StatelessWidget {
-  const SelaInputBar({super.key, required this.onOpen, required this.mood});
-
-  final VoidCallback onOpen;
-  final SelaMood mood;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = SelaTokens.of(context);
-    final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        SelaSpacing.lg,
-        SelaSpacing.sm,
-        SelaSpacing.lg,
-        SelaSpacing.md,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Material(
-              key: const ValueKey('inputBar'),
-              color: t.surface,
-              elevation: 2,
-              shadowColor: Colors.black26,
-              shape: StadiumBorder(side: BorderSide(color: t.line)),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: onOpen,
-                child: SizedBox(
-                  height: 56,
-                  child: Row(
-                    children: [
-                      const SizedBox(width: SelaSpacing.md),
-                      SelaMascot(
-                        mood: mood,
-                        size: SelaMascotSize.inline,
-                        animate: false,
-                      ),
-                      const SizedBox(width: SelaSpacing.md),
-                      Expanded(
-                        child: Text(
-                          l10n.inputHint,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodyLarge
-                              ?.copyWith(color: t.inkMuted),
-                        ),
-                      ),
-                      Icon(Icons.arrow_upward_rounded, color: t.brand),
-                      const SizedBox(width: SelaSpacing.lg),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: SelaSpacing.sm),
-          IconButton.filled(
-            key: const ValueKey('addButton'),
-            tooltip: l10n.actionAdd,
-            iconSize: 28,
-            constraints: const BoxConstraints.tightFor(width: 56, height: 56),
-            onPressed: onOpen,
-            icon: const Icon(Icons.add),
-          ),
-        ],
-      ),
-    );
-  }
 }

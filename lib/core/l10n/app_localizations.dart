@@ -1351,6 +1351,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Due this day'**
   String get dayDueTitle;
+
+  /// No description provided for @inputUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'Sela understood:'**
+  String get inputUnderstood;
+
+  /// No description provided for @inputNotUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'Sela didn\'t quite get that — it\'ll be saved as a task.'**
+  String get inputNotUnderstood;
+
+  /// No description provided for @inputThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Sela is thinking…'**
+  String get inputThinking;
+
+  /// No description provided for @inputViaAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI'**
+  String get inputViaAi;
+
+  /// No description provided for @inputClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get inputClose;
+
+  /// No description provided for @inputSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get inputSend;
+
+  /// No description provided for @inputSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved · {what}'**
+  String inputSaved(String what);
+
+  /// No description provided for @typeExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get typeExpense;
+
+  /// No description provided for @typeClassExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'Replacement class'**
+  String get typeClassExtra;
+
+  /// No description provided for @typeClassCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Class cancelled'**
+  String get typeClassCancel;
+
+  /// No description provided for @chipNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get chipNoDate;
+
+  /// No description provided for @chipAddTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Add time'**
+  String get chipAddTime;
+
+  /// No description provided for @chipAddVenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Add place'**
+  String get chipAddVenue;
+
+  /// No description provided for @chipPickCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick course'**
+  String get chipPickCourse;
+
+  /// No description provided for @chipNoCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'No course'**
+  String get chipNoCourse;
+
+  /// No description provided for @chipAddAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add amount'**
+  String get chipAddAmount;
+
+  /// No description provided for @chipNextClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Next class'**
+  String get chipNextClass;
+
+  /// No description provided for @chipDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {when}'**
+  String chipDue(String when);
+
+  /// No description provided for @chipEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'~{duration}'**
+  String chipEstimate(String duration);
+
+  /// No description provided for @labelPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get labelPlace;
+
+  /// No description provided for @labelAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get labelAmount;
+
+  /// No description provided for @labelCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get labelCategory;
+
+  /// No description provided for @labelType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get labelType;
+
+  /// No description provided for @categoryFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get categoryFood;
+
+  /// No description provided for @categoryTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get categoryTransport;
+
+  /// No description provided for @categoryShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get categoryShopping;
+
+  /// No description provided for @categoryBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get categoryBills;
+
+  /// No description provided for @categoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get categoryOther;
+
+  /// No description provided for @problemNeedsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Give it a name first.'**
+  String get problemNeedsTitle;
+
+  /// No description provided for @problemNeedsTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a time first.'**
+  String get problemNeedsTime;
+
+  /// No description provided for @problemNeedsAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'How much was it?'**
+  String get problemNeedsAmount;
+
+  /// No description provided for @problemNeedsCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the course first.'**
+  String get problemNeedsCourse;
+
+  /// No description provided for @problemNoClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Sela couldn\'t find that class on that day.'**
+  String get problemNoClass;
+
+  /// No description provided for @settingsSectionAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI'**
+  String get settingsSectionAi;
+
+  /// No description provided for @settingsAiToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask AI when Sela isn\'t sure'**
+  String get settingsAiToggle;
+
+  /// No description provided for @aiStatusNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'AI not configured yet — see README'**
+  String get aiStatusNotConfigured;
+
+  /// No description provided for @aiStatusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready — Gemini helps with tricky lines'**
+  String get aiStatusReady;
+
+  /// No description provided for @aiStatusOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off — Sela only uses the offline parser'**
+  String get aiStatusOff;
 }
 
 class _AppLocalizationsDelegate

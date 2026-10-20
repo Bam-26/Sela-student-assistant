@@ -23,6 +23,9 @@ Future<Item?> showItemEditor(
   LocalDate? date,
   int? startMinutes,
   int? endMinutes,
+  String title = '',
+  int? estimateMinutes,
+  List<String> tags = const [],
 }) => showEditorSheet<Item>(
   context,
   (_) => ItemEditorSheet(
@@ -31,9 +34,12 @@ Future<Item?> showItemEditor(
         ? ItemDraft.fromItem(item)
         : ItemDraft(
             type: type,
+            title: title,
             date: date,
             startMinutes: startMinutes,
             endMinutes: endMinutes,
+            estimateMinutes: estimateMinutes,
+            tags: tags,
           ),
   ),
 );

@@ -8,6 +8,7 @@ import '../../../core/router.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../../domain/entities/app_settings.dart';
+import '../../../domain/services/ai_service.dart';
 import '../../schedule/providers.dart';
 
 /// More → Settings (SPEC F14, first part): name, language, theme, study
@@ -98,6 +99,20 @@ class SettingsScreen extends ConsumerWidget {
           CurrencyPicker(
             value: settings.currency,
             onChanged: (c) => edit((s) => s.copyWith(currency: c)),
+          ),
+          section(l10n.settingsSectionAi),
+          SwitchListTile(
+            key: const ValueKey('settingsAi'),
+            contentPadding: EdgeInsets.zero,
+            secondary: const Icon(Icons.auto_awesome_outlined),
+            title: Text(l10n.settingsAiToggle),
+            subtitle: Text(switch (ref.watch(aiStatusProvider)) {
+              AiStatus.notConfigured => l10n.aiStatusNotConfigured,
+              AiStatus.ready => l10n.aiStatusReady,
+              AiStatus.disabledByUser => l10n.aiStatusOff,
+            }, key: const ValueKey('aiStatus')),
+            value: settings.aiEnabled,
+            onChanged: (on) => edit((s) => s.copyWith(aiEnabled: on)),
           ),
           section(l10n.settingsSectionApp),
           Text(l10n.settingsTheme),

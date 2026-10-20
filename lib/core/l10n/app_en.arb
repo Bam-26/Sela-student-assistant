@@ -456,5 +456,64 @@
   "calendarDeadline": "Deadline",
   "calendarWeekGutter": "Wk",
   "dayNothingPlanned": "Nothing planned for this day yet.",
-  "dayDueTitle": "Due this day"
+  "dayDueTitle": "Due this day",
+  "inputUnderstood": "Sela understood:",
+  "inputNotUnderstood": "Sela didn't quite get that — it'll be saved as a task.",
+  "inputThinking": "Sela is thinking…",
+  "inputViaAi": "AI",
+  "inputClose": "Close",
+  "inputSend": "Send",
+  "inputSaved": "Saved · {what}",
+  "@inputSaved": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "typeExpense": "Expense",
+  "typeClassExtra": "Replacement class",
+  "typeClassCancel": "Class cancelled",
+  "chipNoDate": "No date",
+  "chipAddTime": "Add time",
+  "chipAddVenue": "Add place",
+  "chipPickCourse": "Pick course",
+  "chipNoCourse": "No course",
+  "chipAddAmount": "Add amount",
+  "chipNextClass": "Next class",
+  "chipDue": "Due {when}",
+  "@chipDue": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "chipEstimate": "~{duration}",
+  "@chipEstimate": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "labelPlace": "Place",
+  "labelAmount": "Amount",
+  "labelCategory": "Category",
+  "labelType": "Type",
+  "categoryFood": "Food",
+  "categoryTransport": "Transport",
+  "categoryShopping": "Shopping",
+  "categoryBills": "Bills",
+  "categoryOther": "Other",
+  "problemNeedsTitle": "Give it a name first.",
+  "problemNeedsTime": "Add a time first.",
+  "problemNeedsAmount": "How much was it?",
+  "problemNeedsCourse": "Pick the course first.",
+  "problemNoClass": "Sela couldn't find that class on that day.",
+  "settingsSectionAi": "AI",
+  "settingsAiToggle": "Ask AI when Sela isn't sure",
+  "aiStatusNotConfigured": "AI not configured yet — see README",
+  "aiStatusReady": "Ready — Gemini helps with tricky lines",
+  "aiStatusOff": "Off — Sela only uses the offline parser"
 }

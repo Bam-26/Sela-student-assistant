@@ -1,0 +1,434 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sela/domain/entities/app_settings.dart';
+import 'package:sela/domain/entities/course.dart';
+import 'package:sela/domain/entities/expense.dart';
+import 'package:sela/domain/entities/time_types.dart';
+import 'package:sela/domain/parsing/local_parser.dart';
+import 'package:sela/domain/parsing/parse_result.dart';
+
+import '../../helpers/fake_clock.dart';
+
+/// Monday 19 Oct 2026, 10:00 (week 5 of the sample semester).
+final clock = FakeClock(DateTime(2026, 10, 19, 10));
+
+const dataMining = Course(id: 'c-dm', code: 'SWE403', title: 'Data Mining');
+const testing = Course(id: 'c-st', code: 'SWE404', title: 'Software Testing');
+const fyp = Course(id: 'c-fyp', code: 'FYP401', title: 'Final Year Project');
+const courses = [dataMining, testing, fyp];
+
+LocalDate d(int month, int day) => LocalDate(2026, month, day);
+int hm(int h, [int m = 0]) => h * 60 + m;
+
+/// One table row: the input and the fields that must match.
+class Case {
+  Case(
+    this.input, {
+    this.type,
+    this.title,
+    this.date,
+    this.noDate = false,
+    this.start,
+    this.end,
+    this.dueAt,
+    this.estimate,
+    this.venue,
+    this.courseId,
+    this.amount,
+    this.currency,
+    this.category,
+    this.minConfidence,
+    this.maxConfidence,
+    this.currencySetting = 'MYR',
+    this.withCourses = true,
+  });
+
+  final String input;
+  final ParseType? type;
+  final String? title;
+  final LocalDate? date;
+  final bool noDate;
+  final int? start;
+  final int? end;
+  final DateTime? dueAt;
+  final int? estimate;
+  final String? venue;
+  final String? courseId;
+  final int? amount;
+  final String? currency;
+  final ExpenseCategory? category;
+  final double? minConfidence;
+  final double? maxConfidence;
+  final String currencySetting;
+  final bool withCourses;
+}
+
+final cases = <Case>[
+  // ---- Required examples (increment 06) ----
+  Case(
+    'besok jam 2 kelas pengganti Software Testing di A3-204',
+    type: ParseType.classExtra,
+    date: d(10, 20),
+    start: hm(14),
+    venue: 'A3-204',
+    courseId: 'c-st',
+    title: 'Software Testing',
+  ),
+  Case(
+    'besok jam 2 kelas pengganti Software Testing di A3-204',
+    withCourses: false,
+    type: ParseType.event,
+    date: d(10, 20),
+    start: hm(14),
+    venue: 'A3-204',
+    title: 'kelas pengganti Software Testing',
+  ),
+  Case(
+    'kumpul laporan FYP jumat',
+    type: ParseType.task,
+    title: 'kumpul laporan FYP',
+    date: d(10, 23),
+    dueAt: DateTime(2026, 10, 23, 23, 59),
+  ),
+  Case(
+    'ide: fitur filter wifi buat CafeGo',
+    type: ParseType.note,
+    title: 'fitur filter wifi buat CafeGo',
+    minConfidence: 0.8,
+  ),
+  Case(
+    'makan 15rb',
+    currencySetting: 'IDR',
+    type: ParseType.expense,
+    amount: 15000,
+    currency: 'IDR',
+    category: ExpenseCategory.food,
+    title: 'makan',
+  ),
+  Case(
+    'grab 8.5',
+    type: ParseType.expense,
+    amount: 850,
+    currency: 'MYR',
+    category: ExpenseCategory.transport,
+  ),
+  Case(
+    'RM12 lunch',
+    type: ParseType.expense,
+    amount: 1200,
+    currency: 'MYR',
+    category: ExpenseCategory.food,
+    title: 'lunch',
+  ),
+  Case(
+    'kopi 4,50',
+    type: ParseType.expense,
+    amount: 450,
+    category: ExpenseCategory.food,
+  ),
+  Case(
+    'mau coba cafe Y nanti',
+    type: ParseType.someday,
+    title: 'mau coba cafe Y',
+  ),
+  Case(
+    'Data Mining batal rabu',
+    type: ParseType.classCancel,
+    courseId: 'c-dm',
+    date: d(10, 21),
+    minConfidence: 0.8,
+  ),
+  Case(
+    'meeting 10-12 sabtu @library',
+    type: ParseType.event,
+    title: 'meeting',
+    date: d(10, 24),
+    start: hm(10),
+    end: hm(12),
+    venue: 'library',
+  ),
+  Case(
+    'tomorrow 9am gym',
+    type: ParseType.event,
+    title: 'gym',
+    date: d(10, 20),
+    start: hm(9),
+  ),
+  Case(
+    'esok pukul 8 malam',
+    type: ParseType.event,
+    date: d(10, 20),
+    start: hm(20),
+  ),
+  Case('jam 14.30', type: ParseType.event, start: 870),
+  Case('2pm-4pm', start: 840, end: 960),
+  Case(
+    'submit report next friday 2 jam',
+    type: ParseType.task,
+    title: 'submit report',
+    date: d(10, 30),
+    dueAt: DateTime(2026, 10, 30, 23, 59),
+    estimate: 120,
+  ),
+  Case('25/10 presentation', date: d(10, 25), title: 'presentation'),
+  Case(
+    'Oct 31 deadline essay',
+    type: ParseType.task,
+    date: d(10, 31),
+    dueAt: DateTime(2026, 10, 31, 23, 59),
+  ),
+  Case(
+    'asdkj qwpoe zzxv',
+    type: ParseType.task,
+    title: 'asdkj qwpoe zzxv',
+    maxConfidence: 0.59,
+  ),
+
+  // ---- Relative days ----
+  Case('today 3pm call mum', date: d(10, 19), start: hm(15)),
+  Case('hari ini jam 4 rapat', date: d(10, 19), start: hm(16)),
+  Case('hari ni pukul 5 futsal', date: d(10, 19), start: hm(17)),
+  Case('besok kumpul tugas', type: ParseType.task, date: d(10, 20)),
+  Case('lusa jam 10 dentist', date: d(10, 21), start: hm(10)),
+  Case('day after tomorrow 11am interview', date: d(10, 21), start: hm(11)),
+  Case('submit essay in 3 days', type: ParseType.task, date: d(10, 22)),
+  Case('kumpul tugas 2 hari lagi', type: ParseType.task, date: d(10, 21)),
+
+  // ---- Weekdays (EN / ID / MS) ----
+  Case('due thursday lab sheet', type: ParseType.task, date: d(10, 22)),
+  Case('kumpul tugas kamis', type: ParseType.task, date: d(10, 22)),
+  Case('hantar assignment khamis', type: ParseType.task, date: d(10, 22)),
+  Case('submit quiz selasa', type: ParseType.task, date: d(10, 20)),
+  Case('deadline tugas isnin', type: ParseType.task, date: d(10, 19)),
+  Case('kumpul poster ahad', type: ParseType.task, date: d(10, 25)),
+  Case('kumpul poster minggu', type: ParseType.task, date: d(10, 25)),
+  Case('submit draft jumaat', type: ParseType.task, date: d(10, 23)),
+  Case('submit draft next monday', type: ParseType.task, date: d(10, 26)),
+  Case('kumpul makalah jumat depan', type: ParseType.task, date: d(10, 30)),
+  Case(
+    'kumpul makalah rabu minggu depan',
+    type: ParseType.task,
+    date: d(10, 28),
+  ),
+  Case('kumpul proposal minggu depan', type: ParseType.task, date: d(10, 26)),
+  Case('submit proposal next week', type: ParseType.task, date: d(10, 26)),
+  Case('on saturday 9am hike', date: d(10, 24), start: hm(9)),
+
+  // ---- Explicit dates ----
+  Case('25 Okt kumpul laporan', type: ParseType.task, date: d(10, 25)),
+  Case('submit on 3 November', type: ParseType.task, date: d(11, 3)),
+  Case('Nov 5 deadline poster', type: ParseType.task, date: d(11, 5)),
+  Case(
+    'tenggat 2/1 skripsi',
+    type: ParseType.task,
+    date: const LocalDate(2027, 1, 2),
+  ),
+  Case(
+    'due 15/10/2027 thesis',
+    type: ParseType.task,
+    date: const LocalDate(2027, 10, 15),
+  ),
+  Case('kumpul tanggal 28', type: ParseType.task, date: d(10, 28)),
+  Case('12 Disember final exam', date: d(12, 12)),
+
+  // ---- Times ----
+  Case('jam 2 rapat himpunan', start: hm(14), date: d(10, 19)),
+  Case('pukul 9 seminar', start: hm(9), date: d(10, 20)),
+  Case('call dosen 14:00', start: hm(14)),
+  Case('jam 2-4 belajar bareng', start: hm(14), end: hm(16)),
+  Case('workshop 2-4pm', start: hm(14), end: hm(16)),
+  Case('dinner 7.30pm', type: ParseType.event, start: hm(19, 30)),
+  Case('jam 8 pagi lari', start: hm(8)),
+  Case('jam 2 siang makan bareng', start: hm(14)),
+  Case('sore jam 5 main', start: hm(17)),
+  Case('jam 12 lunch meeting', start: hm(12)),
+  Case('11am-1pm workshop', start: hm(11), end: hm(13)),
+  Case('study group 3pm for 90 min', start: hm(15), end: hm(16, 30)),
+
+  // ---- Durations ----
+  Case('kerjakan tugas DM 90 menit', type: ParseType.task, estimate: 90),
+  Case('finish slides 1.5h', type: ParseType.task, estimate: 90),
+  Case('selesaikan laporan 2 jam 30 menit', estimate: 150),
+
+  // ---- Venue ----
+  Case('rapat jam 3 di perpustakaan', venue: 'perpustakaan', start: hm(15)),
+  Case('meet at Starbucks Sunway 4pm', venue: 'Starbucks Sunway'),
+  Case('consultation 2pm A1#102', venue: 'A1#102'),
+  Case('jam 10 B2-101 tutorial', venue: 'B2-101'),
+
+  // ---- Class changes ----
+  Case(
+    'SWE403 cancelled friday',
+    type: ParseType.classCancel,
+    courseId: 'c-dm',
+    date: d(10, 23),
+  ),
+  Case(
+    'kelas data mining libur',
+    type: ParseType.classCancel,
+    courseId: 'c-dm',
+    noDate: true,
+  ),
+  Case(
+    'replacement class SWE404 thursday 3-5pm at B2-101',
+    type: ParseType.classExtra,
+    courseId: 'c-st',
+    date: d(10, 22),
+    start: hm(15),
+    end: hm(17),
+    venue: 'B2-101',
+  ),
+  Case(
+    'kelas ganti Mining sabtu jam 9',
+    type: ParseType.classExtra,
+    courseId: 'c-dm',
+    date: d(10, 24),
+    start: hm(9),
+  ),
+
+  // ---- Money ----
+  Case(
+    'Rp15.000 parkir',
+    amount: 15000,
+    currency: 'IDR',
+    category: ExpenseCategory.transport,
+  ),
+  Case(
+    'makan 15 ribu',
+    currencySetting: 'IDR',
+    amount: 15000,
+    category: ExpenseCategory.food,
+  ),
+  Case(
+    'beli buku 25k',
+    currencySetting: 'IDR',
+    amount: 25000,
+    category: ExpenseCategory.shopping,
+  ),
+  Case('RM15 nasi lemak', amount: 1500, category: ExpenseCategory.food),
+  Case(
+    'bayar wifi 30',
+    type: ParseType.expense,
+    amount: 3000,
+    category: ExpenseCategory.bills,
+  ),
+  Case('coffee 12.90', amount: 1290, category: ExpenseCategory.food),
+  Case(
+    '12 ringgit taxi',
+    amount: 1200,
+    currency: 'MYR',
+    category: ExpenseCategory.transport,
+  ),
+  Case('spent 20 on stuff', amount: 2000, category: ExpenseCategory.other),
+  Case(
+    '7.50 laundry',
+    type: ParseType.expense,
+    amount: 750,
+    category: ExpenseCategory.bills,
+  ),
+
+  // ---- Notes / someday ----
+  Case(
+    'note: ask Dr Lim about the dataset',
+    type: ParseType.note,
+    title: 'ask Dr Lim about the dataset',
+  ),
+  Case(
+    'catat password wifi lab',
+    type: ParseType.note,
+    title: 'password wifi lab',
+  ),
+  Case('someday learn guitar', type: ParseType.someday, title: 'learn guitar'),
+  Case('kapan-kapan ke Penang', type: ParseType.someday),
+  Case('nanti jam 3 rapat', type: ParseType.event, start: hm(15)),
+];
+
+ParseResult parse(Case c) => LocalParser(
+  clock: clock,
+  courses: c.withCourses ? courses : const [],
+  settings: AppSettings(currency: c.currencySetting),
+).parse(c.input);
+
+void main() {
+  test('the table has at least 60 cases', () {
+    expect(cases.length, greaterThanOrEqualTo(60));
+  });
+
+  for (final (i, c) in cases.indexed) {
+    test('#$i "${c.input}"', () {
+      final r = parse(c);
+      final why = r.toString();
+      if (c.type != null) expect(r.type, c.type, reason: why);
+      if (c.title != null) expect(r.title, c.title, reason: why);
+      if (c.date != null) expect(r.date, c.date, reason: why);
+      if (c.noDate) expect(r.date, isNull, reason: why);
+      if (c.start != null) expect(r.start, c.start, reason: why);
+      if (c.end != null) expect(r.end, c.end, reason: why);
+      if (c.dueAt != null) expect(r.dueAt, c.dueAt, reason: why);
+      if (c.estimate != null) {
+        expect(r.estimateMinutes, c.estimate, reason: why);
+      }
+      if (c.venue != null) expect(r.venue, c.venue, reason: why);
+      if (c.courseId != null) expect(r.courseId, c.courseId, reason: why);
+      if (c.amount != null) {
+        expect(r.type, ParseType.expense, reason: why);
+        expect(r.amountMinor, c.amount, reason: why);
+      }
+      if (c.currency != null) expect(r.currency, c.currency, reason: why);
+      if (c.category != null) expect(r.category, c.category, reason: why);
+      if (c.minConfidence != null) {
+        expect(
+          r.confidence,
+          greaterThanOrEqualTo(c.minConfidence!),
+          reason: why,
+        );
+      }
+      if (c.maxConfidence != null) {
+        expect(r.confidence, lessThanOrEqualTo(c.maxConfidence!), reason: why);
+      }
+    });
+  }
+
+  group('spans and confidence', () {
+    test('matched spans cover the recognised words', () {
+      const text = 'meeting 10-12 sabtu @library';
+      final r = LocalParser(clock: clock).parse(text);
+      String part(SpanKind k) {
+        final s = r.matchedSpans.firstWhere((s) => s.kind == k);
+        return text.substring(s.start, s.end);
+      }
+
+      expect(part(SpanKind.time), '10-12');
+      expect(part(SpanKind.date), 'sabtu');
+      expect(part(SpanKind.venue), 'library');
+    });
+
+    test('clear inputs reach the auto-save threshold', () {
+      final p = LocalParser(clock: clock, courses: courses);
+      for (final text in ['RM12 lunch', 'tomorrow 9am gym', 'ide: x y']) {
+        expect(
+          p.parse(text).confidence,
+          greaterThanOrEqualTo(LocalParser.autoSaveThreshold),
+          reason: text,
+        );
+      }
+    });
+
+    test('a passed time without a date means tomorrow', () {
+      final r = LocalParser(clock: clock).parse('jam 9 gym');
+      expect(r.date, d(10, 20));
+      expect(r.start, hm(9));
+    });
+
+    test('tags are collected and removed from the title', () {
+      final r = LocalParser(clock: clock).parse('kumpul laporan #fyp besok');
+      expect(r.tags, ['fyp']);
+      expect(r.title, 'kumpul laporan');
+    });
+
+    test('empty input', () {
+      final r = LocalParser(clock: clock).parse('   ');
+      expect(r.type, ParseType.task);
+      expect(r.confidence, 0);
+    });
+  });
+}

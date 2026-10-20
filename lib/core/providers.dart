@@ -10,6 +10,8 @@ import '../data/repositories/drift_rules_repository.dart';
 import '../data/repositories/drift_schedule_repository.dart';
 import '../data/repositories/drift_settings_repository.dart';
 import '../data/repositories/drift_suggestion_feedback_repository.dart';
+import '../data/services/disabled_ai_service.dart';
+import '../data/services/gemini_ai_service.dart';
 import '../data/services/json_backup_service.dart';
 import '../data/services/platform_timetable_file_picker.dart';
 import '../domain/entities/app_settings.dart';
@@ -19,6 +21,7 @@ import '../domain/repositories/rules_repository.dart';
 import '../domain/repositories/schedule_repository.dart';
 import '../domain/repositories/settings_repository.dart';
 import '../domain/repositories/suggestion_feedback_repository.dart';
+import '../domain/services/ai_service.dart';
 import '../domain/services/backup_service.dart';
 import '../domain/services/timetable_file_picker.dart';
 
@@ -146,3 +149,23 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
     await save(change(current));
   }
 }
+
+/// Whether `Firebase.initializeApp` succeeded at startup (main.dart
+/// overrides it). False until the user runs `flutterfire configure`.
+final firebaseReadyProvider = Provider<bool>((ref) => false);
+
+/// Gemini when Firebase is ready, otherwise a service that never answers.
+/// Tests override it with a fake.
+final aiServiceProvider = Provider<AiService>(
+  (ref) => ref.watch(firebaseReadyProvider)
+      ? GeminiAiService()
+      : const DisabledAiService(),
+);
+
+/// Not configured / ready / switched off (Settings shows it).
+final aiStatusProvider = Provider<AiStatus>(
+  (ref) => aiStatusOf(
+    available: ref.watch(aiServiceProvider).isAvailable,
+    enabled: ref.watch(settingsProvider).value?.aiEnabled ?? true,
+  ),
+);

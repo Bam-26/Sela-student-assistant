@@ -725,4 +725,125 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dayDueTitle => 'Due this day';
+
+  @override
+  String get inputUnderstood => 'Sela understood:';
+
+  @override
+  String get inputNotUnderstood =>
+      'Sela didn\'t quite get that — it\'ll be saved as a task.';
+
+  @override
+  String get inputThinking => 'Sela is thinking…';
+
+  @override
+  String get inputViaAi => 'AI';
+
+  @override
+  String get inputClose => 'Close';
+
+  @override
+  String get inputSend => 'Send';
+
+  @override
+  String inputSaved(String what) {
+    return 'Saved · $what';
+  }
+
+  @override
+  String get typeExpense => 'Expense';
+
+  @override
+  String get typeClassExtra => 'Replacement class';
+
+  @override
+  String get typeClassCancel => 'Class cancelled';
+
+  @override
+  String get chipNoDate => 'No date';
+
+  @override
+  String get chipAddTime => 'Add time';
+
+  @override
+  String get chipAddVenue => 'Add place';
+
+  @override
+  String get chipPickCourse => 'Pick course';
+
+  @override
+  String get chipNoCourse => 'No course';
+
+  @override
+  String get chipAddAmount => 'Add amount';
+
+  @override
+  String get chipNextClass => 'Next class';
+
+  @override
+  String chipDue(String when) {
+    return 'Due $when';
+  }
+
+  @override
+  String chipEstimate(String duration) {
+    return '~$duration';
+  }
+
+  @override
+  String get labelPlace => 'Place';
+
+  @override
+  String get labelAmount => 'Amount';
+
+  @override
+  String get labelCategory => 'Category';
+
+  @override
+  String get labelType => 'Type';
+
+  @override
+  String get categoryFood => 'Food';
+
+  @override
+  String get categoryTransport => 'Transport';
+
+  @override
+  String get categoryShopping => 'Shopping';
+
+  @override
+  String get categoryBills => 'Bills';
+
+  @override
+  String get categoryOther => 'Other';
+
+  @override
+  String get problemNeedsTitle => 'Give it a name first.';
+
+  @override
+  String get problemNeedsTime => 'Add a time first.';
+
+  @override
+  String get problemNeedsAmount => 'How much was it?';
+
+  @override
+  String get problemNeedsCourse => 'Pick the course first.';
+
+  @override
+  String get problemNoClass => 'Sela couldn\'t find that class on that day.';
+
+  @override
+  String get settingsSectionAi => 'AI';
+
+  @override
+  String get settingsAiToggle => 'Ask AI when Sela isn\'t sure';
+
+  @override
+  String get aiStatusNotConfigured => 'AI not configured yet — see README';
+
+  @override
+  String get aiStatusReady => 'Ready — Gemini helps with tricky lines';
+
+  @override
+  String get aiStatusOff => 'Off — Sela only uses the offline parser';
 }

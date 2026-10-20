@@ -723,4 +723,125 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dayDueTitle => 'Tenggat hari ini';
+
+  @override
+  String get inputUnderstood => 'Sela menangkap:';
+
+  @override
+  String get inputNotUnderstood =>
+      'Sela kurang paham — disimpan sebagai tugas ya.';
+
+  @override
+  String get inputThinking => 'Sela lagi mikir…';
+
+  @override
+  String get inputViaAi => 'AI';
+
+  @override
+  String get inputClose => 'Tutup';
+
+  @override
+  String get inputSend => 'Kirim';
+
+  @override
+  String inputSaved(String what) {
+    return 'Tersimpan · $what';
+  }
+
+  @override
+  String get typeExpense => 'Pengeluaran';
+
+  @override
+  String get typeClassExtra => 'Kelas pengganti';
+
+  @override
+  String get typeClassCancel => 'Kelas batal';
+
+  @override
+  String get chipNoDate => 'Tanpa tanggal';
+
+  @override
+  String get chipAddTime => 'Tambah jam';
+
+  @override
+  String get chipAddVenue => 'Tambah tempat';
+
+  @override
+  String get chipPickCourse => 'Pilih matkul';
+
+  @override
+  String get chipNoCourse => 'Tanpa matkul';
+
+  @override
+  String get chipAddAmount => 'Tambah jumlah';
+
+  @override
+  String get chipNextClass => 'Kelas berikutnya';
+
+  @override
+  String chipDue(String when) {
+    return 'Tenggat $when';
+  }
+
+  @override
+  String chipEstimate(String duration) {
+    return '~$duration';
+  }
+
+  @override
+  String get labelPlace => 'Tempat';
+
+  @override
+  String get labelAmount => 'Jumlah';
+
+  @override
+  String get labelCategory => 'Kategori';
+
+  @override
+  String get labelType => 'Jenis';
+
+  @override
+  String get categoryFood => 'Makanan';
+
+  @override
+  String get categoryTransport => 'Transportasi';
+
+  @override
+  String get categoryShopping => 'Belanja';
+
+  @override
+  String get categoryBills => 'Tagihan';
+
+  @override
+  String get categoryOther => 'Lainnya';
+
+  @override
+  String get problemNeedsTitle => 'Kasih nama dulu ya.';
+
+  @override
+  String get problemNeedsTime => 'Tambahkan jamnya dulu.';
+
+  @override
+  String get problemNeedsAmount => 'Berapa jumlahnya?';
+
+  @override
+  String get problemNeedsCourse => 'Pilih matkulnya dulu.';
+
+  @override
+  String get problemNoClass => 'Sela nggak nemu kelas itu di hari tersebut.';
+
+  @override
+  String get settingsSectionAi => 'AI';
+
+  @override
+  String get settingsAiToggle => 'Tanya AI kalau Sela ragu';
+
+  @override
+  String get aiStatusNotConfigured => 'AI belum diatur — lihat README';
+
+  @override
+  String get aiStatusReady => 'Siap — Gemini bantu kalimat yang rumit';
+
+  @override
+  String get aiStatusOff => 'Mati — Sela hanya pakai parser offline';
 }

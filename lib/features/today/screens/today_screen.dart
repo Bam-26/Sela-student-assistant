@@ -11,6 +11,7 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/sela_mascot.dart';
 import '../../../domain/engines/timeline_builder.dart';
 import '../../../domain/entities/time_types.dart';
+import '../../input/widgets/smart_input_bar.dart';
 import '../../items/widgets/item_editor_sheet.dart';
 import '../providers.dart';
 import '../widgets/day_timeline.dart';
@@ -62,7 +63,7 @@ class TodayScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            SelaInputBar(onOpen: add, mood: mood),
+            SmartInputBar(onManualAdd: add, mood: mood),
           ],
         ),
       ),

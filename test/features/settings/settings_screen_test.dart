@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sela/core/providers.dart';
 import 'package:sela/domain/entities/app_settings.dart';
 
 import '../../helpers/fake_data.dart';
+import '../../helpers/fake_services.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/sample_data.dart';
 
@@ -58,5 +60,49 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('lang-id')));
     await _settle(tester);
     expect((await data.settings.load()).locale, 'id');
+  });
+
+  Future<void> openAiSetting(WidgetTester tester) async {
+    await tester.tap(find.text('More'));
+    await _settle(tester);
+    await tester.tap(find.text('Settings'));
+    await _settle(tester);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('settingsAi')),
+      200,
+      scrollable: _list,
+    );
+  }
+
+  testWidgets('AI not configured: status text, toggle still saves', (
+    tester,
+  ) async {
+    final data = FakeData(settings: const AppSettings(onboardingDone: true));
+    // Firebase is not configured in tests (DisabledAiService).
+    await pumpSelaApp(tester, data: data);
+    await openAiSetting(tester);
+    expect(find.text('AI not configured yet — see README'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('settingsAi')));
+    await _settle(tester);
+    expect((await data.settings.load()).aiEnabled, isFalse);
+    expect(find.text('AI not configured yet — see README'), findsOneWidget);
+  });
+
+  testWidgets('AI configured: ready ↔ off', (tester) async {
+    final data = FakeData(settings: const AppSettings(onboardingDone: true));
+    await pumpSelaApp(
+      tester,
+      data: data,
+      overrides: [aiServiceProvider.overrideWithValue(FakeAiService())],
+    );
+    await openAiSetting(tester);
+    expect(find.text('Ready — Gemini helps with tricky lines'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('settingsAi')));
+    await _settle(tester);
+    expect(
+      find.text('Off — Sela only uses the offline parser'),
+      findsOneWidget,
+    );
+    expect((await data.settings.load()).aiEnabled, isFalse);
   });
 }
