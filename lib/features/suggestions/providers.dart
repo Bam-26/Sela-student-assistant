@@ -36,7 +36,7 @@ final suggestionsProvider = Provider<AsyncValue<List<Suggestion>>>((ref) {
     final slots = findFreeSlots(
       date: date,
       windowStart: s.settings.activeStartMinutes,
-      windowEnd: s.settings.activeEndMinutes,
+      windowEnd: s.settings.activeWindowEnd,
       busy: s.busyOn(date),
     );
     return suggest(

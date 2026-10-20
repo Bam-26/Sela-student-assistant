@@ -69,6 +69,12 @@ class AppSettings extends Equatable {
   final int activeStartMinutes;
   final int activeEndMinutes;
 
+  /// End of the active window to use for free time. Free slots are found
+  /// within one day, so an end at or before the start (a night owl's
+  /// "07:00 → 01:00") means "until midnight" instead of an empty window.
+  int get activeWindowEnd =>
+      activeEndMinutes > activeStartMinutes ? activeEndMinutes : 24 * 60;
+
   /// Morning briefing time, minutes since midnight.
   final int morningBriefingMinutes;
 

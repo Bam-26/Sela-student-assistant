@@ -53,7 +53,7 @@ class WeekPage extends ConsumerWidget {
     final entries = {for (final date in dates) date: source.entriesOn(date)};
     // Active hours, stretched to fit anything scheduled outside them.
     var first = source.settings.activeStartMinutes;
-    var last = source.settings.activeEndMinutes;
+    var last = source.settings.activeWindowEnd;
     for (final list in entries.values) {
       for (final e in list) {
         first = math.min(first, e.startMinutes);

@@ -171,5 +171,13 @@ void main() {
         const AppSettings(currency: 'SGD'),
       );
     });
+
+    test('an active end at or before the start means until midnight', () {
+      expect(const AppSettings().activeWindowEnd, 23 * 60);
+      const nightOwl = AppSettings(activeEndMinutes: 60); // 07:00 → 01:00
+      expect(nightOwl.activeWindowEnd, 24 * 60);
+      const same = AppSettings(activeStartMinutes: 540, activeEndMinutes: 540);
+      expect(same.activeWindowEnd, 24 * 60);
+    });
   });
 }

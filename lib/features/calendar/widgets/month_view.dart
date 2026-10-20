@@ -102,7 +102,7 @@ class _MonthPage extends ConsumerWidget {
       occurrences: occurrences.where((o) => o.date == date),
       items: source.items,
       windowStart: s.activeStartMinutes,
-      windowEnd: s.activeEndMinutes,
+      windowEnd: s.activeWindowEnd,
     );
 
     return Padding(

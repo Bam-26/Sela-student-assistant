@@ -156,7 +156,7 @@ final dayTimelineProvider =
             date: date,
             entries: source.entriesOn(date),
             windowStart: s.activeStartMinutes,
-            windowEnd: s.activeEndMinutes,
+            windowEnd: s.activeWindowEnd,
             now: now,
           ),
         );
