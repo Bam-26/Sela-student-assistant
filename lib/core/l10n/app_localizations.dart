@@ -1579,6 +1579,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Off — Sela only uses the offline parser'**
   String get aiStatusOff;
+
+  /// No description provided for @rulesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Write one habit per line. A ✓ shows what Sela understood.'**
+  String get rulesIntro;
+
+  /// No description provided for @rulesPrefill.
+  ///
+  /// In en, this message translates to:
+  /// **'- Paper/report writing needs at least 2 hours, otherwise focus breaks.\n- If a gap is only 1 hour, don\'t suggest eating.\n- No study suggestions after 22:00.\n'**
+  String get rulesPrefill;
+
+  /// No description provided for @rulesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'- Coding needs at least 90 minutes'**
+  String get rulesHint;
+
+  /// No description provided for @rulesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get rulesEdit;
+
+  /// No description provided for @rulesPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get rulesPreview;
+
+  /// No description provided for @rulesEmptyPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'No rules yet. Tap edit to write some.'**
+  String get rulesEmptyPreview;
+
+  /// No description provided for @rulesUnderstoodCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sela understood {count} of {total} lines'**
+  String rulesUnderstoodCount(int count, int total);
+
+  /// No description provided for @ruleMinBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Min {duration} for: {keywords}'**
+  String ruleMinBlock(String duration, String keywords);
+
+  /// No description provided for @ruleNoMealUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'No meal ideas in gaps under {duration}'**
+  String ruleNoMealUnder(String duration);
+
+  /// No description provided for @ruleQuietAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'No study suggestions after {time}'**
+  String ruleQuietAfter(String time);
+
+  /// No description provided for @ruleQuietBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'No study suggestions before {time}'**
+  String ruleQuietBefore(String time);
+
+  /// No description provided for @suggestDoTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Work on {title}?'**
+  String suggestDoTask(String title);
+
+  /// No description provided for @suggestSomeday.
+  ///
+  /// In en, this message translates to:
+  /// **'Try {title}?'**
+  String suggestSomeday(String title);
+
+  /// No description provided for @suggestMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to grab a bite?'**
+  String get suggestMeal;
+
+  /// No description provided for @suggestRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a short breather.'**
+  String get suggestRest;
+
+  /// No description provided for @suggestNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'needs {duration} ✓'**
+  String suggestNeeds(String duration);
+
+  /// No description provided for @reasonOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get reasonOverdue;
+
+  /// No description provided for @reasonDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get reasonDueToday;
+
+  /// No description provided for @reasonDueTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Due tomorrow'**
+  String get reasonDueTomorrow;
+
+  /// No description provided for @reasonDueInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Due in {days} days'**
+  String reasonDueInDays(int days);
+
+  /// No description provided for @reasonNoDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No deadline'**
+  String get reasonNoDueDate;
+
+  /// No description provided for @reasonSomeday.
+  ///
+  /// In en, this message translates to:
+  /// **'From Someday'**
+  String get reasonSomeday;
+
+  /// No description provided for @reasonMealTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal time'**
+  String get reasonMealTime;
+
+  /// No description provided for @reasonBreather.
+  ///
+  /// In en, this message translates to:
+  /// **'Short gap'**
+  String get reasonBreather;
+
+  /// No description provided for @suggestPutHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Put it here'**
+  String get suggestPutHere;
+
+  /// No description provided for @suggestLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get suggestLater;
+
+  /// No description provided for @suggestDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get suggestDismiss;
+
+  /// No description provided for @suggestGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get suggestGotIt;
+
+  /// No description provided for @suggestNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next suggestion'**
+  String get suggestNext;
+
+  /// No description provided for @suggestMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} is now at {time}'**
+  String suggestMoved(String title, String time);
+
+  /// No description provided for @ruleNoMealUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'No meal ideas in gaps of {duration} or less'**
+  String ruleNoMealUpTo(String duration);
 }
 
 class _AppLocalizationsDelegate

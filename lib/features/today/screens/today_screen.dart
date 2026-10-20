@@ -13,11 +13,13 @@ import '../../../domain/engines/timeline_builder.dart';
 import '../../../domain/entities/time_types.dart';
 import '../../input/widgets/smart_input_bar.dart';
 import '../../items/widgets/item_editor_sheet.dart';
+import '../../suggestions/widgets/sela_card.dart';
 import '../providers.dart';
 import '../widgets/day_timeline.dart';
 import '../widgets/today_sections.dart';
 
-/// Today tab (SPEC F2): header, timeline, due soon, unscheduled, input bar.
+/// Today tab (SPEC F2): header, timeline, due soon, unscheduled, the
+/// floating Sela card and the input bar.
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
 
@@ -63,6 +65,7 @@ class TodayScreen extends ConsumerWidget {
                 ),
               ),
             ),
+            const SelaCard(),
             SmartInputBar(onManualAdd: add, mood: mood),
           ],
         ),

@@ -844,4 +844,121 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aiStatusOff => 'Mati — Sela hanya pakai parser offline';
+
+  @override
+  String get rulesIntro =>
+      'Tulis satu kebiasaan per baris. Tanda ✓ menunjukkan yang Sela pahami.';
+
+  @override
+  String get rulesPrefill =>
+      '- Nulis paper/laporan butuh minimal 2 jam, kalau nggak fokusnya buyar.\n- Kalau jedanya cuma 1 jam, jangan suggest makan.\n- Jangan suggest belajar setelah jam 22:00.\n';
+
+  @override
+  String get rulesHint => '- Ngoding minimal 90 menit';
+
+  @override
+  String get rulesEdit => 'Ubah';
+
+  @override
+  String get rulesPreview => 'Pratinjau';
+
+  @override
+  String get rulesEmptyPreview => 'Belum ada aturan. Ketuk ubah untuk menulis.';
+
+  @override
+  String rulesUnderstoodCount(int count, int total) {
+    return 'Sela paham $count dari $total baris';
+  }
+
+  @override
+  String ruleMinBlock(String duration, String keywords) {
+    return 'Min $duration untuk: $keywords';
+  }
+
+  @override
+  String ruleNoMealUnder(String duration) {
+    return 'Tanpa saran makan di jeda < $duration';
+  }
+
+  @override
+  String ruleQuietAfter(String time) {
+    return 'Tanpa saran belajar setelah $time';
+  }
+
+  @override
+  String ruleQuietBefore(String time) {
+    return 'Tanpa saran belajar sebelum $time';
+  }
+
+  @override
+  String suggestDoTask(String title) {
+    return 'Cicil $title?';
+  }
+
+  @override
+  String suggestSomeday(String title) {
+    return 'Coba $title?';
+  }
+
+  @override
+  String get suggestMeal => 'Waktunya makan dulu?';
+
+  @override
+  String get suggestRest => 'Tarik napas sebentar.';
+
+  @override
+  String suggestNeeds(String duration) {
+    return 'butuh $duration ✓';
+  }
+
+  @override
+  String get reasonOverdue => 'Lewat tenggat';
+
+  @override
+  String get reasonDueToday => 'Tenggat hari ini';
+
+  @override
+  String get reasonDueTomorrow => 'Tenggat besok';
+
+  @override
+  String reasonDueInDays(int days) {
+    return 'Tenggat $days hari lagi';
+  }
+
+  @override
+  String get reasonNoDueDate => 'Tanpa tenggat';
+
+  @override
+  String get reasonSomeday => 'Dari Nanti';
+
+  @override
+  String get reasonMealTime => 'Jam makan';
+
+  @override
+  String get reasonBreather => 'Jeda singkat';
+
+  @override
+  String get suggestPutHere => 'Taruh di sini';
+
+  @override
+  String get suggestLater => 'Nanti';
+
+  @override
+  String get suggestDismiss => 'Lewati';
+
+  @override
+  String get suggestGotIt => 'Oke';
+
+  @override
+  String get suggestNext => 'Saran berikutnya';
+
+  @override
+  String suggestMoved(String title, String time) {
+    return '$title sekarang jam $time';
+  }
+
+  @override
+  String ruleNoMealUpTo(String duration) {
+    return 'Tanpa saran makan di jeda ≤ $duration';
+  }
 }

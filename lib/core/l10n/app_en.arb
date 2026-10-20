@@ -515,5 +515,122 @@
   "settingsAiToggle": "Ask AI when Sela isn't sure",
   "aiStatusNotConfigured": "AI not configured yet — see README",
   "aiStatusReady": "Ready — Gemini helps with tricky lines",
-  "aiStatusOff": "Off — Sela only uses the offline parser"
+  "aiStatusOff": "Off — Sela only uses the offline parser",
+  "rulesIntro": "Write one habit per line. A ✓ shows what Sela understood.",
+  "rulesPrefill": "- Paper/report writing needs at least 2 hours, otherwise focus breaks.\n- If a gap is only 1 hour, don't suggest eating.\n- No study suggestions after 22:00.\n",
+  "rulesHint": "- Coding needs at least 90 minutes",
+  "rulesEdit": "Edit",
+  "rulesPreview": "Preview",
+  "rulesEmptyPreview": "No rules yet. Tap edit to write some.",
+  "rulesUnderstoodCount": "Sela understood {count} of {total} lines",
+  "@rulesUnderstoodCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleMinBlock": "Min {duration} for: {keywords}",
+  "@ruleMinBlock": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "keywords": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleNoMealUnder": "No meal ideas in gaps under {duration}",
+  "@ruleNoMealUnder": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleQuietAfter": "No study suggestions after {time}",
+  "@ruleQuietAfter": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleQuietBefore": "No study suggestions before {time}",
+  "@ruleQuietBefore": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestDoTask": "Work on {title}?",
+  "@suggestDoTask": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestSomeday": "Try {title}?",
+  "@suggestSomeday": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestMeal": "Time to grab a bite?",
+  "suggestRest": "Take a short breather.",
+  "suggestNeeds": "needs {duration} ✓",
+  "@suggestNeeds": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonOverdue": "Overdue",
+  "reasonDueToday": "Due today",
+  "reasonDueTomorrow": "Due tomorrow",
+  "reasonDueInDays": "Due in {days} days",
+  "@reasonDueInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reasonNoDueDate": "No deadline",
+  "reasonSomeday": "From Someday",
+  "reasonMealTime": "Meal time",
+  "reasonBreather": "Short gap",
+  "suggestPutHere": "Put it here",
+  "suggestLater": "Later",
+  "suggestDismiss": "Dismiss",
+  "suggestGotIt": "Got it",
+  "suggestNext": "Next suggestion",
+  "suggestMoved": "{title} is now at {time}",
+  "@suggestMoved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleNoMealUpTo": "No meal ideas in gaps of {duration} or less",
+  "@ruleNoMealUpTo": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  }
 }

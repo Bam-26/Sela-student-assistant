@@ -846,4 +846,121 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiStatusOff => 'Off — Sela only uses the offline parser';
+
+  @override
+  String get rulesIntro =>
+      'Write one habit per line. A ✓ shows what Sela understood.';
+
+  @override
+  String get rulesPrefill =>
+      '- Paper/report writing needs at least 2 hours, otherwise focus breaks.\n- If a gap is only 1 hour, don\'t suggest eating.\n- No study suggestions after 22:00.\n';
+
+  @override
+  String get rulesHint => '- Coding needs at least 90 minutes';
+
+  @override
+  String get rulesEdit => 'Edit';
+
+  @override
+  String get rulesPreview => 'Preview';
+
+  @override
+  String get rulesEmptyPreview => 'No rules yet. Tap edit to write some.';
+
+  @override
+  String rulesUnderstoodCount(int count, int total) {
+    return 'Sela understood $count of $total lines';
+  }
+
+  @override
+  String ruleMinBlock(String duration, String keywords) {
+    return 'Min $duration for: $keywords';
+  }
+
+  @override
+  String ruleNoMealUnder(String duration) {
+    return 'No meal ideas in gaps under $duration';
+  }
+
+  @override
+  String ruleQuietAfter(String time) {
+    return 'No study suggestions after $time';
+  }
+
+  @override
+  String ruleQuietBefore(String time) {
+    return 'No study suggestions before $time';
+  }
+
+  @override
+  String suggestDoTask(String title) {
+    return 'Work on $title?';
+  }
+
+  @override
+  String suggestSomeday(String title) {
+    return 'Try $title?';
+  }
+
+  @override
+  String get suggestMeal => 'Time to grab a bite?';
+
+  @override
+  String get suggestRest => 'Take a short breather.';
+
+  @override
+  String suggestNeeds(String duration) {
+    return 'needs $duration ✓';
+  }
+
+  @override
+  String get reasonOverdue => 'Overdue';
+
+  @override
+  String get reasonDueToday => 'Due today';
+
+  @override
+  String get reasonDueTomorrow => 'Due tomorrow';
+
+  @override
+  String reasonDueInDays(int days) {
+    return 'Due in $days days';
+  }
+
+  @override
+  String get reasonNoDueDate => 'No deadline';
+
+  @override
+  String get reasonSomeday => 'From Someday';
+
+  @override
+  String get reasonMealTime => 'Meal time';
+
+  @override
+  String get reasonBreather => 'Short gap';
+
+  @override
+  String get suggestPutHere => 'Put it here';
+
+  @override
+  String get suggestLater => 'Later';
+
+  @override
+  String get suggestDismiss => 'Dismiss';
+
+  @override
+  String get suggestGotIt => 'Got it';
+
+  @override
+  String get suggestNext => 'Next suggestion';
+
+  @override
+  String suggestMoved(String title, String time) {
+    return '$title is now at $time';
+  }
+
+  @override
+  String ruleNoMealUpTo(String duration) {
+    return 'No meal ideas in gaps of $duration or less';
+  }
 }

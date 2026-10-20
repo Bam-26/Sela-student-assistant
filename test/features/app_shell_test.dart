@@ -50,7 +50,7 @@ void main() {
     await settleRoute(tester);
     const entries = {
       'Notes': 'No notes yet',
-      'My Rules': 'Write your habits here',
+      'My Rules': 'Write one habit per line',
       'Timetable': 'No classes yet',
       'Settings': 'Study days',
     };

@@ -4,6 +4,7 @@ import 'package:sela/domain/entities/app_settings.dart';
 import 'package:sela/domain/entities/class_exception.dart';
 import 'package:sela/domain/entities/item.dart';
 import 'package:sela/domain/entities/time_types.dart';
+import 'package:sela/features/today/widgets/day_timeline.dart';
 
 import '../../helpers/fake_clock.dart';
 import '../../helpers/fake_data.dart';
@@ -17,6 +18,10 @@ Future<void> settle(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 200));
   }
 }
+
+/// Only matches inside the day timeline (the Sela card repeats slot texts).
+Finder inTimeline(Finder f) =>
+    find.descendant(of: find.byType(DayTimeline), matching: f);
 
 void useTallScreen(WidgetTester tester) {
   tester.view.physicalSize = const Size(800, 1400);
@@ -109,9 +114,9 @@ void main() {
     expect(find.text('Cancelled'), findsOneWidget);
 
     // The cancelled class frees 10–12; 14:00 onwards is free too.
-    expect(find.textContaining('Free 10:00–12:00'), findsOneWidget);
-    expect(find.text('Free 10:00–12:00 · 2h'), findsOneWidget);
-    expect(find.textContaining('Free 14:00–23:00'), findsOneWidget);
+    expect(inTimeline(find.textContaining('Free 10:00–12:00')), findsOneWidget);
+    expect(inTimeline(find.text('Free 10:00–12:00 · 2h')), findsOneWidget);
+    expect(inTimeline(find.textContaining('Free 14:00–23:00')), findsOneWidget);
 
     // Now (09:00) sits between SWE403 (08:00) and the 10:00 entries.
     final nowLine = find.byKey(const ValueKey('nowLine'));
@@ -258,7 +263,10 @@ void main() {
     expect(find.textContaining('Pindah ke'), findsOneWidget);
     expect(find.textContaining('Pindahan dari'), findsOneWidget);
     expect(find.textContaining('B2-101'), findsWidgets);
-    expect(find.textContaining('Kosong 09:00–12:00'), findsOneWidget);
+    expect(
+      inTimeline(find.textContaining('Kosong 09:00–12:00')),
+      findsOneWidget,
+    );
     expect(find.text('Cerita apa saja ke Sela…'), findsOneWidget);
   });
 }
