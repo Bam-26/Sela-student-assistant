@@ -5,6 +5,7 @@ import 'package:sela/domain/entities/app_settings.dart';
 import 'package:sela/domain/entities/class_exception.dart';
 import 'package:sela/domain/entities/expense.dart';
 import 'package:sela/domain/entities/item.dart';
+import 'package:sela/domain/entities/rules_doc.dart';
 import 'package:sela/domain/entities/time_types.dart';
 import 'package:sela/domain/parsing/parse_result.dart';
 
@@ -154,6 +155,12 @@ void main() {
         origin: ParseOrigin.ai,
       ),
     );
+    await data.rules.save(
+      RulesDoc(
+        markdown: '- No study suggestions after 22:00.\n- I am a night owl.',
+        updatedAt: DateTime(2026, 10, 1),
+      ),
+    );
     await pumpSelaApp(
       tester,
       data: data,
@@ -165,6 +172,8 @@ void main() {
     await tester.enterText(field, 'blorp snorkel');
     await pressEnter(tester);
     expect(ai.calls, ['blorp snorkel']);
+    // Only the rule lines Sela didn't understand go along as context.
+    expect(ai.contexts.single.userRules, ['I am a night owl.']);
     expect(find.text('AI'), findsOneWidget);
     expect(find.byKey(const ValueKey('previewNotUnderstood')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('previewSave')));

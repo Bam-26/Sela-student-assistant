@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
@@ -42,7 +43,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
       }
       await _plugin.initialize(
         settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          android: AndroidInitializationSettings('@drawable/ic_notification'),
           iOS: DarwinInitializationSettings(
             requestAlertPermission: false,
             requestBadgePermission: false,
@@ -129,6 +130,8 @@ class LocalNotificationScheduler implements NotificationScheduler {
             android: AndroidNotificationDetails(
               channelId,
               channelName,
+              icon: 'ic_notification',
+              color: const Color(0xFF5B5BD6),
               styleInformation: BigTextStyleInformation(n.body),
             ),
             iOS: const DarwinNotificationDetails(),

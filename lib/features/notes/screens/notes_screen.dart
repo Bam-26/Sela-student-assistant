@@ -57,7 +57,12 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
               label: Text(l10n.noteNew),
             ),
       body: !notesAsync.hasValue
-          ? (notesAsync.hasError ? const ErrorState() : const LoadingState())
+          ? (notesAsync.hasError
+                ? ErrorState(
+                    onRetry: () =>
+                        ref.invalidate(itemsOfTypeProvider(ItemType.note)),
+                  )
+                : const LoadingState())
           : notes.isEmpty
           ? EmptyState(
               message: l10n.emptyNotes,

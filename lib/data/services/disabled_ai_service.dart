@@ -11,7 +11,4 @@ class DisabledAiService implements AiService {
 
   @override
   Future<ParseResult?> parse(String text, ParseContext ctx) async => null;
-
-  @override
-  Future<List<String>> interpretRules(String markdown) async => const [];
 }

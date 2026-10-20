@@ -71,7 +71,7 @@ class DayScreen extends ConsumerWidget {
               UnscheduledList(items: unscheduled),
             ],
           ] else if (data.hasError)
-            const ErrorState()
+            ErrorState(onRetry: () => retryScheduleSource(ref))
           else
             const LoadingState(),
         ],

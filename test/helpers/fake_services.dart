@@ -30,6 +30,7 @@ class FakeAiService implements AiService {
   Object? error;
   bool available;
   final calls = <String>[];
+  final contexts = <ParseContext>[];
 
   @override
   bool get isAvailable => available;
@@ -37,12 +38,10 @@ class FakeAiService implements AiService {
   @override
   Future<ParseResult?> parse(String text, ParseContext ctx) async {
     calls.add(text);
+    contexts.add(ctx);
     if (error case final e?) throw e;
     return result;
   }
-
-  @override
-  Future<List<String>> interpretRules(String markdown) async => const [];
 }
 
 /// Records applied plans and lets tests "tap" notifications.

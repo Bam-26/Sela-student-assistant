@@ -7,6 +7,7 @@ import 'core/providers.dart';
 import 'core/router.dart';
 import 'core/theme/app_theme.dart';
 import 'domain/entities/app_settings.dart';
+import 'domain/entities/time_types.dart';
 import 'features/briefing/providers.dart';
 
 class SelaApp extends ConsumerStatefulWidget {
@@ -33,6 +34,17 @@ class _SelaAppState extends ConsumerState<SelaApp> {
         ref.invalidate(notificationPermissionProvider);
       },
     );
+    _dropOldSuggestionFeedback();
+  }
+
+  /// Suggestion feedback only matters on its own day (Dismiss/Later are
+  /// "for today"), so older rows are housekeeping. Failures are harmless.
+  void _dropOldSuggestionFeedback() {
+    final today = LocalDate.fromDateTime(ref.read(clockProvider).now());
+    ref
+        .read(suggestionFeedbackRepositoryProvider)
+        .deleteBefore(today)
+        .catchError((Object e) => debugPrint('Feedback cleanup failed: $e'));
   }
 
   @override

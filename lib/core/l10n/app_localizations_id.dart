@@ -63,10 +63,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get emptyToday => 'Belum ada rencana. Cerita dong, hari ini ada apa?';
 
   @override
-  String get emptyCalendar =>
-      'Minggu-minggumu muncul di sini setelah jadwal kuliah diisi.';
-
-  @override
   String get emptySomeday =>
       'Belum ada rencana \"nanti\". Kafe yang mau dicoba? Skill baru?';
 
@@ -77,18 +73,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get emptyNotes => 'Belum ada catatan. Tulis ide kapan saja.';
 
   @override
-  String get emptyRules =>
-      'Tulis kebiasaanmu di sini supaya aku bisa menghormatinya.';
-
-  @override
   String get emptyTimetable =>
       'Belum ada kelas. Impor atau tambahkan jadwalmu.';
-
-  @override
-  String get emptySettings => 'Pengaturan segera hadir.';
-
-  @override
-  String get comingSoon => 'Segera hadir';
 
   @override
   String get moreNotes => 'Catatan';
@@ -602,9 +588,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get labelNoDate => 'Tanpa tanggal';
 
   @override
-  String get labelPickDate => 'Pilih tanggal';
-
-  @override
   String get labelSetTime => 'Di jam tertentu';
 
   @override
@@ -636,9 +619,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get msgDeleted => 'Dihapus';
-
-  @override
-  String get msgDone => 'Selesai — mantap!';
 
   @override
   String get emptyTodayAction => 'Tambah sesuatu';
@@ -777,11 +757,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get chipNextClass => 'Kelas berikutnya';
-
-  @override
-  String chipDue(String when) {
-    return 'Tenggat $when';
-  }
 
   @override
   String chipEstimate(String duration) {
@@ -1067,11 +1042,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get moneyDeleted => 'Pengeluaran dihapus';
-
-  @override
-  String moneySaved(String amount) {
-    return 'Tersimpan $amount';
-  }
 
   @override
   String get dayToday => 'Hari ini';

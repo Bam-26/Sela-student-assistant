@@ -6,19 +6,25 @@ import 'parse_result.dart';
 /// The smart-input pipeline (SPEC F6): the local parser first; when its
 /// confidence is below [LocalParser.aiThreshold] and AI is enabled and
 /// available, ask the AI. Any AI failure (null, error, timeout, empty
-/// title) silently keeps the local result.
+/// title) silently keeps the local result. [userRules] (unrecognised
+/// "My Rules" lines) go to the AI as context.
 Future<ParseResult> smartParse(
   String text, {
   required LocalParser local,
   required AiService ai,
   required bool aiEnabled,
   ParseContext? context,
+  List<String> userRules = const [],
 }) async {
   final result = local.parse(text);
   if (result.confidence >= LocalParser.aiThreshold) return result;
   if (!aiEnabled || !ai.isAvailable || text.trim().isEmpty) return result;
   try {
-    final answer = await ai.parse(text.trim(), context ?? local.context);
+    final ctx = context ?? local.context;
+    final answer = await ai.parse(
+      text.trim(),
+      userRules.isEmpty ? ctx : ctx.withUserRules(userRules),
+    );
     if (answer == null || answer.title.trim().isEmpty) return result;
     final knownCourse =
         answer.courseId == null ||

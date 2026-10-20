@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sela/core/widgets/sela_mascot.dart';
+import 'package:sela/domain/entities/app_settings.dart';
+import 'package:sela/domain/entities/suggestion_feedback.dart';
+import 'package:sela/domain/entities/time_types.dart';
 
 import '../helpers/fake_clock.dart';
+import '../helpers/fake_data.dart';
 import '../helpers/pump_app.dart';
 
 Finder navLabel(String label) =>
@@ -14,6 +18,22 @@ Future<void> settleRoute(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('app start drops suggestion feedback from earlier days', (
+    tester,
+  ) async {
+    final data = FakeData(settings: const AppSettings(onboardingDone: true));
+    SuggestionFeedback fb(String id, LocalDate date) => SuggestionFeedback(
+      id: id,
+      date: date,
+      slotStartMinutes: 600,
+      action: SuggestionAction.dismissed,
+    );
+    await data.feedback.add(fb('old', const LocalDate(2026, 10, 18)));
+    await data.feedback.add(fb('today', const LocalDate(2026, 10, 19)));
+    await pumpSelaApp(tester, data: data); // clock: Mon 19 Oct 09:00
+    expect((await data.feedback.getAll()).map((f) => f.id), ['today']);
+  });
+
   testWidgets('boots to Today with 5 tabs', (tester) async {
     await pumpSelaApp(tester);
     expect(find.byType(NavigationDestination), findsNWidgets(5));

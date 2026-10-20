@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sela/data/services/disabled_ai_service.dart';
+import 'package:sela/data/services/gemini_ai_service.dart';
 import 'package:sela/domain/entities/course.dart';
 import 'package:sela/domain/entities/time_types.dart';
 import 'package:sela/domain/parsing/local_parser.dart';
@@ -132,6 +133,32 @@ void main() {
       aiEnabled: true,
     );
     expect(known.courseId, 'c-dm');
+  });
+
+  test('unrecognised My Rules lines reach the AI context and prompt', () async {
+    final ai = FakeAiService(result: aiAnswer);
+    await smartParse(gibberish, local: local, ai: ai, aiEnabled: true);
+    expect(ai.contexts.single.userRules, isEmpty);
+    expect(
+      parsePrompt(gibberish, ai.contexts.single),
+      isNot(contains('habits')),
+    );
+
+    await smartParse(
+      gibberish,
+      local: local,
+      ai: ai,
+      aiEnabled: true,
+      userRules: const ['I am a night owl'],
+    );
+    final ctx = ai.contexts.last;
+    expect(ctx.userRules, ['I am a night owl']);
+    expect(ctx.courses, local.courses);
+    expect(ctx.now, clock.now());
+    final prompt = parsePrompt(gibberish, ctx);
+    expect(prompt, contains("The student's own habits"));
+    expect(prompt, contains('- I am a night owl'));
+    expect(prompt, contains('id=c-dm code=SWE403'));
   });
 
   test('ParseResult.fromJson reads the AI schema', () {

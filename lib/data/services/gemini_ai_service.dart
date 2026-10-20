@@ -46,33 +46,6 @@ class GeminiAiService implements AiService {
       return null;
     }
   }
-
-  @override
-  Future<List<String>> interpretRules(String markdown) async {
-    try {
-      final model = FirebaseAI.googleAI().generativeModel(
-        model: AiConfig.model,
-        generationConfig: GenerationConfig(
-          temperature: 0.1,
-          responseMimeType: 'application/json',
-          responseSchema: Schema.array(items: Schema.string()),
-        ),
-      );
-      final response = await model
-          .generateContent([
-            Content.text(
-              'Rewrite each scheduling rule below as one short English line '
-              '(e.g. "minBlock(paper, 120)", "quietAfter(22:00)"). '
-              'Return a JSON array of strings.\n\n$markdown',
-            ),
-          ])
-          .timeout(AiConfig.timeout);
-      final json = jsonDecode(response.text ?? '[]');
-      return json is List ? json.whereType<String>().toList() : const [];
-    } on Object {
-      return const [];
-    }
-  }
 }
 
 /// The JSON schema Gemini must follow (field names = [ParseResult.toJson]).
@@ -117,6 +90,10 @@ String parsePrompt(String text, ParseContext ctx) {
   final courses = ctx.courses
       .map((c) => '- id=${c.id} code=${c.code} title=${c.title}')
       .join('\n');
+  final rules = ctx.userRules.isEmpty
+      ? ''
+      : "The student's own habits (free text; respect them if relevant):\n"
+            '${ctx.userRules.map((r) => '- $r').join('\n')}\n';
   return '''
 You read one line typed by a university student (English, Indonesian or Malay)
 into a planner app and return JSON only.
@@ -131,5 +108,5 @@ ${currencyDecimals(ctx.currency)} decimals; IDR has 0). Default currency ${ctx.c
 courseId must be one of these ids or null:
 ${courses.isEmpty ? '(no courses)' : courses}
 confidence: 0..1, how sure you are.
-Text: """$text"""''';
+${rules}Text: """$text"""''';
 }

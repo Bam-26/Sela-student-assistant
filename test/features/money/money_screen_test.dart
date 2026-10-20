@@ -162,9 +162,7 @@ void main() {
     expect(total('today', 'RM3.00'), findsOneWidget);
   });
 
-  testWidgets('a failing expense stream shows the error state', (
-    tester,
-  ) async {
+  testWidgets('a failing expense stream shows the error state', (tester) async {
     await pumpSelaApp(
       tester,
       overrides: [

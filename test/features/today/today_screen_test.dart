@@ -4,6 +4,7 @@ import 'package:sela/domain/entities/app_settings.dart';
 import 'package:sela/domain/entities/class_exception.dart';
 import 'package:sela/domain/entities/item.dart';
 import 'package:sela/domain/entities/time_types.dart';
+import 'package:sela/features/items/providers.dart';
 import 'package:sela/features/today/widgets/day_timeline.dart';
 
 import '../../helpers/fake_clock.dart';
@@ -268,5 +269,29 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Cerita apa saja ke Sela…'), findsOneWidget);
+  });
+
+  testWidgets('a failing data stream shows an error; Try again recovers', (
+    tester,
+  ) async {
+    var fail = true;
+    await pumpSelaApp(
+      tester,
+      overrides: [
+        itemsProvider.overrideWith(
+          (ref) => fail
+              ? Stream<List<Item>>.error(StateError('db'))
+              : Stream.value(const <Item>[]),
+        ),
+      ],
+    );
+    await settle(tester);
+    expect(find.byKey(const ValueKey('loadError')), findsOneWidget);
+
+    fail = false;
+    await tester.tap(find.text('Try again'));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('loadError')), findsNothing);
+    expect(find.text('Morning!'), findsOneWidget);
   });
 }

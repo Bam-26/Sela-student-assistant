@@ -104,7 +104,7 @@ appended to [`docs/DECISIONS.md`](docs/DECISIONS.md) so later increments follow 
 | 07 | Suggestions & rules | The My Rules extractor and a suggestion engine that moves tasks into free slots |
 | 08 | Reminders & briefings | Briefing composer, 7-day notification planner, Close the day |
 | 09 | Money & polish | Money tab, complete Settings (backup/reset/about), loading/error states, text scale 1.3, this README |
-| 10 | Stabilize | Senior-review pass over the whole codebase |
+| 10 | Stabilize | Review pass, an end-to-end journey test, coverage top-ups, Android icons and label |
 
 ## Key engineering decisions
 
@@ -162,8 +162,8 @@ on (the free Spark plan is enough):
 
 There is a step-by-step guide in Indonesian, with troubleshooting, in
 [`docs/FIREBASE_SETUP.md`](docs/FIREBASE_SETUP.md). Only the typed sentence and minimal
-context (current date and time, currency, your course codes and titles) are sent, never the
-database.
+context (current date and time, currency, your course codes and titles, and any My Rules lines
+Sela couldn't turn into rules) are sent, never the database.
 
 ## Tests
 
@@ -182,6 +182,38 @@ flutter test test/domain     # just the pure-Dart engines and parser
 - **Widgets**: every screen, run against fake repositories, a fake clock, and fake AI,
   notification and file services. There are also overflow checks on a 360 dp phone at text
   scale 1.3 in both languages.
+- **Journey** (`test/features/journey_test.dart`): fresh install → onboarding with the XMUM
+  fixture → Today on a Saturday shows SWE407 → "besok jam 2 rapat di A3-204" is saved and shows
+  on tomorrow's Day page → a task due tomorrow is suggested and "Put it here" moves it.
+- Domain line coverage is about 95% (`flutter test --coverage`).
+
+## Known limitations
+
+- **Not yet run on a real device.** The overnight build machine had no Android SDK, so
+  `flutter build apk` was never run. The Gradle setup (core library desugaring, notification
+  receivers, adaptive icon) follows the plugin docs but is unverified, as are the system share
+  sheet, the file picker and real notification delivery. Tests use fakes for all of them.
+- **Notifications are inexact** (no exact-alarm permission), so a reminder can arrive a few
+  minutes late. Their text is fixed when scheduled; Sela re-plans on every change and on resume.
+  There are no per-type switches beyond "class reminders off". Android settings can mute a
+  channel.
+- **AI is off until you configure Firebase** (see above). The Gemini service is not covered by
+  automated tests (no network in tests); only the pipeline around it is.
+- **The rule extractor is heuristic.** Unusual phrasings in My Rules are shown as "not
+  understood" and only reach the AI (when enabled) as free-text context.
+- **One active semester.** You can't switch between or keep several semesters. Re-importing a
+  timetable replaces the imported courses' weekly classes and drops their one-off changes.
+- **Money is single-currency.** Totals only count expenses in your main currency, with no
+  conversion. There are no budgets (by design).
+- **Calendar**: no drag-to-reschedule, no all-day or multi-day banner row, and the week grid
+  doesn't auto-scroll to the current time. The Today timeline is list-style, not proportional
+  to duration.
+- **Backup import/reset** are validated first, but they are not one database transaction across
+  all tables. The "Replace all data?" confirmation comes before the file is validated. An
+  invalid file is rejected with your data untouched.
+- **iOS** builds are untested (Android is the primary target). Pre-Android 8 launchers use a
+  generated PNG icon; Android 8+ uses the vector adaptive icon.
+- **No screenshots yet.** Capture them with the guide in `docs/screenshots/README.md`.
 
 ## License & credits
 

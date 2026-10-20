@@ -188,12 +188,6 @@ abstract class AppLocalizations {
   /// **'Nothing planned yet. Tell me what\'s on today!'**
   String get emptyToday;
 
-  /// No description provided for @emptyCalendar.
-  ///
-  /// In en, this message translates to:
-  /// **'Your weeks will show up here once classes are in.'**
-  String get emptyCalendar;
-
   /// No description provided for @emptySomeday.
   ///
   /// In en, this message translates to:
@@ -212,29 +206,11 @@ abstract class AppLocalizations {
   /// **'No notes yet. Jot down an idea anytime.'**
   String get emptyNotes;
 
-  /// No description provided for @emptyRules.
-  ///
-  /// In en, this message translates to:
-  /// **'Write your habits here so I can respect them.'**
-  String get emptyRules;
-
   /// No description provided for @emptyTimetable.
   ///
   /// In en, this message translates to:
   /// **'No classes yet. Import or add your timetable.'**
   String get emptyTimetable;
-
-  /// No description provided for @emptySettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings are coming soon.'**
-  String get emptySettings;
-
-  /// No description provided for @comingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get comingSoon;
 
   /// No description provided for @moreNotes.
   ///
@@ -1118,12 +1094,6 @@ abstract class AppLocalizations {
   /// **'No date'**
   String get labelNoDate;
 
-  /// No description provided for @labelPickDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a date'**
-  String get labelPickDate;
-
   /// No description provided for @labelSetTime.
   ///
   /// In en, this message translates to:
@@ -1189,12 +1159,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deleted'**
   String get msgDeleted;
-
-  /// No description provided for @msgDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Done — nice one!'**
-  String get msgDone;
 
   /// No description provided for @emptyTodayAction.
   ///
@@ -1453,12 +1417,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next class'**
   String get chipNextClass;
-
-  /// No description provided for @chipDue.
-  ///
-  /// In en, this message translates to:
-  /// **'Due {when}'**
-  String chipDue(String when);
 
   /// No description provided for @chipEstimate.
   ///
@@ -1951,12 +1909,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expense deleted'**
   String get moneyDeleted;
-
-  /// No description provided for @moneySaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved {amount}'**
-  String moneySaved(String amount);
 
   /// No description provided for @dayToday.
   ///

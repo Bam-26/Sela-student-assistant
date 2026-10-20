@@ -2,12 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/router.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/async_states.dart';
 import '../../../domain/engines/overlap_layout.dart';
@@ -19,6 +16,7 @@ import '../../items/widgets/item_menu.dart';
 import '../../schedule/widgets/class_occurrence_sheet.dart';
 import '../../today/providers.dart';
 import 'week_block.dart';
+import 'week_grid_parts.dart';
 
 /// Width of the hour labels column (DESIGN: 44 px).
 const double weekGutter = 44;
@@ -47,7 +45,9 @@ class WeekPage extends ConsumerWidget {
     final today = LocalDate.fromDateTime(now);
     final dates = [for (final d in weekdays) monday.addDays(d - 1)];
     if (source == null) {
-      return sourceAsync.hasError ? const ErrorState() : const LoadingState();
+      return sourceAsync.hasError
+          ? ErrorState(onRetry: () => retryScheduleSource(ref))
+          : const LoadingState();
     }
 
     final entries = {
@@ -73,7 +73,7 @@ class WeekPage extends ConsumerWidget {
 
     return Column(
       children: [
-        _HeaderRow(dates: dates, today: today),
+        WeekHeaderRow(dates: dates, today: today),
         Expanded(
           child: SingleChildScrollView(
             key: PageStorageKey('week-scroll-${monday.toIso()}'),
@@ -84,7 +84,7 @@ class WeekPage extends ConsumerWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _HourGutter(startHour: startHour, endHour: endHour),
+                WeekHourGutter(startHour: startHour, endHour: endHour),
                 for (final date in dates)
                   Expanded(
                     child: SizedBox(
@@ -105,94 +105,6 @@ class WeekPage extends ConsumerWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _HeaderRow extends StatelessWidget {
-  const _HeaderRow({required this.dates, required this.today});
-
-  final List<LocalDate> dates;
-  final LocalDate today;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = SelaTokens.of(context);
-    final text = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.only(bottom: SelaSpacing.sm),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: t.line)),
-      ),
-      child: Row(
-        children: [
-          const SizedBox(width: weekGutter),
-          for (final d in dates)
-            Expanded(
-              child: InkWell(
-                key: ValueKey('week-day-${d.toIso()}'),
-                borderRadius: BorderRadius.circular(SelaRadii.block),
-                onTap: () => context.push(AppRoutes.day(d)),
-                child: Column(
-                  children: [
-                    Text(
-                      Fmt.weekday(context, d.weekday),
-                      style: text.labelSmall?.copyWith(
-                        color: d == today ? t.brand : t.inkMuted,
-                      ),
-                    ),
-                    const SizedBox(height: SelaSpacing.xs),
-                    Container(
-                      width: 32,
-                      height: 32,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: d == today ? t.brand : null,
-                      ),
-                      child: Text(
-                        '${d.day}',
-                        style: text.labelLarge?.copyWith(
-                          color: d == today ? Colors.white : t.ink,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HourGutter extends StatelessWidget {
-  const _HourGutter({required this.startHour, required this.endHour});
-
-  final int startHour;
-  final int endHour;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = SelaTokens.of(context);
-    final style = Theme.of(context).textTheme.labelSmall
-        ?.copyWith(color: t.inkMuted);
-    return SizedBox(
-      width: weekGutter,
-      height: (endHour - startHour) * weekHourHeight,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          for (var h = startHour; h <= endHour; h++)
-            Positioned(
-              top: (h - startHour) * weekHourHeight - 7,
-              right: SelaSpacing.sm,
-              child: Text(MinutesOfDay.format(h * 60), style: style),
-            ),
-        ],
-      ),
     );
   }
 }

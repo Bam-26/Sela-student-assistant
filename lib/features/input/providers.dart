@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 import '../../domain/engines/recurrence_engine.dart';
+import '../../domain/engines/rule_extractor.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/entities/class_session.dart';
 import '../../domain/parsing/local_parser.dart';
@@ -10,6 +11,7 @@ import '../../domain/parsing/parse_result.dart';
 import '../../domain/parsing/smart_parse.dart';
 import '../../domain/repositories/expense_repository.dart';
 import '../../domain/repositories/item_repository.dart';
+import '../../domain/repositories/rules_repository.dart';
 import '../../domain/repositories/schedule_repository.dart';
 import '../../domain/services/ai_service.dart';
 
@@ -19,6 +21,7 @@ final smartInputProvider = Provider<SmartInput>(
     items: ref.watch(itemRepositoryProvider),
     expenses: ref.watch(expenseRepositoryProvider),
     schedule: ref.watch(scheduleRepositoryProvider),
+    rules: ref.watch(rulesRepositoryProvider),
     ai: ref.watch(aiServiceProvider),
     newId: ref.watch(idGeneratorProvider),
   ),
@@ -32,6 +35,7 @@ class SmartInput {
     required this.items,
     required this.expenses,
     required this.schedule,
+    required this.rules,
     required this.ai,
     required this.newId,
   });
@@ -40,6 +44,7 @@ class SmartInput {
   final ItemRepository items;
   final ExpenseRepository expenses;
   final ScheduleRepository schedule;
+  final RulesRepository rules;
   final AiService ai;
   final String Function() newId;
 
@@ -55,6 +60,12 @@ class SmartInput {
     settings: _settings,
   );
 
+  /// "My Rules" lines Sela did not understand (AI context, SPEC F8).
+  Future<List<String>> _unrecognizedRules() async {
+    final doc = await rules.load();
+    return doc == null ? const [] : extractRules(doc.markdown).unrecognized;
+  }
+
   /// Offline parse only (live preview while typing).
   Future<ParseResult> parseLocal(String text) async =>
       (await _parser()).parse(text);
@@ -67,6 +78,7 @@ class SmartInput {
       local: await _parser(),
       ai: ai,
       aiEnabled: _settings.aiEnabled,
+      userRules: await _unrecognizedRules(),
     );
     return isNotUnderstood(result) && result.type != ParseType.task
         ? result.copyWith(type: ParseType.task)

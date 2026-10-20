@@ -86,7 +86,9 @@ class _MonthPage extends ConsumerWidget {
     final labelStyle = Theme.of(context).textTheme.labelSmall
         ?.copyWith(color: t.inkMuted);
     if (source == null) {
-      return sourceAsync.hasError ? const ErrorState() : const LoadingState();
+      return sourceAsync.hasError
+          ? ErrorState(onRetry: () => retryScheduleSource(ref))
+          : const LoadingState();
     }
 
     final rows = monthGrid(year, month);

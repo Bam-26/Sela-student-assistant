@@ -71,7 +71,7 @@ class TodayScreen extends ConsumerWidget {
                       if (day.value case final data?)
                         ..._content(context, data, mood, add)
                       else if (day.hasError)
-                        const ErrorState()
+                        ErrorState(onRetry: () => retryScheduleSource(ref))
                       else
                         const LoadingState(),
                     ],

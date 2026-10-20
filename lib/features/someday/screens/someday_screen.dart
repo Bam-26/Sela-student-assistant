@@ -41,7 +41,12 @@ class SomedayScreen extends ConsumerWidget {
               label: Text(l10n.somedayAdd),
             ),
       body: !ideasAsync.hasValue
-          ? (ideasAsync.hasError ? const ErrorState() : const LoadingState())
+          ? (ideasAsync.hasError
+                ? ErrorState(
+                    onRetry: () =>
+                        ref.invalidate(itemsOfTypeProvider(ItemType.someday)),
+                  )
+                : const LoadingState())
           : ideas.isEmpty
           ? EmptyState(
               message: l10n.emptySomeday,

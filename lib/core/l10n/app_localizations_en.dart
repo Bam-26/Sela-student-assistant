@@ -63,10 +63,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyToday => 'Nothing planned yet. Tell me what\'s on today!';
 
   @override
-  String get emptyCalendar =>
-      'Your weeks will show up here once classes are in.';
-
-  @override
   String get emptySomeday =>
       'No someday plans yet. Café to try? Skill to learn?';
 
@@ -77,16 +73,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyNotes => 'No notes yet. Jot down an idea anytime.';
 
   @override
-  String get emptyRules => 'Write your habits here so I can respect them.';
-
-  @override
   String get emptyTimetable => 'No classes yet. Import or add your timetable.';
-
-  @override
-  String get emptySettings => 'Settings are coming soon.';
-
-  @override
-  String get comingSoon => 'Coming soon';
 
   @override
   String get moreNotes => 'Notes';
@@ -604,9 +591,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelNoDate => 'No date';
 
   @override
-  String get labelPickDate => 'Pick a date';
-
-  @override
   String get labelSetTime => 'At a set time';
 
   @override
@@ -638,9 +622,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get msgDeleted => 'Deleted';
-
-  @override
-  String get msgDone => 'Done — nice one!';
 
   @override
   String get emptyTodayAction => 'Add something';
@@ -779,11 +760,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chipNextClass => 'Next class';
-
-  @override
-  String chipDue(String when) {
-    return 'Due $when';
-  }
 
   @override
   String chipEstimate(String duration) {
@@ -1069,11 +1045,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moneyDeleted => 'Expense deleted';
-
-  @override
-  String moneySaved(String amount) {
-    return 'Saved $amount';
-  }
 
   @override
   String get dayToday => 'Today';

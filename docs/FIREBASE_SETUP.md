@@ -114,7 +114,8 @@ Sela akan bertanya ke Gemini lalu tetap menampilkan kartu pratinjau sebelum meny
 ## Privasi
 
 - Yang dikirim ke Gemini hanya **kalimat yang kamu ketik** plus konteks minimum: tanggal/jam
-  sekarang, mata uang, serta kode dan nama mata kuliahmu (supaya kelas bisa dicocokkan).
+  sekarang, mata uang, serta kode dan nama mata kuliahmu (supaya kelas bisa dicocokkan),
+  dan baris "Aturan Saya" yang belum dipahami Sela (sebagai konteks kebiasaanmu).
 - Database, catatan, pengeluaran, dan jadwal lengkap **tidak pernah** dikirim.
 - AI bisa dimatikan kapan saja di Pengaturan. Sela langsung kembali ke parser offline saja.
 

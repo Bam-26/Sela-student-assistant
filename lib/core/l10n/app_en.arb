@@ -58,14 +58,10 @@
     }
   },
   "emptyToday": "Nothing planned yet. Tell me what's on today!",
-  "emptyCalendar": "Your weeks will show up here once classes are in.",
   "emptySomeday": "No someday plans yet. Café to try? Skill to learn?",
   "emptyMoney": "No spending logged. Your wallet says thanks.",
   "emptyNotes": "No notes yet. Jot down an idea anytime.",
-  "emptyRules": "Write your habits here so I can respect them.",
   "emptyTimetable": "No classes yet. Import or add your timetable.",
-  "emptySettings": "Settings are coming soon.",
-  "comingSoon": "Coming soon",
   "moreNotes": "Notes",
   "moreRules": "My Rules",
   "moreTimetable": "Timetable",
@@ -397,7 +393,6 @@
   "labelEstimate": "How long will it take?",
   "estimateNone": "Not sure",
   "labelNoDate": "No date",
-  "labelPickDate": "Pick a date",
   "labelSetTime": "At a set time",
   "labelClearDate": "Remove date",
   "errorEventNeedsTime": "Events need a date and start time.",
@@ -409,7 +404,6 @@
   "msgMovedTomorrow": "Moved to tomorrow",
   "msgMovedSomeday": "Saved for someday",
   "msgDeleted": "Deleted",
-  "msgDone": "Done — nice one!",
   "emptyTodayAction": "Add something",
   "somedayAdd": "Add an idea",
   "somedayPromote": "Make it a task…",
@@ -481,14 +475,6 @@
   "chipNoCourse": "No course",
   "chipAddAmount": "Add amount",
   "chipNextClass": "Next class",
-  "chipDue": "Due {when}",
-  "@chipDue": {
-    "placeholders": {
-      "when": {
-        "type": "String"
-      }
-    }
-  },
   "chipEstimate": "~{duration}",
   "@chipEstimate": {
     "placeholders": {
@@ -685,14 +671,6 @@
   "moneyDate": "Date",
   "moneyAmountInvalid": "Enter an amount above 0.",
   "moneyDeleted": "Expense deleted",
-  "moneySaved": "Saved {amount}",
-  "@moneySaved": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "dayToday": "Today",
   "dayYesterday": "Yesterday",
   "loadError": "Hmm, I couldn't load this. Try again in a moment.",

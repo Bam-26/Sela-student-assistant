@@ -9,10 +9,6 @@ abstract interface class AiService {
 
   /// Structured reading of [text], or null when the AI can't help.
   Future<ParseResult?> parse(String text, ParseContext ctx);
-
-  /// Turns free-text "My Rules" into short normalised rule lines (used by a
-  /// later increment). Empty when unavailable.
-  Future<List<String>> interpretRules(String markdown);
 }
 
 /// How the AI looks to the user (Settings).

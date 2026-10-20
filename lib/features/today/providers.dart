@@ -101,6 +101,18 @@ final scheduleSourceProvider = Provider<AsyncValue<ScheduleSource>>((ref) {
   );
 });
 
+/// Retry after a load error: re-subscribes every stream behind
+/// [scheduleSourceProvider].
+void retryScheduleSource(WidgetRef ref) {
+  ref
+    ..invalidate(itemsProvider)
+    ..invalidate(activeSemesterProvider)
+    ..invalidate(coursesProvider)
+    ..invalidate(activeSessionsProvider)
+    ..invalidate(exceptionsProvider)
+    ..invalidate(settingsProvider);
+}
+
 /// The timeline of any [LocalDate] (Today, Calendar's Day page). Recomputes
 /// when items, the schedule or settings change, and every minute.
 final dayTimelineProvider =
