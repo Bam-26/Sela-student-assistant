@@ -2089,6 +2089,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sela understands most things offline. AI only helps with sentences it isn\'t sure about.'**
   String get settingsAiHint;
+
+  /// No description provided for @semesterWeeksFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer weeks'**
+  String get semesterWeeksFewer;
+
+  /// No description provided for @semesterWeeksMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More weeks'**
+  String get semesterWeeksMore;
+
+  /// No description provided for @a11yToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get a11yToday;
+
+  /// No description provided for @a11yDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get a11yDone;
+
+  /// No description provided for @a11yDayItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing planned} =1{1 item} other{{count} items}}'**
+  String a11yDayItems(int count);
 }
 
 class _AppLocalizationsDelegate

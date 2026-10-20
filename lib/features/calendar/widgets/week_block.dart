@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/format.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/course_palette.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/engines/class_occurrence.dart';
@@ -46,50 +47,72 @@ class WeekBlock extends StatelessWidget {
       ?o?.venue,
     ].join(' · ');
     final decoration = struck ? TextDecoration.lineThrough : null;
-    return Opacity(
-      opacity: struck ? 0.55 : 1,
-      child: Material(
-        color: CoursePalette.tint(color, background: t.surface),
-        borderRadius: BorderRadius.circular(10),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          onLongPress: onLongPress,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(width: 4, color: color),
-              Expanded(
-                child: ClipRect(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 3, 2, 2),
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: label,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              decoration: decoration,
+    // Strike-through and fading are silent, so the status is spoken too.
+    final l10n = AppLocalizations.of(context);
+    final status = switch (o?.status) {
+      OccurrenceStatus.cancelled => l10n.badgeCancelled,
+      OccurrenceStatus.movedAway ||
+      OccurrenceStatus.movedHere => l10n.badgeMoved,
+      OccurrenceStatus.venueChanged => l10n.badgeRoomChanged,
+      OccurrenceStatus.extra => l10n.badgeReplacement,
+      OccurrenceStatus.normal => null,
+      null => item != null && item.done ? l10n.a11yDone : null,
+    };
+    return Semantics(
+      button: onTap != null,
+      label: [
+        if (o != null) '${o.course.code} ${o.course.title}' else label,
+        detail,
+        ?status,
+      ].join(', '),
+      onTap: onTap,
+      onLongPress: onLongPress,
+      excludeSemantics: true,
+      child: Opacity(
+        opacity: struck ? 0.55 : 1,
+        child: Material(
+          color: CoursePalette.tint(color, background: t.surface),
+          borderRadius: BorderRadius.circular(10),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            onLongPress: onLongPress,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(width: 4, color: color),
+                Expanded(
+                  child: ClipRect(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 3, 2, 2),
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: label,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                decoration: decoration,
+                              ),
                             ),
-                          ),
-                          TextSpan(
-                            text: '\n$detail',
-                            style: TextStyle(
-                              color: t.inkMuted,
-                              decoration: decoration,
+                            TextSpan(
+                              text: '\n$detail',
+                              style: TextStyle(
+                                color: t.inkMuted,
+                                decoration: decoration,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
+                        overflow: TextOverflow.fade,
+                        softWrap: true,
+                        style: text.labelSmall?.copyWith(color: t.ink),
                       ),
-                      overflow: TextOverflow.fade,
-                      softWrap: true,
-                      style: text.labelSmall?.copyWith(color: t.ink),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

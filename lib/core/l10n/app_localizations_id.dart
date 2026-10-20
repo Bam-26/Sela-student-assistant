@@ -1138,4 +1138,27 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get settingsAiHint =>
       'Sela memahami hampir semuanya secara offline. AI hanya membantu kalimat yang Sela kurang yakin.';
+
+  @override
+  String get semesterWeeksFewer => 'Kurangi minggu';
+
+  @override
+  String get semesterWeeksMore => 'Tambah minggu';
+
+  @override
+  String get a11yToday => 'Hari ini';
+
+  @override
+  String get a11yDone => 'Selesai';
+
+  @override
+  String a11yDayItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agenda',
+      zero: 'Tidak ada rencana',
+    );
+    return '$_temp0';
+  }
 }

@@ -331,5 +331,10 @@
   "aboutVersion": "Versi {version}",
   "aboutLicenses": "Lisensi open-source",
   "aboutTagline": "Sela mencari sela waktu di harimu.",
-  "settingsAiHint": "Sela memahami hampir semuanya secara offline. AI hanya membantu kalimat yang Sela kurang yakin."
+  "settingsAiHint": "Sela memahami hampir semuanya secara offline. AI hanya membantu kalimat yang Sela kurang yakin.",
+  "semesterWeeksFewer": "Kurangi minggu",
+  "semesterWeeksMore": "Tambah minggu",
+  "a11yToday": "Hari ini",
+  "a11yDone": "Selesai",
+  "a11yDayItems": "{count, plural, =0{Tidak ada rencana} other{{count} agenda}}"
 }

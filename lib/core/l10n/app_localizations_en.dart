@@ -1141,4 +1141,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsAiHint =>
       'Sela understands most things offline. AI only helps with sentences it isn\'t sure about.';
+
+  @override
+  String get semesterWeeksFewer => 'Fewer weeks';
+
+  @override
+  String get semesterWeeksMore => 'More weeks';
+
+  @override
+  String get a11yToday => 'Today';
+
+  @override
+  String get a11yDone => 'Done';
+
+  @override
+  String a11yDayItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+      zero: 'Nothing planned',
+    );
+    return '$_temp0';
+  }
 }

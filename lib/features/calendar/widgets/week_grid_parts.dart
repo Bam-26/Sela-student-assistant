@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/format.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/router.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/time_types.dart';
@@ -18,6 +19,7 @@ class WeekHeaderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = SelaTokens.of(context);
     final text = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.only(bottom: SelaSpacing.sm),
       decoration: BoxDecoration(
@@ -28,36 +30,45 @@ class WeekHeaderRow extends StatelessWidget {
           const SizedBox(width: weekGutter),
           for (final d in dates)
             Expanded(
-              child: InkWell(
-                key: ValueKey('week-day-${d.toIso()}'),
-                borderRadius: BorderRadius.circular(SelaRadii.block),
+              child: Semantics(
+                button: true,
+                label: [
+                  Fmt.longDate(context, d),
+                  if (d == today) l10n.a11yToday,
+                ].join(', '),
                 onTap: () => context.push(AppRoutes.day(d)),
-                child: Column(
-                  children: [
-                    Text(
-                      Fmt.weekday(context, d.weekday),
-                      style: text.labelSmall?.copyWith(
-                        color: d == today ? t.brand : t.inkMuted,
-                      ),
-                    ),
-                    const SizedBox(height: SelaSpacing.xs),
-                    Container(
-                      width: 32,
-                      height: 32,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: d == today ? t.brand : null,
-                      ),
-                      child: Text(
-                        '${d.day}',
-                        style: text.labelLarge?.copyWith(
-                          color: d == today ? Colors.white : t.ink,
-                          fontWeight: FontWeight.w700,
+                excludeSemantics: true,
+                child: InkWell(
+                  key: ValueKey('week-day-${d.toIso()}'),
+                  borderRadius: BorderRadius.circular(SelaRadii.block),
+                  onTap: () => context.push(AppRoutes.day(d)),
+                  child: Column(
+                    children: [
+                      Text(
+                        Fmt.weekday(context, d.weekday),
+                        style: text.labelSmall?.copyWith(
+                          color: d == today ? t.brand : t.inkMuted,
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: SelaSpacing.xs),
+                      Container(
+                        width: 32,
+                        height: 32,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: d == today ? t.brand : null,
+                        ),
+                        child: Text(
+                          '${d.day}',
+                          style: text.labelLarge?.copyWith(
+                            color: d == today ? Colors.white : t.ink,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

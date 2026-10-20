@@ -707,5 +707,17 @@
   },
   "aboutLicenses": "Open-source licenses",
   "aboutTagline": "Sela finds the gaps in your day.",
-  "settingsAiHint": "Sela understands most things offline. AI only helps with sentences it isn't sure about."
+  "settingsAiHint": "Sela understands most things offline. AI only helps with sentences it isn't sure about.",
+  "semesterWeeksFewer": "Fewer weeks",
+  "semesterWeeksMore": "More weeks",
+  "a11yToday": "Today",
+  "a11yDone": "Done",
+  "a11yDayItems": "{count, plural, =0{Nothing planned} =1{1 item} other{{count} items}}",
+  "@a11yDayItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -72,6 +72,7 @@ class _SemesterFormState extends State<SemesterForm> {
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
+                tooltip: l10n.semesterWeeksFewer,
                 icon: const Icon(Icons.remove_circle_outline),
                 onPressed: _value.weekCount > 1
                     ? () =>
@@ -83,6 +84,7 @@ class _SemesterFormState extends State<SemesterForm> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               IconButton(
+                tooltip: l10n.semesterWeeksMore,
                 icon: const Icon(Icons.add_circle_outline),
                 onPressed: _value.weekCount < 30
                     ? () =>

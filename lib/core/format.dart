@@ -28,6 +28,10 @@ abstract final class Fmt {
   static String date(BuildContext context, LocalDate date) =>
       DateFormat.MMMEd(_locale(context)).format(date.toDateTime());
 
+  /// "Saturday, October 24, 2026" style date, for screen-reader labels.
+  static String longDate(BuildContext context, LocalDate date) =>
+      DateFormat.yMMMMEEEEd(_locale(context)).format(date.toDateTime());
+
   /// `08:00–10:00`.
   static String timeRange(int start, int end) =>
       '${MinutesOfDay.format(start)}–${MinutesOfDay.format(end)}';

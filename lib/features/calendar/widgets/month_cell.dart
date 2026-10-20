@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/router.dart';
 import '../../../core/theme/course_palette.dart';
@@ -36,38 +37,49 @@ class MonthCell extends StatelessWidget {
       summary.busyness.clamp(0.0, 1.0),
     )!;
     final radius = BorderRadius.circular(SelaRadii.block);
-    return Opacity(
-      opacity: inMonth ? 1 : 0.4,
-      child: Material(
-        color: inMonth ? heat : Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: isToday
-              ? BorderSide(color: t.brand, width: 2)
-              : BorderSide.none,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: ValueKey('month-day-${date.toIso()}'),
-          onTap: () => context.push(AppRoutes.day(date)),
-          child: Stack(
-            children: [
-              Align(
-                alignment: const Alignment(0, -0.55),
-                child: Text(
-                  '${date.day}',
-                  style: text.labelLarge?.copyWith(
-                    color: isToday ? t.brand : (inMonth ? t.ink : t.inkMuted),
-                    fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
+    void open() => context.push(AppRoutes.day(date));
+    // One spoken label instead of a bare "24" plus dots.
+    final label = [
+      Fmt.longDate(context, date),
+      if (isToday) l10n.a11yToday,
+      if (summary.hasDeadline) l10n.calendarDeadline,
+      l10n.a11yDayItems(summary.markers.length),
+    ].join(', ');
+    return Semantics(
+      button: true,
+      label: label,
+      onTap: open,
+      excludeSemantics: true,
+      child: Opacity(
+        opacity: inMonth ? 1 : 0.4,
+        child: Material(
+          color: inMonth ? heat : Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: isToday
+                ? BorderSide(color: t.brand, width: 2)
+                : BorderSide.none,
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: ValueKey('month-day-${date.toIso()}'),
+            onTap: open,
+            child: Stack(
+              children: [
+                Align(
+                  alignment: const Alignment(0, -0.55),
+                  child: Text(
+                    '${date.day}',
+                    style: text.labelLarge?.copyWith(
+                      color: isToday ? t.brand : (inMonth ? t.ink : t.inkMuted),
+                      fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-              if (summary.hasDeadline)
-                Positioned(
-                  top: 4,
-                  right: 4,
-                  child: Semantics(
-                    label: l10n.calendarDeadline,
+                if (summary.hasDeadline)
+                  Positioned(
+                    top: 4,
+                    right: 4,
                     child: Container(
                       key: ValueKey('deadline-${date.toIso()}'),
                       width: 6,
@@ -78,12 +90,12 @@ class MonthCell extends StatelessWidget {
                       ),
                     ),
                   ),
+                Align(
+                  alignment: const Alignment(0, 0.65),
+                  child: _Dots(summary: summary),
                 ),
-              Align(
-                alignment: const Alignment(0, 0.65),
-                child: _Dots(summary: summary),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
