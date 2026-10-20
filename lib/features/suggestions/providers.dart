@@ -5,7 +5,6 @@ import '../../core/haptics.dart';
 import '../../core/providers.dart';
 import '../../domain/engines/free_slot_finder.dart';
 import '../../domain/engines/suggestion_engine.dart';
-import '../../domain/engines/timeline_builder.dart';
 import '../../domain/entities/item.dart';
 import '../../domain/entities/suggestion_feedback.dart';
 import '../../domain/entities/time_types.dart';
@@ -38,11 +37,7 @@ final suggestionsProvider = Provider<AsyncValue<List<Suggestion>>>((ref) {
       date: date,
       windowStart: s.settings.activeStartMinutes,
       windowEnd: s.settings.activeEndMinutes,
-      busy: busyRanges(
-        date: date,
-        occurrences: s.engine.occurrencesOn(date),
-        items: s.items,
-      ),
+      busy: s.busyOn(date),
     );
     return suggest(
       date: date,

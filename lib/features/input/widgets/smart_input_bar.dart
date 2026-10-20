@@ -171,7 +171,7 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar> {
     final t = SelaTokens.of(context);
     final l10n = AppLocalizations.of(context);
     final courses = ref.watch(coursesProvider).value ?? const [];
-    final today = LocalDate.fromDateTime(ref.watch(nowProvider));
+    final today = ref.watch(todayProvider);
     final aiUsable = ref.watch(aiStatusProvider) == AiStatus.ready;
     final r = _result;
     final itemType = r == null ? null : _itemTypeOf(r.type);

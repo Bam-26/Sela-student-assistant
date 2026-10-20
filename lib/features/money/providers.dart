@@ -26,11 +26,11 @@ class MoneyView {
 }
 
 /// Totals, category bars and the day-grouped list; recomputes when
-/// expenses or settings change and at midnight (via [nowProvider]).
+/// expenses or settings change and at midnight (via [todayProvider]).
 final moneyViewProvider = Provider<AsyncValue<MoneyView>>((ref) {
   final expenses = ref.watch(expensesProvider);
   final settings = ref.watch(settingsProvider);
-  final today = LocalDate.fromDateTime(ref.watch(nowProvider));
+  final today = ref.watch(todayProvider);
   if (expenses.hasError && !expenses.hasValue) {
     return AsyncValue.error(expenses.error!, expenses.stackTrace!);
   }

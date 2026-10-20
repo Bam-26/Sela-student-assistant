@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 import '../../domain/engines/academic_week.dart';
+import '../../domain/engines/free_slot_finder.dart';
 import '../../domain/engines/recurrence_engine.dart';
 import '../../domain/engines/timeline_builder.dart';
 import '../../domain/entities/app_settings.dart';
@@ -40,8 +41,11 @@ class DayTimelineData {
 
 /// Everything needed to compute any date's schedule (no "now"): items,
 /// settings, the active semester and a [RecurrenceEngine] over it.
+///
+/// Immutable; a new one is built only when one of its inputs changes, so
+/// [entriesOn] is cached per date and survives the minute tick.
 class ScheduleSource {
-  const ScheduleSource({
+  ScheduleSource({
     required this.items,
     required this.settings,
     required this.semester,
@@ -52,6 +56,23 @@ class ScheduleSource {
   final AppSettings settings;
   final Semester? semester;
   final RecurrenceEngine engine;
+  final Map<LocalDate, List<TimelineEntry>> _entries = {};
+
+  /// Classes, events and scheduled tasks on [date] (cached, unmodifiable).
+  List<TimelineEntry> entriesOn(LocalDate date) =>
+      _entries[date] ??= List.unmodifiable(
+        scheduledEntries(
+          date: date,
+          occurrences: engine.occurrencesOn(date),
+          items: items,
+        ),
+      );
+
+  /// The busy ranges on [date] (see [busyRanges]).
+  List<MinuteRange> busyOn(LocalDate date) => [
+    for (final e in entriesOn(date))
+      if (e.isBusy) e.range,
+  ];
 
   /// Teaching week of [date] (null outside the semester / in breaks).
   int? academicWeekOf(LocalDate date) {
@@ -114,10 +135,16 @@ void retryScheduleSource(WidgetRef ref) {
 }
 
 /// The timeline of any [LocalDate] (Today, Calendar's Day page). Recomputes
-/// when items, the schedule or settings change, and every minute.
+/// when items, the schedule or settings change. Only today's timeline also
+/// follows the minute tick (now-line, free slots trimmed at now); other
+/// dates recompute when the day changes, since "now" can't affect them
+/// until then.
 final dayTimelineProvider =
     Provider.family<AsyncValue<DayTimelineData>, LocalDate>((ref, date) {
-      final now = ref.watch(nowProvider);
+      final today = ref.watch(todayProvider);
+      final now = date == today
+          ? ref.watch(nowProvider)
+          : ref.read(nowProvider);
       return ref.watch(scheduleSourceProvider).whenData((source) {
         final s = source.settings;
         return DayTimelineData(
@@ -125,10 +152,9 @@ final dayTimelineProvider =
           now: now,
           items: source.items,
           academicWeek: source.academicWeekOf(date),
-          entries: buildTimeline(
+          entries: timelineWithFreeSlots(
             date: date,
-            occurrences: source.engine.occurrencesOn(date),
-            items: source.items,
+            entries: source.entriesOn(date),
             windowStart: s.activeStartMinutes,
             windowEnd: s.activeEndMinutes,
             now: now,

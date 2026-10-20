@@ -26,8 +26,9 @@ class DayScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final now = ref.watch(nowProvider);
-    final day = date ?? LocalDate.fromDateTime(now);
+    final today = ref.watch(todayProvider);
+    final day = date ?? today;
+    final mood = ref.watch(nowProvider.select(SelaMood.forTime));
     final data = ref.watch(dayTimelineProvider(day));
     final t = SelaTokens.of(context);
     final unscheduled = data.value == null
@@ -48,11 +49,7 @@ class DayScreen extends ConsumerWidget {
           96,
         ),
         children: [
-          DateHeader(
-            date: day,
-            mood: SelaMood.forTime(now),
-            week: data.value?.academicWeek,
-          ),
+          DateHeader(date: day, mood: mood, week: data.value?.academicWeek),
           const SizedBox(height: SelaSpacing.xl),
           if (data.value case final d?) ...[
             if (!d.hasScheduled && unscheduled.isEmpty)

@@ -80,7 +80,7 @@ class _MonthPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sourceAsync = ref.watch(scheduleSourceProvider);
     final source = sourceAsync.value;
-    final today = LocalDate.fromDateTime(ref.watch(nowProvider));
+    final today = ref.watch(todayProvider);
     final t = SelaTokens.of(context);
     final l10n = AppLocalizations.of(context);
     final labelStyle = Theme.of(context).textTheme.labelSmall

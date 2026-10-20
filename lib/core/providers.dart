@@ -18,6 +18,7 @@ import '../data/services/local_notification_scheduler.dart';
 import '../data/services/platform_backup_file_service.dart';
 import '../data/services/platform_timetable_file_picker.dart';
 import '../domain/entities/app_settings.dart';
+import '../domain/entities/time_types.dart';
 import '../domain/repositories/expense_repository.dart';
 import '../domain/repositories/item_repository.dart';
 import '../domain/repositories/rules_repository.dart';
@@ -72,6 +73,13 @@ class NowNotifier extends Notifier<DateTime> {
     _schedule(clock, now);
   }
 }
+
+/// Today's date. Only changes at midnight, so widgets that need the date
+/// but not the minute (calendar headers, month cells) don't rebuild on
+/// every [nowProvider] tick.
+final todayProvider = Provider<LocalDate>(
+  (ref) => ref.watch(nowProvider.select(LocalDate.fromDateTime)),
+);
 
 /// Creates ids for new entities (UUID v4). Override in tests for stable ids.
 final idGeneratorProvider = Provider<String Function()>(

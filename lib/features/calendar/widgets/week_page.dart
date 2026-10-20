@@ -41,8 +41,8 @@ class WeekPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sourceAsync = ref.watch(scheduleSourceProvider);
     final source = sourceAsync.value;
-    final now = ref.watch(nowProvider);
-    final today = LocalDate.fromDateTime(now);
+    // The date only: just today's column follows the minute (now-line).
+    final today = ref.watch(todayProvider);
     final dates = [for (final d in weekdays) monday.addDays(d - 1)];
     if (source == null) {
       return sourceAsync.hasError
@@ -50,14 +50,7 @@ class WeekPage extends ConsumerWidget {
           : const LoadingState();
     }
 
-    final entries = {
-      for (final date in dates)
-        date: scheduledEntries(
-          date: date,
-          occurrences: source.engine.occurrencesOn(date),
-          items: source.items,
-        ),
-    };
+    final entries = {for (final date in dates) date: source.entriesOn(date)};
     // Active hours, stretched to fit anything scheduled outside them.
     var first = source.settings.activeStartMinutes;
     var last = source.settings.activeEndMinutes;
@@ -94,9 +87,6 @@ class WeekPage extends ConsumerWidget {
                         entries: entries[date]!,
                         startMinutes: startHour * 60,
                         isToday: date == today,
-                        nowMinutes: date == today
-                            ? MinutesOfDay.fromDateTime(now)
-                            : null,
                       ),
                     ),
                   ),
@@ -115,14 +105,12 @@ class _DayColumn extends ConsumerWidget {
     required this.entries,
     required this.startMinutes,
     required this.isToday,
-    this.nowMinutes,
   });
 
   final LocalDate date;
   final List<TimelineEntry> entries;
   final int startMinutes;
   final bool isToday;
-  final int? nowMinutes;
 
   double _y(int minutes) => (minutes - startMinutes) / 60 * weekHourHeight;
 
@@ -131,7 +119,9 @@ class _DayColumn extends ConsumerWidget {
     final t = SelaTokens.of(context);
     final l10n = AppLocalizations.of(context);
     final slots = packColumns([for (final e in entries) e.range]);
-    final now = nowMinutes;
+    final now = isToday
+        ? ref.watch(nowProvider.select(MinutesOfDay.fromDateTime))
+        : null;
     return LayoutBuilder(
       builder: (context, box) => Stack(
         clipBehavior: Clip.none,

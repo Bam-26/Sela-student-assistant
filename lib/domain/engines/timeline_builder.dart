@@ -134,12 +134,23 @@ List<TimelineEntry> buildTimeline({
   required int windowStart,
   required int windowEnd,
   DateTime? now,
+}) => timelineWithFreeSlots(
+  date: date,
+  entries: scheduledEntries(date: date, occurrences: occurrences, items: items),
+  windowStart: windowStart,
+  windowEnd: windowEnd,
+  now: now,
+);
+
+/// [buildTimeline] from already computed [scheduledEntries] of [date], so
+/// callers that cache those (the minute tick) only redo the free slots.
+List<TimelineEntry> timelineWithFreeSlots({
+  required LocalDate date,
+  required List<TimelineEntry> entries,
+  required int windowStart,
+  required int windowEnd,
+  DateTime? now,
 }) {
-  final entries = scheduledEntries(
-    date: date,
-    occurrences: occurrences,
-    items: items,
-  );
   final slots = findFreeSlots(
     date: date,
     windowStart: windowStart,

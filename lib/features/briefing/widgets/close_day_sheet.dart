@@ -9,7 +9,6 @@ import '../../../core/widgets/sela_mascot.dart';
 import '../../../domain/engines/close_day.dart';
 import '../../../domain/entities/expense.dart';
 import '../../../domain/entities/item.dart';
-import '../../../domain/entities/time_types.dart';
 import '../../../domain/parsing/money_parser.dart';
 import '../../../domain/parsing/quick_expense.dart';
 import '../../items/providers.dart';
@@ -90,7 +89,7 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
     final l10n = AppLocalizations.of(context);
     final t = SelaTokens.of(context);
     final text = Theme.of(context).textTheme;
-    final today = LocalDate.fromDateTime(ref.watch(nowProvider));
+    final today = ref.watch(todayProvider);
     final lang = Localizations.localeOf(context).languageCode;
     final composer = ref.watch(briefingComposerProvider(lang)).value;
     final items = ref.watch(itemsProvider).value ?? const <Item>[];

@@ -417,4 +417,31 @@ void main() {
       expect(on(week3(7), exceptions: [e]), isEmpty);
     });
   });
+
+  group('memoization', () {
+    final engine = RecurrenceEngine(
+      semester: f,
+      courses: FixtureSchedule.courses,
+      sessions: FixtureSchedule.sessions,
+    );
+
+    test('the same date returns the same cached list', () {
+      final first = engine.occurrencesOn(week3(1));
+      expect(identical(engine.occurrencesOn(week3(1)), first), isTrue);
+      expect(first, on(week3(1)));
+      expect(engine.occurrencesOn(week3(2)), on(week3(2)));
+    });
+
+    test('cached lists are unmodifiable', () {
+      expect(
+        () => engine.occurrencesOn(week3(1)).clear(),
+        throwsUnsupportedError,
+      );
+    });
+
+    test('a range reuses the per-date results', () {
+      final range = engine.occurrencesBetween(week3(1), week3(7));
+      expect(range, [for (var d = 1; d <= 7; d++) ...on(week3(d))]);
+    });
+  });
 }

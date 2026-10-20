@@ -48,7 +48,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final today = LocalDate.fromDateTime(ref.watch(nowProvider));
+    final today = ref.watch(todayProvider);
     final focus = _focus ?? today;
     final view = switch (_mode) {
       CalendarMode.week => WeekView(

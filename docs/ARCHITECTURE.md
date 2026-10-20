@@ -123,6 +123,12 @@ flagged replacement. Rescheduled occurrences landing on D from other dates must 
 **Free slots**: active window [activeStart, activeEnd] ∩ (if date is today: [now, …]) minus union of busy
 blocks (non-cancelled classes, events, scheduled tasks). Merge overlaps. Drop slots < 15 min.
 
+**Time & caching**: `nowProvider` ticks at each minute boundary; `todayProvider` is its date only
+(changes at midnight). Widgets that need just the date (calendar headers, month cells, Money) watch
+`todayProvider`; only today's timeline, the week view's today column (now-line) and suggestions follow
+the minute. `RecurrenceEngine.occurrencesOn` and `ScheduleSource.entriesOn` are memoized per date
+(both are immutable and rebuilt only when their data changes), so a tick only redoes free slots.
+
 **Suggestions**: for each slot (soonest first) pick the best candidate: tasks not done, unscheduled,
 due within 7 days, estimate ≤ slot length, rule-compatible (minBlock, quiet hours). Score = urgency
 (due soon) + fit (estimate/slot ratio close to 1) − penalty if dismissed earlier today. Fallback: Someday items

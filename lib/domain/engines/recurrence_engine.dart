@@ -22,6 +22,10 @@ export 'class_occurrence.dart';
 /// - extra classes appear on their date regardless of the academic calendar.
 ///
 /// Occurrences whose course is unknown are skipped.
+///
+/// The engine is immutable, so [occurrencesOn] is memoized per date: the
+/// calendar and the minute tick ask for the same days again and again, and
+/// a new engine is only built when the schedule itself changes.
 class RecurrenceEngine {
   RecurrenceEngine({
     required this.semester,
@@ -38,17 +42,18 @@ class RecurrenceEngine {
   final Map<String, Course> _courses;
   final Map<String, ClassSession> _sessions;
   final List<ClassException> _exceptions;
+  final Map<LocalDate, List<ClassOccurrence>> _byDate = {};
 
   /// All occurrences on [date], sorted by start time, end time, course code.
-  List<ClassOccurrence> occurrencesOn(LocalDate date) {
-    final result = <ClassOccurrence>[
-      ..._regularOn(date),
-      ..._movedHereOn(date),
-      ..._extrasOn(date),
-    ];
-    result.sort(_compare);
-    return result;
-  }
+  /// The list is cached and unmodifiable.
+  List<ClassOccurrence> occurrencesOn(LocalDate date) =>
+      _byDate[date] ??= List.unmodifiable(
+        <ClassOccurrence>[
+          ..._regularOn(date),
+          ..._movedHereOn(date),
+          ..._extrasOn(date),
+        ]..sort(_compare),
+      );
 
   /// Occurrences from [from] to [to] (both inclusive), by date then time.
   List<ClassOccurrence> occurrencesBetween(LocalDate from, LocalDate to) {

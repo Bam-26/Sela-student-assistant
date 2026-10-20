@@ -52,6 +52,36 @@ void main() {
   DateTime at(String hhmm) => thu.toDateTime(m(hhmm));
 
   group('buildTimeline', () {
+    test('timelineWithFreeSlots matches buildTimeline from cached entries', () {
+      final items = [
+        item('lunch', ItemType.event, startAt: at('12:00'), endAt: at('13:00')),
+        item('study', ItemType.task, startAt: at('10:30'), estimate: 60),
+      ];
+      final now = at('11:00');
+      final cached = scheduledEntries(
+        date: thu,
+        occurrences: classesOn(thu),
+        items: items,
+      );
+      expect(
+        timelineWithFreeSlots(
+          date: thu,
+          entries: List.unmodifiable(cached),
+          windowStart: m('07:00'),
+          windowEnd: m('23:00'),
+          now: now,
+        ),
+        buildTimeline(
+          date: thu,
+          occurrences: classesOn(thu),
+          items: items,
+          windowStart: m('07:00'),
+          windowEnd: m('23:00'),
+          now: now,
+        ),
+      );
+    });
+
     test('orders classes, events, tasks and free slots by start', () {
       final items = [
         item('lunch', ItemType.event, startAt: at('12:00'), endAt: at('13:00')),
