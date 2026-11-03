@@ -85,7 +85,9 @@ class ExpenseTile extends ConsumerWidget {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(l10n.moneyDeleted),
+          content: Text(
+            expense.isIncome ? l10n.moneyIncomeDeleted : l10n.moneyDeleted,
+          ),
           action: SnackBarAction(
             label: l10n.actionUndo,
             onPressed: () => actions.save(expense),
@@ -98,8 +100,13 @@ class ExpenseTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final t = SelaTokens.of(context);
-    final color = CategoryStyle.color(expense.category);
-    final title = expense.note ?? categoryLabel(l10n, expense.category);
+    final income = expense.isIncome;
+    final color = income ? t.success : CategoryStyle.color(expense.category);
+    final kindLabel = income
+        ? l10n.typeIncome
+        : categoryLabel(l10n, expense.category);
+    final amount = Fmt.money(context, expense.amountMinor, expense.currency);
+    final title = expense.note ?? kindLabel;
     return Dismissible(
       key: ValueKey('expense-${expense.id}'),
       direction: DismissDirection.endToStart,
@@ -119,19 +126,21 @@ class ExpenseTile extends ConsumerWidget {
           onTap: () => showExpenseEditor(context, expense: expense),
           leading: CircleAvatar(
             backgroundColor: CoursePalette.tint(color, background: t.surface),
-            child: Icon(CategoryStyle.icon(expense.category), color: color),
+            child: Icon(
+              income ? Icons.savings_outlined : CategoryStyle.icon(expense.category),
+              color: color,
+            ),
           ),
           title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
           subtitle: expense.note == null
               ? null
-              : Text(
-                  categoryLabel(l10n, expense.category),
-                  style: TextStyle(color: t.inkMuted),
-                ),
+              : Text(kindLabel, style: TextStyle(color: t.inkMuted)),
           trailing: Text(
-            Fmt.money(context, expense.amountMinor, expense.currency),
-            style: Theme.of(context).textTheme.titleSmall
-                ?.copyWith(fontWeight: FontWeight.w700),
+            income ? '+$amount' : amount,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: income ? t.success : null,
+            ),
           ),
         ),
       ),

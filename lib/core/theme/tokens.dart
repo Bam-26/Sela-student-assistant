@@ -36,15 +36,15 @@ class SelaTokens {
   final Color warning;
 
   static const light = SelaTokens(
-    background: Color(0xFFFBF8F3),
+    background: Color(0xFFFFFFFF),
     surface: Color(0xFFFFFFFF),
-    surfaceAlt: Color(0xFFF3EEE6),
-    ink: Color(0xFF1F1D2B),
-    inkMuted: Color(0xFF6B6878),
-    line: Color(0xFFE7E1D8),
-    brand: Color(0xFF5B5BD6),
+    surfaceAlt: Color(0xFFF2F2F6),
+    ink: Color(0xFF15141F),
+    inkMuted: Color(0xFF62606E),
+    line: Color(0xFFE3E3EA),
+    brand: Color(0xFF4A47C9),
     onBrand: Color(0xFFFFFFFF),
-    brandSoft: Color(0xFFE9E8FB),
+    brandSoft: Color(0xFFECECFB),
     sunny: Color(0xFFFFB020),
     success: Color(0xFF2BB673),
     danger: Color(0xFFCD2B31),
@@ -52,16 +52,15 @@ class SelaTokens {
   );
 
   static const dark = SelaTokens(
-    background: Color(0xFF16151D),
-    surface: Color(0xFF201F29),
-    surfaceAlt: Color(0xFF2A2934),
-    ink: Color(0xFFF2F0F7),
-    inkMuted: Color(0xFFA09DB0),
-    line: Color(0xFF34323F),
-    brand: Color(0xFF8B8BF0),
-    onBrand: Color(0xFF16151D),
-    // Not specified in DESIGN.md: a deep brand tint that works on dark surfaces.
-    brandSoft: Color(0xFF2E2D52),
+    background: Color(0xFF101016),
+    surface: Color(0xFF1A1A22),
+    surfaceAlt: Color(0xFF24242E),
+    ink: Color(0xFFF4F4F8),
+    inkMuted: Color(0xFFA3A1B0),
+    line: Color(0xFF2F2F3A),
+    brand: Color(0xFF9A99F5),
+    onBrand: Color(0xFF101016),
+    brandSoft: Color(0xFF2A2950),
     sunny: Color(0xFFFFB020),
     success: Color(0xFF2BB673),
     danger: Color(0xFFE5484D),
@@ -74,8 +73,8 @@ class SelaTokens {
 
 /// Corner radii and spacing.
 abstract final class SelaRadii {
-  static const double card = 20;
-  static const double block = 14;
+  static const double card = 16;
+  static const double block = 12;
   static const double input = 28;
   static const double pill = 999;
 }
@@ -95,6 +94,13 @@ abstract final class SelaMascotColors {
   static const day = Color(0xFF5B5BD6);
   static const focus = Color(0xFF2EC4B6);
   static const night = Color(0xFF8338EC);
+  static const cheerful = Color(0xFFFF6B5B);
+  static const surprised = Color(0xFFFF9F1C);
+  static const thinking = Color(0xFF3A86FF);
+  static const wink = Color(0xFFFF5DA2);
+  static const shy = Color(0xFFF7C548);
+  static const sad = Color(0xFF7C8BA1);
+  static const sleepy = Color(0xFF6F6BD8);
 }
 
 const selaFontFamily = 'PlusJakartaSans';

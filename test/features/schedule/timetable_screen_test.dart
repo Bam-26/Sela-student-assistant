@@ -66,7 +66,7 @@ void main() {
       ],
     );
     await _openTimetable(tester);
-    expect(find.textContaining('No classes yet'), findsOneWidget);
+    expect(find.textContaining('No classes here yet'), findsOneWidget);
     expect(find.text('No semester yet'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Import XMUM timetable (.html)'));

@@ -5,7 +5,11 @@ import 'json_helpers.dart';
 /// Expense categories inferred by the parser (SPEC F6) or picked by the user.
 enum ExpenseCategory { food, transport, shopping, bills, other }
 
-/// One logged expense. Money is integer minor units (sen/cents).
+/// Whether a money entry went out or came in.
+enum MoneyKind { expense, income }
+
+/// One logged money entry, spending unless [kind] says income. Money is
+/// integer minor units (sen/cents).
 class Expense extends Equatable {
   const Expense({
     required this.id,
@@ -15,6 +19,7 @@ class Expense extends Equatable {
     required this.createdAt,
     this.category = ExpenseCategory.other,
     this.note,
+    this.kind = MoneyKind.expense,
   });
 
   factory Expense.fromJson(Map<String, Object?> json) => Expense(
@@ -29,6 +34,8 @@ class Expense extends Equatable {
     note: json['note'] as String?,
     spentAt: JsonX.readInstantRequired(json['spentAt']),
     createdAt: JsonX.readInstantRequired(json['createdAt']),
+    // Older backups have no kind: everything in them was spending.
+    kind: JsonX.readEnum(MoneyKind.values, json['kind'], MoneyKind.expense),
   );
 
   final String id;
@@ -40,6 +47,9 @@ class Expense extends Equatable {
   final String? note;
   final DateTime spentAt;
   final DateTime createdAt;
+  final MoneyKind kind;
+
+  bool get isIncome => kind == MoneyKind.income;
 
   Expense copyWith({
     String? id,
@@ -49,6 +59,7 @@ class Expense extends Equatable {
     Object? note = unset,
     DateTime? spentAt,
     DateTime? createdAt,
+    MoneyKind? kind,
   }) {
     return Expense(
       id: id ?? this.id,
@@ -58,6 +69,7 @@ class Expense extends Equatable {
       note: note == unset ? this.note : note as String?,
       spentAt: spentAt ?? this.spentAt,
       createdAt: createdAt ?? this.createdAt,
+      kind: kind ?? this.kind,
     );
   }
 
@@ -69,6 +81,7 @@ class Expense extends Equatable {
     'note': note,
     'spentAt': JsonX.instant(spentAt),
     'createdAt': JsonX.instant(createdAt),
+    'kind': kind.name,
   };
 
   @override
@@ -80,5 +93,6 @@ class Expense extends Equatable {
     note,
     spentAt,
     createdAt,
+    kind,
   ];
 }

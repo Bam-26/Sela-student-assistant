@@ -2,14 +2,45 @@ import 'package:flutter/material.dart';
 
 import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/theme/course_palette.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/engines/free_slot_finder.dart';
 import '../../../domain/entities/item.dart';
 import '../../items/widgets/done_check.dart';
-import 'dashed_border.dart';
 
-/// Tinted block with a 4 px colored bar on the left (DESIGN "timeline").
+/// One tappable stop beside the route line: no box, the rail carries the color.
+class RouteStop extends StatelessWidget {
+  const RouteStop({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.onLongPress,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    borderRadius: BorderRadius.circular(SelaRadii.block),
+    onTap: onTap,
+    onLongPress: onLongPress,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          SelaSpacing.sm,
+          SelaSpacing.sm,
+          SelaSpacing.xs,
+          SelaSpacing.lg,
+        ),
+        child: child,
+      ),
+    ),
+  );
+}
+
+/// A row with a short colored route mark on its left (Close the day).
 class TintedBlock extends StatelessWidget {
   const TintedBlock({
     super.key,
@@ -22,7 +53,7 @@ class TintedBlock extends StatelessWidget {
 
   final Color color;
 
-  /// Defaults to the 14% tint of [color] over the surface.
+  /// Defaults to no fill.
   final Color? fill;
   final Widget child;
   final VoidCallback? onTap;
@@ -30,10 +61,9 @@ class TintedBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = SelaTokens.of(context);
     final radius = BorderRadius.circular(SelaRadii.block);
     return Material(
-      color: fill ?? CoursePalette.tint(color, background: t.surface),
+      color: fill ?? Colors.transparent,
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -43,7 +73,14 @@ class TintedBlock extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(width: 4, color: color),
+              Container(
+                width: 6,
+                margin: const EdgeInsets.symmetric(vertical: SelaSpacing.xs),
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(SelaRadii.pill),
+                ),
+              ),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -71,25 +108,40 @@ class StatusBadge extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: label,
-    excludeSemantics: true,
-    child: Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: SelaSpacing.sm,
-        vertical: 2,
+  Widget build(BuildContext context) {
+    final t = SelaTokens.of(context);
+    return Semantics(
+      label: label,
+      excludeSemantics: true,
+      // The hue goes on a dot: amber text on a tint fails contrast.
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: SelaSpacing.sm,
+          vertical: 2,
+        ),
+        decoration: BoxDecoration(
+          color: t.surfaceAlt,
+          borderRadius: BorderRadius.circular(SelaRadii.pill),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: SelaSpacing.xs),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: t.ink, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
       ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(SelaRadii.pill),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall
-            ?.copyWith(color: color, fontWeight: FontWeight.w700),
-      ),
-    ),
-  );
+    );
+  }
 }
 
 /// [style] struck through and muted when [struck].
@@ -125,10 +177,8 @@ class ItemBlock extends StatelessWidget {
       Fmt.timeRange(range.start, range.end),
       if (item.location case final loc? when loc.isNotEmpty) loc,
     ].join(' · ');
-    return TintedBlock(
+    return RouteStop(
       key: ValueKey('item-${item.id}'),
-      color: isTask ? t.sunny : t.brand,
-      fill: isTask ? t.surface : t.brandSoft,
       onTap: onTap,
       onLongPress: onLongPress,
       child: Row(
@@ -160,11 +210,6 @@ class ItemBlock extends StatelessWidget {
               done: item.done,
               onChanged: onToggleDone ?? () {},
               semanticLabel: l10n.actionMarkDone,
-            )
-          else
-            Padding(
-              padding: const EdgeInsets.all(SelaSpacing.sm),
-              child: Icon(Icons.event_outlined, color: t.brand, size: 20),
             ),
         ],
       ),
@@ -172,7 +217,8 @@ class ItemBlock extends StatelessWidget {
   }
 }
 
-/// A free gap: dashed outline, "Free 13:00–15:00 · 2h". Tap to fill it.
+/// A free gap, "Free 13:00–15:00 · 2h", in brand ink beside the dotted line;
+/// longer gaps take more room. Tap to fill it.
 class FreeSlotBlock extends StatelessWidget {
   const FreeSlotBlock({super.key, required this.range, this.onTap});
 
@@ -183,34 +229,33 @@ class FreeSlotBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = SelaTokens.of(context);
-    return DashedBorder(
-      color: t.inkMuted.withValues(alpha: 0.5),
-      radius: SelaRadii.block,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(SelaRadii.block),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: SelaSpacing.md,
-              vertical: SelaSpacing.sm,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.freeSlot(
-                      Fmt.timeRange(range.start, range.end),
-                      Fmt.duration(l10n, range.end - range.start),
-                    ),
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: t.inkMuted),
+    final minutes = range.end - range.start;
+    return InkWell(
+      borderRadius: BorderRadius.circular(SelaRadii.block),
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: (minutes * 0.6).clamp(48.0, 96.0),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: SelaSpacing.sm,
+            vertical: SelaSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.freeSlot(
+                    Fmt.timeRange(range.start, range.end),
+                    Fmt.duration(l10n, minutes),
                   ),
+                  style: Theme.of(context).textTheme.labelLarge
+                      ?.copyWith(color: t.brand),
                 ),
-                Icon(Icons.add, size: 18, color: t.inkMuted),
-              ],
-            ),
+              ),
+              Icon(Icons.add, size: 18, color: t.brand),
+            ],
           ),
         ),
       ),

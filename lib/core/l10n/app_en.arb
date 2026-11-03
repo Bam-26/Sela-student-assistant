@@ -21,7 +21,7 @@
   "@greetingEvening": {
     "description": "Sela's greeting 15:00–18:59."
   },
-  "greetingNight": "Hey, night owl.",
+  "greetingNight": "Hey, night owl!",
   "@greetingNight": {
     "description": "Sela's greeting 19:00–04:59."
   },
@@ -69,11 +69,11 @@
       }
     }
   },
-  "emptyToday": "Nothing planned yet. Tell me what's on today!",
-  "emptySomeday": "Things you want, places you want to go — park them here.",
-  "emptyMoney": "No spending logged. Your wallet says thanks.",
-  "emptyNotes": "No notes yet. Jot down an idea anytime.",
-  "emptyTimetable": "No classes yet. Import or add your timetable.",
+  "emptyToday": "A fresh start! What's on your mind today?",
+  "emptySomeday": "Little wishes, big dreams. Keep them all here.",
+  "emptyMoney": "No spending logged. Your wallet says thanks!",
+  "emptyNotes": "Got a thought? Save it here before it slips away.",
+  "emptyTimetable": "No classes here yet. Let's add your timetable!",
   "moreNotes": "Notes",
   "moreRules": "My Rules",
   "moreTimetable": "Timetable",
@@ -97,8 +97,8 @@
       }
     }
   },
-  "onbWelcomeTitle": "Hi, I'm Sela!",
-  "onbWelcomeBody": "I find the gaps in your day and help you use them well.",
+  "onbWelcomeTitle": "Hi, I'm Sela, your personal assistant!",
+  "onbWelcomeBody": "Your time is precious. Let's make every little moment count.",
   "onbStart": "Let's set up (1 min)",
   "onbNameTitle": "What should I call you?",
   "onbNameHint": "Your name",
@@ -113,8 +113,8 @@
   "semesterBreaks": "Break weeks (optional)",
   "semesterBreaksHint": "e.g. 8, 15",
   "importXmum": "Import XMUM timetable (.html)",
-  "importNoClasses": "I couldn't find any classes in that file.",
-  "importFailed": "I couldn't open that file.",
+  "importNoClasses": "I couldn't find any classes in this file.",
+  "importFailed": "I couldn't open that file. Could you try another one?",
   "importPreviewTitle": "{count, plural, =1{Found 1 class} other{Found {count} classes}}",
   "@importPreviewTitle": {
     "placeholders": {
@@ -166,25 +166,25 @@
   "currencyCustomHint": "Currency code",
   "onbFinish": "Let's go!",
   "onbRestore": "Restore from backup",
-  "onbFeatureTodayTitle": "Today at a glance",
-  "onbFeatureTodayBody": "Classes with rooms, free gaps and deadlines on one timeline.",
-  "onbFeatureChangesTitle": "Knows class changes",
-  "onbFeatureChangesBody": "Cancelled, moved, new room or replacement class, just for that week.",
-  "onbFeatureTypeTitle": "Just type it",
-  "onbFeatureTypeBody": "\"submit FYP report Friday\", \"grab 8.5\": Sela files it as a task, event, note or expense.",
-  "onbFeatureFreeTitle": "Uses your free time",
-  "onbFeatureFreeBody": "Suggests what fits a gap, sends a morning briefing and tomorrow's summary.",
-  "onbReassure": "Free, works offline. Your data is stored on this phone.",
+  "onbFeatureTodayTitle": "Your day, at a glance",
+  "onbFeatureTodayBody": "Your classes, plans, and free time, all in one place.",
+  "onbFeatureChangesTitle": "Plans change? No worries!",
+  "onbFeatureChangesBody": "Cancelled class? Different room? I'll help you keep up.",
+  "onbFeatureTypeTitle": "Just tell me!",
+  "onbFeatureTypeBody": "Got something to do? Type it your way, and I'll help organize it.",
+  "onbFeatureFreeTitle": "Make your free time count",
+  "onbFeatureFreeBody": "A little free time? I'll help you find something worth doing.",
+  "onbReassure": "Free and works offline. Your data is saved on your phone.",
   "onbAboutTitle": "A bit about you",
   "onbNameLabel": "Your name (optional)",
   "onbStudyDaysLabel": "Study days",
-  "onbStudyDaysHelper": "Importing a timetable adds missing days automatically.",
+  "onbStudyDaysHelper": "Missing a day? I'll add it when you import your timetable.",
   "onbHoursLabel": "Active hours",
-  "onbHoursHelper": "I only look for free time inside these hours.",
+  "onbHoursHelper": "I'll look for free time within these hours.",
   "onbMore": "More",
   "onbTimetableLabel": "Timetable",
   "onbAddLater": "Add classes later",
-  "onbAddLaterHint": "I'll open your timetable after setup.",
+  "onbAddLaterHint": "No rush! We'll open your timetable after setup.",
   "onbSkipNow": "Skip for now",
   "onbChange": "Change",
   "onbCourseCount": "{count, plural, =1{1 course} other{{count} courses}}",
@@ -217,8 +217,8 @@
   "onbLastTitle": "Last touches",
   "onbBriefingLabel": "Daily briefings",
   "onbCurrencyLabel": "Currency",
-  "onbNotifWhy": "Next, I'll ask to send notifications so reminders and briefings reach you on time. You can say no.",
-  "suggestLunch": "Lunch time?",
+  "onbNotifWhy": "One last thing! Can I send you reminders and daily briefings? You can always say no.",
+  "suggestLunch": "Time for a lunch break?",
   "suggestDinner": "Dinner time?",
   "emptyExample1": "Submit report Friday",
   "emptyExample2": "Grab 8.5",
@@ -438,7 +438,7 @@
   "dueToday": "Today",
   "dueTomorrow": "Tomorrow",
   "dueOverdue": "Overdue",
-  "inputHint": "Tell Sela anything…",
+  "inputHint": "What's on your mind?",
   "itemAddTitle": "Add something",
   "itemEditTitle": "Edit",
   "typeTask": "Task",
@@ -474,14 +474,14 @@
     }
   },
   "notesSearchHint": "Search notes or #tag",
-  "notesNoResults": "No notes match that.",
+  "notesNoResults": "Hmm, no matching notes. Try another search?",
   "noteNew": "New note",
   "notePreview": "Preview",
   "noteWrite": "Write",
   "noteBodyHint": "Write here — markdown works",
   "noteUntitled": "Untitled",
   "noteDeleteConfirm": "Delete this note?",
-  "noteEmptyPreview": "Nothing to preview yet.",
+  "noteEmptyPreview": "Nothing to show just yet.",
   "actionUndo": "Undo",
   "calendarWeekMode": "Week",
   "calendarMonthMode": "Month",
@@ -506,11 +506,11 @@
   },
   "calendarDeadline": "Deadline",
   "calendarWeekGutter": "Wk",
-  "dayNothingPlanned": "Nothing planned for this day yet.",
+  "dayNothingPlanned": "Nothing on the calendar. Enjoy the breathing room!",
   "dayDueTitle": "Due this day",
-  "inputUnderstood": "Sela understood:",
-  "inputNotUnderstood": "Sela didn't quite get that — it'll be saved as a task.",
-  "inputThinking": "Sela is thinking…",
+  "inputUnderstood": "Got it! Here's what I understood:",
+  "inputNotUnderstood": "I'm not quite sure what you meant, so I'll save it as a task for now.",
+  "inputThinking": "Let me figure that out…",
   "inputViaAi": "AI",
   "inputClose": "Close",
   "inputSend": "Send",
@@ -549,11 +549,11 @@
   "categoryShopping": "Shopping",
   "categoryBills": "Bills",
   "categoryOther": "Other",
-  "problemNeedsTitle": "Give it a name first.",
-  "problemNeedsTime": "Add a time first.",
-  "problemNeedsAmount": "How much was it?",
-  "problemNeedsCourse": "Pick the course first.",
-  "problemNoClass": "Sela couldn't find that class on that day.",
+  "problemNeedsTitle": "What should we call it?",
+  "problemNeedsTime": "When should it happen?",
+  "problemNeedsAmount": "How much did you spend?",
+  "problemNeedsCourse": "Which course is this for?",
+  "problemNoClass": "Hmm, I couldn't find that class on this day.",
   "settingsSectionAi": "AI",
   "settingsAiToggle": "Ask AI when Sela isn't sure",
   "aiStatusNotConfigured": "AI not configured yet — see README",
@@ -564,7 +564,7 @@
   "rulesHint": "- Coding needs at least 90 minutes",
   "rulesEdit": "Edit",
   "rulesPreview": "Preview",
-  "rulesEmptyPreview": "No rules yet. Tap edit to write some.",
+  "rulesEmptyPreview": "No rules yet. Add a few to help me know your routine.",
   "rulesUnderstoodCount": "Sela understood {count} of {total} lines",
   "@rulesUnderstoodCount": {
     "placeholders": {
@@ -611,7 +611,7 @@
       }
     }
   },
-  "suggestDoTask": "Work on {title}?",
+  "suggestDoTask": "How about working on {title}?",
   "@suggestDoTask": {
     "placeholders": {
       "title": {
@@ -619,7 +619,7 @@
       }
     }
   },
-  "suggestSomeday": "Try {title}?",
+  "suggestSomeday": "Feel like trying {title}?",
   "@suggestSomeday": {
     "placeholders": {
       "title": {
@@ -677,7 +677,7 @@
   },
   "closeDayTitle": "Close the day",
   "closeDayTasks": "Today",
-  "closeDayNoTasks": "Nothing on your list today, nice and light.",
+  "closeDayNoTasks": "Nothing on your list today. Enjoy the quiet!",
   "closeDayMoveAll": "Move unfinished to tomorrow",
   "closeDayMoved": "{count, plural, =1{Moved 1 task to tomorrow} other{Moved {count} tasks to tomorrow}}",
   "@closeDayMoved": {
@@ -709,7 +709,7 @@
   "closeDayAllDay": "All day",
   "closeDaySeeTomorrow": "See tomorrow",
   "closeDayFreeTomorrow": "Free day tomorrow. Rest up!",
-  "closeDayDone": "Good night",
+  "closeDayDone": "Good night. Rest well!",
   "settingsSectionNotifications": "Notifications",
   "settingsClassReminder": "Class reminder",
   "reminderOff": "Off",
@@ -723,13 +723,13 @@
   },
   "notifPermissionOn": "Notifications are on",
   "notifPermissionOff": "Notifications are off",
-  "notifPermissionHint": "Allow them so Sela can send briefings and reminders.",
+  "notifPermissionHint": "Turn on notifications so I can send you reminders and briefings.",
   "notifPermissionAllow": "Allow",
   "moneyToday": "Today",
   "moneyWeek": "This week",
   "moneyMonth": "This month",
   "moneyByCategory": "This month by category",
-  "moneyNoCategory": "Nothing spent this month yet.",
+  "moneyNoCategory": "No spending recorded this month.",
   "moneyAdd": "Add expense",
   "moneyNewTitle": "New expense",
   "moneyEditTitle": "Edit expense",
@@ -749,12 +749,12 @@
   "backupImport": "Import backup",
   "backupImportHint": "Replace everything with a backup file",
   "backupImportConfirmTitle": "Replace all data?",
-  "backupImportConfirmBody": "Everything in Sela will be replaced by this backup. This can't be undone.",
+  "backupImportConfirmBody": "Restoring this backup will replace everything currently in Sela. This can't be undone.",
   "backupImportAction": "Replace",
   "backupImported": "Backup restored",
-  "backupInvalid": "That file isn't a Sela backup.",
+  "backupInvalid": "This file doesn't look like a Sela backup.",
   "backupExported": "Backup ready",
-  "backupFailed": "Something went wrong. Try again.",
+  "backupFailed": "Something went wrong. Please try again.",
   "resetData": "Reset all data",
   "resetHint": "Delete everything and start over",
   "resetConfirm1Title": "Reset all data?",
@@ -773,8 +773,8 @@
     }
   },
   "aboutLicenses": "Open-source licenses",
-  "aboutTagline": "Sela finds the gaps in your day.",
-  "settingsAiHint": "Sela understands most things offline. AI only helps with sentences it isn't sure about.",
+  "aboutTagline": "Making the most of your little moments.",
+  "settingsAiHint": "I can understand most things offline. AI helps when I'm not quite sure what you mean.",
   "semesterWeeksFewer": "Fewer weeks",
   "semesterWeeksMore": "More weeks",
   "a11yToday": "Today",
@@ -816,7 +816,7 @@
       }
     }
   },
-  "wishBoughtBody": "Want to log it as an expense?",
+  "wishBoughtBody": "Want me to log this as an expense?",
   "wishBoughtBodyPrice": "Want to log {amount} as an expense?",
   "@wishBoughtBodyPrice": {
     "placeholders": {
@@ -831,7 +831,7 @@
   "wishNewTitle": "New wish",
   "wishEditTitle": "Edit wish",
   "wishPrice": "Price (optional)",
-  "wishPriceInvalid": "That price looks off. Try something like 350 or 12.50.",
+  "wishPriceInvalid": "That amount doesn't look right. Try 350 or 12.50.",
   "wishLink": "Link (optional)",
   "wishLinkInvalid": "That doesn't look like a web link.",
   "wishLinkOpen": "Open link",
@@ -850,6 +850,30 @@
         "type": "String"
       },
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "onbPrivacyTitle": "Privacy matters, too.",
+  "onbMorningHelp": "Morning briefing: your classes, changes, and deadlines for the day.",
+  "onbTomorrowHelp": "Tomorrow summary: a quick look at tomorrow, sent the night before.",
+  "onbInspirationLabel": "A little something each day",
+  "inspirationHelp": "Shown on your Today page. One a day, and it stays until midnight.",
+  "inspirationQuote": "Quote",
+  "inspirationVerse": "Bible verse",
+  "inspirationMix": "Mix",
+  "inspirationNone": "None",
+  "inspirationZenCredit": "via ZenQuotes",
+  "settingsInspiration": "Daily inspiration",
+  "typeIncome": "Income",
+  "moneyNewIncomeTitle": "New income",
+  "moneyEditIncomeTitle": "Edit income",
+  "moneyIncomeDeleted": "Income deleted",
+  "problemNeedsIncomeAmount": "How much did you get?",
+  "moneyIncomeMonth": "Income this month: {amount}",
+  "@moneyIncomeMonth": {
+    "placeholders": {
+      "amount": {
         "type": "String"
       }
     }

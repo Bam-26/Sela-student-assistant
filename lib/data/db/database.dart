@@ -27,7 +27,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.onDevice() => AppDatabase(driftDatabase(name: 'sela'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -43,6 +43,9 @@ class AppDatabase extends _$AppDatabase {
         await customStatement(
           "UPDATE items SET wish_kind = 'activity' WHERE type = 'someday'",
         );
+      }
+      if (from < 3) {
+        await m.addColumn(expenses, expenses.kind);
       }
     },
   );

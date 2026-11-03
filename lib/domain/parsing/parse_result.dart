@@ -7,7 +7,19 @@ import '../entities/time_types.dart';
 import 'wish_link.dart';
 
 /// What the smart input thinks the user typed (SPEC F6).
-enum ParseType { task, event, note, someday, expense, classExtra, classCancel }
+enum ParseType {
+  task,
+  event,
+  note,
+  someday,
+  expense,
+  income,
+  classExtra,
+  classCancel;
+
+  /// Money going out or coming in.
+  bool get isMoney => this == expense || this == income;
+}
 
 /// Which part of the input a [MatchedSpan] covers (for highlighting).
 enum SpanKind { type, date, time, duration, venue, course, money, link }

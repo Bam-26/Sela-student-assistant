@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/providers.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/async_states.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/sela_mascot.dart';
 import '../../briefing/providers.dart';
 import '../providers.dart';
 import '../widgets/category_bars.dart';
@@ -44,7 +43,6 @@ class MoneyScreen extends ConsumerWidget {
         data: (v) => v.isEmpty
             ? EmptyState(
                 message: l10n.emptyMoney,
-                mood: SelaMood.forTime(ref.watch(nowProvider)),
                 action: FilledButton.tonalIcon(
                   key: const ValueKey('moneyAddEmpty'),
                   onPressed: add,
@@ -78,6 +76,18 @@ class _MoneyList extends StatelessWidget {
       ),
       children: [
         MoneyTotalsRow(totals: view.totals, currency: view.currency),
+        if (view.totals.monthIncome > 0) ...[
+          const SizedBox(height: SelaSpacing.sm),
+          Text(
+            l10n.moneyIncomeMonth(
+              Fmt.money(context, view.totals.monthIncome, view.currency),
+            ),
+            key: const ValueKey('moneyIncomeMonth'),
+            style: Theme.of(
+              context,
+            ).textTheme.labelLarge?.copyWith(color: t.success),
+          ),
+        ],
         const SizedBox(height: SelaSpacing.lg),
         Card(
           child: Padding(

@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The daily quote and verse, and AI when it is configured. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Local notifications (briefings, class/task reminders). Inexact
          scheduling only: no SCHEDULE_EXACT_ALARM (see docs/DECISIONS.md). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>

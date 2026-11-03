@@ -49,3 +49,13 @@ app.*.map.json
 
 # overnight builder runtime files
 .autobuild/
+
+# Secrets: never commit
+.env
+.env.*
+.vercel/
+*.jks
+*.keystore
+key.properties
+google-services.json
+GoogleService-Info.plist

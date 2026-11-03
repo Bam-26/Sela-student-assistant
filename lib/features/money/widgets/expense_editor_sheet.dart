@@ -62,6 +62,7 @@ class _ExpenseEditorState extends ConsumerState<ExpenseEditorSheet> {
   late final TextEditingController _amount;
   late final TextEditingController _note;
   late ExpenseCategory _category;
+  late MoneyKind _kind;
   late LocalDate _date;
   late final String _currency;
   bool _showError = false;
@@ -81,6 +82,7 @@ class _ExpenseEditorState extends ConsumerState<ExpenseEditorSheet> {
     );
     _note = TextEditingController(text: e?.note ?? widget.prefillNote ?? '');
     _category = e?.category ?? widget.prefillCategory ?? ExpenseCategory.food;
+    _kind = e?.kind ?? MoneyKind.expense;
     _date = LocalDate.fromDateTime(e?.spentAt ?? ref.read(clockProvider).now());
   }
 
@@ -102,11 +104,13 @@ class _ExpenseEditorState extends ConsumerState<ExpenseEditorSheet> {
     // Keep the time of day: the original one when editing, now when new.
     final minutes = MinutesOfDay.fromDateTime(old?.spentAt ?? now);
     final note = _note.text.trim();
+    final income = _kind == MoneyKind.income;
     final expense = Expense(
       id: old?.id ?? ref.read(idGeneratorProvider)(),
       amountMinor: minor,
       currency: _currency,
-      category: _category,
+      kind: _kind,
+      category: income ? ExpenseCategory.other : _category,
       note: note.isEmpty ? null : note,
       spentAt: old == null && _date == LocalDate.fromDateTime(now)
           ? now
@@ -122,11 +126,33 @@ class _ExpenseEditorState extends ConsumerState<ExpenseEditorSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = SelaTokens.of(context);
+    final income = _kind == MoneyKind.income;
+    final isNew = widget.expense == null;
     return EditorSheet(
-      title: widget.expense == null ? l10n.moneyNewTitle : l10n.moneyEditTitle,
+      title: switch ((isNew, income)) {
+        (true, false) => l10n.moneyNewTitle,
+        (false, false) => l10n.moneyEditTitle,
+        (true, true) => l10n.moneyNewIncomeTitle,
+        (false, true) => l10n.moneyEditIncomeTitle,
+      },
       error: _showError ? l10n.moneyAmountInvalid : null,
       onSave: _save,
       children: [
+        SegmentedButton<MoneyKind>(
+          key: const ValueKey('expenseKind'),
+          showSelectedIcon: false,
+          expandedInsets: EdgeInsets.zero,
+          segments: [
+            ButtonSegment(
+              value: MoneyKind.expense,
+              label: Text(l10n.typeExpense),
+            ),
+            ButtonSegment(value: MoneyKind.income, label: Text(l10n.typeIncome)),
+          ],
+          selected: {_kind},
+          onSelectionChanged: (s) => setState(() => _kind = s.first),
+        ),
+        const SizedBox(height: SelaSpacing.lg),
         TextField(
           key: const ValueKey('expenseAmount'),
           controller: _amount,
@@ -143,30 +169,32 @@ class _ExpenseEditorState extends ConsumerState<ExpenseEditorSheet> {
           onSubmitted: (_) => _save(),
         ),
         const SizedBox(height: SelaSpacing.lg),
-        Text(l10n.labelCategory, style: TextStyle(color: t.inkMuted)),
-        const SizedBox(height: SelaSpacing.sm),
-        Wrap(
-          spacing: SelaSpacing.sm,
-          runSpacing: SelaSpacing.sm,
-          children: [
-            for (final c in ExpenseCategory.values)
-              ChoiceChip(
-                key: ValueKey('expenseCategory-${c.name}'),
-                avatar: Icon(
-                  CategoryStyle.icon(c),
-                  size: 18,
-                  color: CategoryStyle.color(c),
+        if (!income) ...[
+          Text(l10n.labelCategory, style: TextStyle(color: t.inkMuted)),
+          const SizedBox(height: SelaSpacing.sm),
+          Wrap(
+            spacing: SelaSpacing.sm,
+            runSpacing: SelaSpacing.sm,
+            children: [
+              for (final c in ExpenseCategory.values)
+                ChoiceChip(
+                  key: ValueKey('expenseCategory-${c.name}'),
+                  avatar: Icon(
+                    CategoryStyle.icon(c),
+                    size: 18,
+                    color: CategoryStyle.color(c),
+                  ),
+                  label: Text(categoryLabel(l10n, c)),
+                  selected: _category == c,
+                  onSelected: (_) {
+                    Haptics.select();
+                    setState(() => _category = c);
+                  },
                 ),
-                label: Text(categoryLabel(l10n, c)),
-                selected: _category == c,
-                onSelected: (_) {
-                  Haptics.select();
-                  setState(() => _category = c);
-                },
-              ),
-          ],
-        ),
-        const SizedBox(height: SelaSpacing.lg),
+            ],
+          ),
+          const SizedBox(height: SelaSpacing.lg),
+        ],
         TextField(
           key: const ValueKey('expenseNote'),
           controller: _note,

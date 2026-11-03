@@ -58,6 +58,8 @@ final _prefixCodes = alt([
   '€',
 ]);
 final _suffixCodes = alt([
+  'rm',
+  'rp',
   'myr',
   'ringgit',
   'idr',
@@ -68,7 +70,7 @@ final _suffixCodes = alt([
 ]);
 
 /// Amounts with an explicit currency or multiplier: `RM15`, `Rp15.000`,
-/// `15rb`, `15 ribu`, `15k`, `12 ringgit`.
+/// `15rb`, `15 ribu`, `15k`, `12 ringgit`, `1000rm`.
 Money? parseExplicitMoney(TextScan scan, String defaultCurrency) {
   final prefixed = scan.firstFree(
     rx('(?<![\\p{L}\\p{N}])($_prefixCodes)\\.?\\s?$_num(?:\\s?$_mult)?$we'),

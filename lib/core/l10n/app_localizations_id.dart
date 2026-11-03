@@ -1379,4 +1379,60 @@ class AppLocalizationsId extends AppLocalizations {
   String wishPlanned(String date, String time) {
     return 'Direncanakan $date jam $time';
   }
+
+  @override
+  String get onbPrivacyTitle => 'Privasi juga penting.';
+
+  @override
+  String get onbMorningHelp =>
+      'Morning briefing: kelas, perubahan, dan tenggat hari itu.';
+
+  @override
+  String get onbTomorrowHelp =>
+      'Tomorrow summary: intip singkat hari esok, dikirim malam sebelumnya.';
+
+  @override
+  String get onbInspirationLabel => 'Sedikit penyemangat tiap hari';
+
+  @override
+  String get inspirationHelp =>
+      'Tampil di halaman Hari Ini. Satu per hari, tidak berganti sampai tengah malam.';
+
+  @override
+  String get inspirationQuote => 'Kutipan';
+
+  @override
+  String get inspirationVerse => 'Ayat Alkitab';
+
+  @override
+  String get inspirationMix => 'Campur';
+
+  @override
+  String get inspirationNone => 'Tidak usah';
+
+  @override
+  String get inspirationZenCredit => 'via ZenQuotes';
+
+  @override
+  String get settingsInspiration => 'Penyemangat harian';
+
+  @override
+  String get typeIncome => 'Pemasukan';
+
+  @override
+  String get moneyNewIncomeTitle => 'Pemasukan baru';
+
+  @override
+  String get moneyEditIncomeTitle => 'Ubah pemasukan';
+
+  @override
+  String get moneyIncomeDeleted => 'Pemasukan dihapus';
+
+  @override
+  String get problemNeedsIncomeAmount => 'Berapa yang kamu terima?';
+
+  @override
+  String moneyIncomeMonth(String amount) {
+    return 'Pemasukan bulan ini: $amount';
+  }
 }

@@ -89,6 +89,7 @@ extension ExpenseRowMapper on ExpenseRow {
     note: note,
     spentAt: _instant(spentAt),
     createdAt: _instant(createdAt),
+    kind: JsonX.readEnum(MoneyKind.values, kind, MoneyKind.expense),
   );
 }
 
@@ -101,6 +102,7 @@ extension ExpenseMapper on Expense {
     note: Value(note),
     spentAt: spentAt.millisecondsSinceEpoch,
     createdAt: createdAt.millisecondsSinceEpoch,
+    kind: Value(kind.name),
   );
 }
 

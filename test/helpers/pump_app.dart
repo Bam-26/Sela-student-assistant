@@ -8,9 +8,11 @@ import 'package:sela/core/l10n/app_localizations.dart';
 import 'package:sela/core/providers.dart';
 import 'package:sela/core/router.dart';
 import 'package:sela/domain/entities/app_settings.dart';
+import 'package:sela/features/inspiration/providers.dart';
 
 import 'fake_clock.dart';
 import 'fake_data.dart';
+import 'fake_inspiration.dart';
 import 'fake_services.dart';
 
 /// Pumps the full app with a fake clock, in-memory repositories ([data])
@@ -39,6 +41,8 @@ Future<void> pumpSelaApp(
           backupFiles ?? FakeBackupFileService(),
         ),
         appVersionProvider.overrideWithValue(const AsyncData('0.1.0 (1)')),
+        inspirationSourceProvider.overrideWithValue(FakeInspirationSource()),
+        inspirationStoreProvider.overrideWithValue(FakeInspirationStore()),
         ...overrides,
         databaseProvider.overrideWith(
           (ref) => throw StateError('Tests must use fake repositories'),

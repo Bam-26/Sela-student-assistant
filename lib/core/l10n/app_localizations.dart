@@ -155,7 +155,7 @@ abstract class AppLocalizations {
   /// Sela's greeting 19:00–04:59.
   ///
   /// In en, this message translates to:
-  /// **'Hey, night owl.'**
+  /// **'Hey, night owl!'**
   String get greetingNight;
 
   /// No description provided for @greetingMorningNamed.
@@ -197,31 +197,31 @@ abstract class AppLocalizations {
   /// No description provided for @emptyToday.
   ///
   /// In en, this message translates to:
-  /// **'Nothing planned yet. Tell me what\'s on today!'**
+  /// **'A fresh start! What\'s on your mind today?'**
   String get emptyToday;
 
   /// No description provided for @emptySomeday.
   ///
   /// In en, this message translates to:
-  /// **'Things you want, places you want to go — park them here.'**
+  /// **'Little wishes, big dreams. Keep them all here.'**
   String get emptySomeday;
 
   /// No description provided for @emptyMoney.
   ///
   /// In en, this message translates to:
-  /// **'No spending logged. Your wallet says thanks.'**
+  /// **'No spending logged. Your wallet says thanks!'**
   String get emptyMoney;
 
   /// No description provided for @emptyNotes.
   ///
   /// In en, this message translates to:
-  /// **'No notes yet. Jot down an idea anytime.'**
+  /// **'Got a thought? Save it here before it slips away.'**
   String get emptyNotes;
 
   /// No description provided for @emptyTimetable.
   ///
   /// In en, this message translates to:
-  /// **'No classes yet. Import or add your timetable.'**
+  /// **'No classes here yet. Let\'s add your timetable!'**
   String get emptyTimetable;
 
   /// No description provided for @moreNotes.
@@ -305,13 +305,13 @@ abstract class AppLocalizations {
   /// No description provided for @onbWelcomeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Hi, I\'m Sela!'**
+  /// **'Hi, I\'m Sela, your personal assistant!'**
   String get onbWelcomeTitle;
 
   /// No description provided for @onbWelcomeBody.
   ///
   /// In en, this message translates to:
-  /// **'I find the gaps in your day and help you use them well.'**
+  /// **'Your time is precious. Let\'s make every little moment count.'**
   String get onbWelcomeBody;
 
   /// No description provided for @onbStart.
@@ -401,13 +401,13 @@ abstract class AppLocalizations {
   /// No description provided for @importNoClasses.
   ///
   /// In en, this message translates to:
-  /// **'I couldn\'t find any classes in that file.'**
+  /// **'I couldn\'t find any classes in this file.'**
   String get importNoClasses;
 
   /// No description provided for @importFailed.
   ///
   /// In en, this message translates to:
-  /// **'I couldn\'t open that file.'**
+  /// **'I couldn\'t open that file. Could you try another one?'**
   String get importFailed;
 
   /// No description provided for @importPreviewTitle.
@@ -491,55 +491,55 @@ abstract class AppLocalizations {
   /// No description provided for @onbFeatureTodayTitle.
   ///
   /// In en, this message translates to:
-  /// **'Today at a glance'**
+  /// **'Your day, at a glance'**
   String get onbFeatureTodayTitle;
 
   /// No description provided for @onbFeatureTodayBody.
   ///
   /// In en, this message translates to:
-  /// **'Classes with rooms, free gaps and deadlines on one timeline.'**
+  /// **'Your classes, plans, and free time, all in one place.'**
   String get onbFeatureTodayBody;
 
   /// No description provided for @onbFeatureChangesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Knows class changes'**
+  /// **'Plans change? No worries!'**
   String get onbFeatureChangesTitle;
 
   /// No description provided for @onbFeatureChangesBody.
   ///
   /// In en, this message translates to:
-  /// **'Cancelled, moved, new room or replacement class, just for that week.'**
+  /// **'Cancelled class? Different room? I\'ll help you keep up.'**
   String get onbFeatureChangesBody;
 
   /// No description provided for @onbFeatureTypeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Just type it'**
+  /// **'Just tell me!'**
   String get onbFeatureTypeTitle;
 
   /// No description provided for @onbFeatureTypeBody.
   ///
   /// In en, this message translates to:
-  /// **'\"submit FYP report Friday\", \"grab 8.5\": Sela files it as a task, event, note or expense.'**
+  /// **'Got something to do? Type it your way, and I\'ll help organize it.'**
   String get onbFeatureTypeBody;
 
   /// No description provided for @onbFeatureFreeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Uses your free time'**
+  /// **'Make your free time count'**
   String get onbFeatureFreeTitle;
 
   /// No description provided for @onbFeatureFreeBody.
   ///
   /// In en, this message translates to:
-  /// **'Suggests what fits a gap, sends a morning briefing and tomorrow\'s summary.'**
+  /// **'A little free time? I\'ll help you find something worth doing.'**
   String get onbFeatureFreeBody;
 
   /// No description provided for @onbReassure.
   ///
   /// In en, this message translates to:
-  /// **'Free, works offline. Your data is stored on this phone.'**
+  /// **'Free and works offline. Your data is saved on your phone.'**
   String get onbReassure;
 
   /// No description provided for @onbAboutTitle.
@@ -563,7 +563,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbStudyDaysHelper.
   ///
   /// In en, this message translates to:
-  /// **'Importing a timetable adds missing days automatically.'**
+  /// **'Missing a day? I\'ll add it when you import your timetable.'**
   String get onbStudyDaysHelper;
 
   /// No description provided for @onbHoursLabel.
@@ -575,7 +575,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbHoursHelper.
   ///
   /// In en, this message translates to:
-  /// **'I only look for free time inside these hours.'**
+  /// **'I\'ll look for free time within these hours.'**
   String get onbHoursHelper;
 
   /// No description provided for @onbMore.
@@ -599,7 +599,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbAddLaterHint.
   ///
   /// In en, this message translates to:
-  /// **'I\'ll open your timetable after setup.'**
+  /// **'No rush! We\'ll open your timetable after setup.'**
   String get onbAddLaterHint;
 
   /// No description provided for @onbSkipNow.
@@ -653,13 +653,13 @@ abstract class AppLocalizations {
   /// No description provided for @onbNotifWhy.
   ///
   /// In en, this message translates to:
-  /// **'Next, I\'ll ask to send notifications so reminders and briefings reach you on time. You can say no.'**
+  /// **'One last thing! Can I send you reminders and daily briefings? You can always say no.'**
   String get onbNotifWhy;
 
   /// No description provided for @suggestLunch.
   ///
   /// In en, this message translates to:
-  /// **'Lunch time?'**
+  /// **'Time for a lunch break?'**
   String get suggestLunch;
 
   /// No description provided for @suggestDinner.
@@ -1163,7 +1163,7 @@ abstract class AppLocalizations {
   /// No description provided for @inputHint.
   ///
   /// In en, this message translates to:
-  /// **'Tell Sela anything…'**
+  /// **'What\'s on your mind?'**
   String get inputHint;
 
   /// No description provided for @itemAddTitle.
@@ -1337,7 +1337,7 @@ abstract class AppLocalizations {
   /// No description provided for @notesNoResults.
   ///
   /// In en, this message translates to:
-  /// **'No notes match that.'**
+  /// **'Hmm, no matching notes. Try another search?'**
   String get notesNoResults;
 
   /// No description provided for @noteNew.
@@ -1379,7 +1379,7 @@ abstract class AppLocalizations {
   /// No description provided for @noteEmptyPreview.
   ///
   /// In en, this message translates to:
-  /// **'Nothing to preview yet.'**
+  /// **'Nothing to show just yet.'**
   String get noteEmptyPreview;
 
   /// No description provided for @actionUndo.
@@ -1445,7 +1445,7 @@ abstract class AppLocalizations {
   /// No description provided for @dayNothingPlanned.
   ///
   /// In en, this message translates to:
-  /// **'Nothing planned for this day yet.'**
+  /// **'Nothing on the calendar. Enjoy the breathing room!'**
   String get dayNothingPlanned;
 
   /// No description provided for @dayDueTitle.
@@ -1457,19 +1457,19 @@ abstract class AppLocalizations {
   /// No description provided for @inputUnderstood.
   ///
   /// In en, this message translates to:
-  /// **'Sela understood:'**
+  /// **'Got it! Here\'s what I understood:'**
   String get inputUnderstood;
 
   /// No description provided for @inputNotUnderstood.
   ///
   /// In en, this message translates to:
-  /// **'Sela didn\'t quite get that — it\'ll be saved as a task.'**
+  /// **'I\'m not quite sure what you meant, so I\'ll save it as a task for now.'**
   String get inputNotUnderstood;
 
   /// No description provided for @inputThinking.
   ///
   /// In en, this message translates to:
-  /// **'Sela is thinking…'**
+  /// **'Let me figure that out…'**
   String get inputThinking;
 
   /// No description provided for @inputViaAi.
@@ -1619,31 +1619,31 @@ abstract class AppLocalizations {
   /// No description provided for @problemNeedsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Give it a name first.'**
+  /// **'What should we call it?'**
   String get problemNeedsTitle;
 
   /// No description provided for @problemNeedsTime.
   ///
   /// In en, this message translates to:
-  /// **'Add a time first.'**
+  /// **'When should it happen?'**
   String get problemNeedsTime;
 
   /// No description provided for @problemNeedsAmount.
   ///
   /// In en, this message translates to:
-  /// **'How much was it?'**
+  /// **'How much did you spend?'**
   String get problemNeedsAmount;
 
   /// No description provided for @problemNeedsCourse.
   ///
   /// In en, this message translates to:
-  /// **'Pick the course first.'**
+  /// **'Which course is this for?'**
   String get problemNeedsCourse;
 
   /// No description provided for @problemNoClass.
   ///
   /// In en, this message translates to:
-  /// **'Sela couldn\'t find that class on that day.'**
+  /// **'Hmm, I couldn\'t find that class on this day.'**
   String get problemNoClass;
 
   /// No description provided for @settingsSectionAi.
@@ -1709,7 +1709,7 @@ abstract class AppLocalizations {
   /// No description provided for @rulesEmptyPreview.
   ///
   /// In en, this message translates to:
-  /// **'No rules yet. Tap edit to write some.'**
+  /// **'No rules yet. Add a few to help me know your routine.'**
   String get rulesEmptyPreview;
 
   /// No description provided for @rulesUnderstoodCount.
@@ -1745,13 +1745,13 @@ abstract class AppLocalizations {
   /// No description provided for @suggestDoTask.
   ///
   /// In en, this message translates to:
-  /// **'Work on {title}?'**
+  /// **'How about working on {title}?'**
   String suggestDoTask(String title);
 
   /// No description provided for @suggestSomeday.
   ///
   /// In en, this message translates to:
-  /// **'Try {title}?'**
+  /// **'Feel like trying {title}?'**
   String suggestSomeday(String title);
 
   /// No description provided for @suggestRest.
@@ -1871,7 +1871,7 @@ abstract class AppLocalizations {
   /// No description provided for @closeDayNoTasks.
   ///
   /// In en, this message translates to:
-  /// **'Nothing on your list today, nice and light.'**
+  /// **'Nothing on your list today. Enjoy the quiet!'**
   String get closeDayNoTasks;
 
   /// No description provided for @closeDayMoveAll.
@@ -1937,7 +1937,7 @@ abstract class AppLocalizations {
   /// No description provided for @closeDayDone.
   ///
   /// In en, this message translates to:
-  /// **'Good night'**
+  /// **'Good night. Rest well!'**
   String get closeDayDone;
 
   /// No description provided for @settingsSectionNotifications.
@@ -1979,7 +1979,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifPermissionHint.
   ///
   /// In en, this message translates to:
-  /// **'Allow them so Sela can send briefings and reminders.'**
+  /// **'Turn on notifications so I can send you reminders and briefings.'**
   String get notifPermissionHint;
 
   /// No description provided for @notifPermissionAllow.
@@ -2015,7 +2015,7 @@ abstract class AppLocalizations {
   /// No description provided for @moneyNoCategory.
   ///
   /// In en, this message translates to:
-  /// **'Nothing spent this month yet.'**
+  /// **'No spending recorded this month.'**
   String get moneyNoCategory;
 
   /// No description provided for @moneyAdd.
@@ -2135,7 +2135,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupImportConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'Everything in Sela will be replaced by this backup. This can\'t be undone.'**
+  /// **'Restoring this backup will replace everything currently in Sela. This can\'t be undone.'**
   String get backupImportConfirmBody;
 
   /// No description provided for @backupImportAction.
@@ -2153,7 +2153,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupInvalid.
   ///
   /// In en, this message translates to:
-  /// **'That file isn\'t a Sela backup.'**
+  /// **'This file doesn\'t look like a Sela backup.'**
   String get backupInvalid;
 
   /// No description provided for @backupExported.
@@ -2165,7 +2165,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupFailed.
   ///
   /// In en, this message translates to:
-  /// **'Something went wrong. Try again.'**
+  /// **'Something went wrong. Please try again.'**
   String get backupFailed;
 
   /// No description provided for @resetData.
@@ -2237,13 +2237,13 @@ abstract class AppLocalizations {
   /// No description provided for @aboutTagline.
   ///
   /// In en, this message translates to:
-  /// **'Sela finds the gaps in your day.'**
+  /// **'Making the most of your little moments.'**
   String get aboutTagline;
 
   /// No description provided for @settingsAiHint.
   ///
   /// In en, this message translates to:
-  /// **'Sela understands most things offline. AI only helps with sentences it isn\'t sure about.'**
+  /// **'I can understand most things offline. AI helps when I\'m not quite sure what you mean.'**
   String get settingsAiHint;
 
   /// No description provided for @semesterWeeksFewer.
@@ -2369,7 +2369,7 @@ abstract class AppLocalizations {
   /// No description provided for @wishBoughtBody.
   ///
   /// In en, this message translates to:
-  /// **'Want to log it as an expense?'**
+  /// **'Want me to log this as an expense?'**
   String get wishBoughtBody;
 
   /// No description provided for @wishBoughtBodyPrice.
@@ -2417,7 +2417,7 @@ abstract class AppLocalizations {
   /// No description provided for @wishPriceInvalid.
   ///
   /// In en, this message translates to:
-  /// **'That price looks off. Try something like 350 or 12.50.'**
+  /// **'That amount doesn\'t look right. Try 350 or 12.50.'**
   String get wishPriceInvalid;
 
   /// No description provided for @wishLink.
@@ -2491,6 +2491,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Planned for {date} at {time}'**
   String wishPlanned(String date, String time);
+
+  /// No description provided for @onbPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy matters, too.'**
+  String get onbPrivacyTitle;
+
+  /// No description provided for @onbMorningHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning briefing: your classes, changes, and deadlines for the day.'**
+  String get onbMorningHelp;
+
+  /// No description provided for @onbTomorrowHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow summary: a quick look at tomorrow, sent the night before.'**
+  String get onbTomorrowHelp;
+
+  /// No description provided for @onbInspirationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'A little something each day'**
+  String get onbInspirationLabel;
+
+  /// No description provided for @inspirationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on your Today page. One a day, and it stays until midnight.'**
+  String get inspirationHelp;
+
+  /// No description provided for @inspirationQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote'**
+  String get inspirationQuote;
+
+  /// No description provided for @inspirationVerse.
+  ///
+  /// In en, this message translates to:
+  /// **'Bible verse'**
+  String get inspirationVerse;
+
+  /// No description provided for @inspirationMix.
+  ///
+  /// In en, this message translates to:
+  /// **'Mix'**
+  String get inspirationMix;
+
+  /// No description provided for @inspirationNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get inspirationNone;
+
+  /// No description provided for @inspirationZenCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'via ZenQuotes'**
+  String get inspirationZenCredit;
+
+  /// No description provided for @settingsInspiration.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily inspiration'**
+  String get settingsInspiration;
+
+  /// No description provided for @typeIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get typeIncome;
+
+  /// No description provided for @moneyNewIncomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New income'**
+  String get moneyNewIncomeTitle;
+
+  /// No description provided for @moneyEditIncomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit income'**
+  String get moneyEditIncomeTitle;
+
+  /// No description provided for @moneyIncomeDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Income deleted'**
+  String get moneyIncomeDeleted;
+
+  /// No description provided for @problemNeedsIncomeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'How much did you get?'**
+  String get problemNeedsIncomeAmount;
+
+  /// No description provided for @moneyIncomeMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Income this month: {amount}'**
+  String moneyIncomeMonth(String amount);
 }
 
 class _AppLocalizationsDelegate

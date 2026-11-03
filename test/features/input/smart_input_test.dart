@@ -59,7 +59,7 @@ void main() {
 
     await type(tester, 'meeting 10-12 sabtu @library');
     expect(card, findsOneWidget);
-    expect(find.text('Sela understood:'), findsOneWidget);
+    expect(find.text("Got it! Here's what I understood:"), findsOneWidget);
     expect(find.byKey(const ValueKey('chip-type')), findsOneWidget);
     expect(find.text('Event'), findsWidgets);
     expect(find.text('10:00–12:00'), findsOneWidget);
@@ -253,7 +253,7 @@ void main() {
     await type(tester, 'kelas pengganti Data Mining besok');
     await tester.tap(find.byKey(const ValueKey('previewSave')));
     await settle(tester);
-    expect(find.text('Add a time first.'), findsOneWidget);
+    expect(find.text('When should it happen?'), findsOneWidget);
     expect(await data.schedule.getExceptions(), isEmpty);
   });
 

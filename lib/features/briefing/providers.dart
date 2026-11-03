@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -38,10 +37,9 @@ final briefingComposerProvider =
       );
     });
 
-/// Language of texts written outside widgets (notifications): the user's
-/// setting, else the device language.
-String notificationLanguage(AppSettings settings) =>
-    settings.locale ?? PlatformDispatcher.instance.locale.languageCode;
+/// Language of texts written outside widgets (notifications): English, like
+/// the app itself.
+String notificationLanguage(AppSettings settings) => 'en';
 
 /// Settings + composer in the notification language.
 final _plannerInputsProvider =

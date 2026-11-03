@@ -8,12 +8,10 @@ class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
     required this.message,
-    this.mood = SelaMood.day,
     this.action,
   });
 
   final String message;
-  final SelaMood mood;
   final Widget? action;
 
   @override
@@ -25,7 +23,10 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SelaMascot(mood: mood, size: SelaMascotSize.onboarding),
+            const SelaMascot(
+              mood: SelaMood.shy,
+              size: SelaMascotSize.onboarding,
+            ),
             const SizedBox(height: SelaSpacing.xl),
             Text(
               message,

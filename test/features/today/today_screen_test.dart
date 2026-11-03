@@ -198,8 +198,8 @@ void main() {
     final data = FakeData(settings: const AppSettings(onboardingDone: true));
     await pumpSelaApp(tester, data: data);
     await settle(tester);
-    expect(find.textContaining('Nothing planned yet'), findsOneWidget);
-    expect(find.text('Tell Sela anything…'), findsOneWidget);
+    expect(find.textContaining('A fresh start'), findsOneWidget);
+    expect(find.text("What's on your mind?"), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('addButton')));
     await settle(tester);
@@ -219,7 +219,7 @@ void main() {
     expect(saved.startAt, DateTime(2026, 10, 19, 10));
     expect(saved.endAt, DateTime(2026, 10, 19, 11));
     expect(find.text('Club meeting'), findsOneWidget);
-    expect(find.textContaining('Nothing planned yet'), findsNothing);
+    expect(find.textContaining('A fresh start'), findsNothing);
   });
 
   testWidgets('tapping a class opens the occurrence sheet', (tester) async {

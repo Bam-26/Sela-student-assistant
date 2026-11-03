@@ -57,7 +57,7 @@ class DueSoonRow extends ConsumerWidget {
           final color = overdue ? t.danger : t.brand;
           return Material(
             key: ValueKey('due-${item.id}'),
-            color: overdue ? t.danger.withValues(alpha: 0.12) : t.brandSoft,
+            color: overdue ? t.danger.withValues(alpha: 0.12) : t.surfaceAlt,
             shape: const StadiumBorder(),
             clipBehavior: Clip.antiAlias,
             child: InkWell(

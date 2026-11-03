@@ -129,13 +129,23 @@ class _SemesterStepState extends State<SemesterStep> {
 
   Widget _more(AppLocalizations l10n) {
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    // Outlined so it reads as something to open, not as a label.
+    final outline = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(SelaRadii.block),
+      side: BorderSide(color: SelaTokens.of(context).inkMuted),
+    );
     return ExpansionTile(
       key: const ValueKey('semesterMore'),
       title: Text(l10n.onbMore),
-      tilePadding: EdgeInsets.zero,
-      childrenPadding: const EdgeInsets.only(top: SelaSpacing.xs),
-      shape: const Border(),
-      collapsedShape: const Border(),
+      tilePadding: const EdgeInsets.symmetric(horizontal: SelaSpacing.md),
+      childrenPadding: const EdgeInsets.fromLTRB(
+        SelaSpacing.md,
+        SelaSpacing.xs,
+        SelaSpacing.md,
+        SelaSpacing.md,
+      ),
+      shape: outline,
+      collapsedShape: outline,
       maintainState: true,
       initiallyExpanded: _name.text.isNotEmpty || _breaks.text.isNotEmpty,
       expansionAnimationStyle: reduce ? AnimationStyle.noAnimation : null,

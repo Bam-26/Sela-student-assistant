@@ -47,7 +47,7 @@ void main() {
     await pumpSelaApp(tester, data: data);
     await tester.tap(navLabel('Wishlist'));
     await settle(tester);
-    expect(find.textContaining('park them here'), findsOneWidget);
+    expect(find.textContaining('Keep them all here'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('wishAdd')));
     await settle(tester);
@@ -81,7 +81,7 @@ void main() {
     expect(task.dueAt, DateTime(2026, 10, 20, 23, 59));
     expect(find.text('Learn Docker'), findsNothing);
     expect(find.textContaining('Now a task for'), findsOneWidget);
-    expect(find.textContaining('park them here'), findsOneWidget);
+    expect(find.textContaining('Keep them all here'), findsOneWidget);
   });
 
   testWidgets('system back in the plan time picker changes nothing', (

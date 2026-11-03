@@ -10,6 +10,7 @@ import '../../../core/widgets/async_states.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../../domain/entities/app_settings.dart';
 import '../../../domain/services/ai_service.dart';
+import '../../inspiration/widgets/inspiration_picker.dart';
 import '../../schedule/providers.dart';
 import '../widgets/about_settings.dart';
 import '../widgets/data_settings.dart';
@@ -121,6 +122,11 @@ class SettingsScreen extends ConsumerWidget {
           ),
           section(l10n.settingsSectionNotifications),
           NotificationSettings(settings: settings),
+          section(l10n.settingsInspiration),
+          InspirationPicker(
+            value: settings.inspiration,
+            onChanged: (m) => edit((s) => s.copyWith(inspiration: m)),
+          ),
           section(l10n.settingsCurrency),
           CurrencyPicker(
             value: settings.currency,
@@ -166,29 +172,6 @@ class SettingsScreen extends ConsumerWidget {
             selected: {settings.themeMode},
             onSelectionChanged: (v) =>
                 edit((s) => s.copyWith(themeMode: v.first)),
-          ),
-          const SizedBox(height: SelaSpacing.lg),
-          Text(l10n.settingsLanguage),
-          RadioGroup<String>(
-            groupValue: settings.locale ?? '',
-            onChanged: (v) => edit(
-              (s) => s.copyWith(locale: v == null || v.isEmpty ? null : v),
-            ),
-            child: Column(
-              children: [
-                for (final (code, label) in [
-                  ('', l10n.languageSystem),
-                  ('en', l10n.languageEnglish),
-                  ('id', l10n.languageIndonesian),
-                ])
-                  RadioListTile<String>(
-                    key: ValueKey('lang-$code'),
-                    contentPadding: EdgeInsets.zero,
-                    value: code,
-                    title: Text(label),
-                  ),
-              ],
-            ),
           ),
           section(l10n.settingsSectionData),
           const DataSettings(),

@@ -113,8 +113,11 @@ You read one line typed by a university student (English, Indonesian or Malay)
 into a planner app and return JSON only.
 Now: ${today.toIso()} (ISO weekday ${today.weekday}) ${MinutesOfDay.format(MinutesOfDay.fromDateTime(ctx.now))}.
 Types: task (to do, maybe with a due date), event (fixed time), note, someday
-(a wish with no date), expense (money already spent), classExtra (replacement/extra
-class of a course), classCancel (a course's class is cancelled).
+(a wish with no date), expense (money already spent), income (money received, such as
+an allowance, salary, scholarship or transfer; "dpt uang jajan 1000rm" is income, with
+no category), classExtra (replacement/extra class of a course), classCancel (a course's
+class is cancelled). The text may mix English, Indonesian and casual abbreviations
+(dpt = dapat, bsk = besok, mau = wants to, not done yet).
 Wishes (type someday only; leave these fields null for other types):
 - wishKind "thing": something they want to buy but have not bought. A price goes in
   priceMinor and priceCurrency, never in amountMinor, and the type is not expense.

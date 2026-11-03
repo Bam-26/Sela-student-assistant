@@ -55,13 +55,17 @@ class LocalParser {
       return _thingWish(scan, text, tags);
     }
     final tryCue = _cue(scan, tryWishWords, remove: true);
+    final intent = !tryCue && _dropIntent(scan);
     // Claimed first so a URL's digits are never read as money or a time; it
     // only leaves the title if this turns out to be a wish.
     final wishLink = tryCue || rx('$wb(${alt(somedayWords)})$we').hasMatch(text)
         ? _claimLink(scan, remove: false)
         : null;
-    // A price on something to try stays in the title; it isn't money spent.
-    var money = tryCue ? null : parseExplicitMoney(scan, settings.currency);
+    // A price on something to try or still to do stays in the title; it
+    // isn't money spent.
+    var money = tryCue || intent
+        ? null
+        : parseExplicitMoney(scan, settings.currency);
     final explicitMoney = money != null;
     final duration = parseDuration(scan);
     final until = parseUntil(scan);
@@ -73,10 +77,20 @@ class LocalParser {
     final classCue = _cue(scan, classWords);
     final taskCue = _cue(scan, taskWords);
     final hasClassCue = cancel || extra || classCue;
+    final income =
+        !tryCue &&
+        !intent &&
+        !taskCue &&
+        !hasClassCue &&
+        !rx('$wb(${alt(genericSpendWords)})$we').hasMatch(
+          // "got paid" is income, though "paid" alone is spending.
+          text.replaceAll(rx('${wb}got paid$we'), ' '),
+        ) &&
+        _incomeCue(scan);
 
     var leadingMoney = false;
-    if (money == null && !tryCue && !taskCue && !hasClassCue) {
-      if (hasSpendCue(text)) {
+    if (money == null && !tryCue && !intent && !taskCue && !hasClassCue) {
+      if (income || hasSpendCue(text)) {
         money = parseBareMoney(scan, settings.currency);
       } else if (startTime == null &&
           until == null &&
@@ -132,6 +146,14 @@ class LocalParser {
       return end?.clamp(0, MinutesOfDay.perDay);
     }
 
+    if (income) {
+      // Without an amount the preview asks for one.
+      return result(ParseType.income, money == null ? 0.7 : 0.9).copyWith(
+        amountMinor: money?.amountMinor,
+        currency: money?.currency,
+        date: date,
+      );
+    }
     if (money != null && !hasClassCue && !taskCue) {
       return result(
         ParseType.expense,
@@ -210,8 +232,25 @@ class LocalParser {
     final hints = duration != null || course != null || venue != null;
     return result(
       ParseType.task,
-      hints ? 0.5 : 0.4,
+      // "mau makan" clearly is something to do, it just has no details yet.
+      intent ? 0.7 : (hints ? 0.5 : 0.4),
     ).copyWith(title: title.isEmpty ? text : title, estimateMinutes: duration);
+  }
+
+  /// Drops a leading "mau", "harus", "need to"… from the title.
+  bool _dropIntent(TextScan scan) {
+    final m = rx('^\\s*(?:${alt(intentWords)})$we').firstMatch(scan.text);
+    if (m == null) return false;
+    scan.drop(m.start, m.end);
+    return true;
+  }
+
+  /// Highlights an income word and drops its verb from the title.
+  bool _incomeCue(TextScan scan) {
+    if (!_cue(scan, incomeWords)) return false;
+    final verb = rx('^\\s*(?:${alt(incomeVerbs)})$we').firstMatch(scan.text);
+    if (verb != null) scan.drop(verb.start, verb.end);
+    return true;
   }
 
   /// "pengen beli keyboard 350rb": a Thing, the amount is its price. Only an

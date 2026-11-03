@@ -15,7 +15,6 @@ class IntroStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final t = SelaTokens.of(context);
     return OnboardingStep(
       title: l10n.onbWelcomeTitle,
       body: l10n.onbWelcomeBody,
@@ -48,19 +47,11 @@ class IntroStep extends StatelessWidget {
             title: l10n.onbFeatureFreeTitle,
             body: l10n.onbFeatureFreeBody,
           ),
-          const SizedBox(height: SelaSpacing.xs),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.lock_outline, size: 16, color: t.inkMuted),
-              const SizedBox(width: SelaSpacing.sm),
-              Expanded(
-                child: Text(
-                  l10n.onbReassure,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-            ],
+          _FeatureRow(
+            icon: Icons.lock_outline,
+            color: CoursePalette.colors[1],
+            title: l10n.onbPrivacyTitle,
+            body: l10n.onbReassure,
           ),
         ],
       ),

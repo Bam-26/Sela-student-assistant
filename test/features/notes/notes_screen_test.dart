@@ -41,7 +41,7 @@ void main() {
     final data = FakeData(settings: const AppSettings(onboardingDone: true));
     await pumpSelaApp(tester, data: data);
     await openNotes(tester);
-    expect(find.textContaining('No notes yet'), findsOneWidget);
+    expect(find.textContaining('Got a thought'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('noteAddEmpty')));
     await settle(tester);
@@ -86,7 +86,7 @@ void main() {
 
     await tester.enterText(find.byKey(const ValueKey('notesSearch')), 'zzz');
     await tester.pump();
-    expect(find.text('No notes match that.'), findsOneWidget);
+    expect(find.text('Hmm, no matching notes. Try another search?'), findsOneWidget);
   });
 
   testWidgets('existing note opens in preview; toggle to edit', (tester) async {

@@ -189,18 +189,18 @@ void main() {
           _expense('e4', 1000, thu.toDateTime(9 * 60)),
         ],
       ).tomorrowSummary(wed);
-      expect(b.title, 'Tomorrow at a glance');
-      expect(b.body, startsWith('Tomorrow: 2 classes — SWE401 cancelled'));
+      expect(b.title, 'A little peek at tomorrow');
+      expect(b.body, startsWith('2 classes tomorrow — SWE401 cancelled'));
       // Deadline distances are counted from today (Wednesday).
       expect(b.body, contains('Lab sheet due tomorrow'));
       expect(b.body, contains('FYP report due in 2 days'));
-      expect(b.body, endsWith('Spent today: MYR 12.50.'));
+      expect(b.body, endsWith("Today's spending: MYR 12.50."));
     });
 
     test('free tomorrow and nothing spent', () {
       final b = _composer(withClasses: false).tomorrowSummary(thu);
-      expect(b.body, startsWith("Tomorrow's a free day"));
-      expect(b.body, endsWith('No spending logged today.'));
+      expect(b.body, startsWith('Nothing scheduled tomorrow'));
+      expect(b.body, endsWith('No spending recorded today.'));
     });
   });
 
@@ -215,7 +215,7 @@ void main() {
     expect(
       c.closeDay(thu).body,
       '1 of 2 tasks done — the rest can move to tomorrow. '
-      'Spent today: MYR 12.50.',
+      "Today's spending: MYR 12.50.",
     );
     expect(_composer().closeDay(thu).body, startsWith('No tasks today'));
   });

@@ -16,6 +16,7 @@ String parseTypeLabel(AppLocalizations l10n, ParseType type) => switch (type) {
   ParseType.note => l10n.typeNote,
   ParseType.someday => l10n.typeSomeday,
   ParseType.expense => l10n.typeExpense,
+  ParseType.income => l10n.typeIncome,
   ParseType.classExtra => l10n.typeClassExtra,
   ParseType.classCancel => l10n.typeClassCancel,
 };
@@ -26,6 +27,7 @@ IconData parseTypeIcon(ParseType type) => switch (type) {
   ParseType.note => Icons.sticky_note_2_outlined,
   ParseType.someday => Icons.lightbulb_outline,
   ParseType.expense => Icons.payments_outlined,
+  ParseType.income => Icons.savings_outlined,
   ParseType.classExtra => Icons.school_outlined,
   ParseType.classCancel => Icons.event_busy_outlined,
 };
@@ -42,6 +44,7 @@ String problemText(AppLocalizations l10n, ParseProblem p) => switch (p) {
   ParseProblem.needsTitle => l10n.problemNeedsTitle,
   ParseProblem.needsTime => l10n.problemNeedsTime,
   ParseProblem.needsAmount => l10n.problemNeedsAmount,
+  ParseProblem.needsIncomeAmount => l10n.problemNeedsIncomeAmount,
   ParseProblem.needsCourse => l10n.problemNeedsCourse,
   ParseProblem.noClass => l10n.problemNoClass,
 };

@@ -290,7 +290,7 @@ class _PreviewChips extends StatelessWidget {
               onChanged(r.copyWith(start: picked.start, end: picked.end));
             }
           }),
-        if (r.estimateMinutes case final m? when type != ParseType.expense)
+        if (r.estimateMinutes case final m? when !type.isMoney)
           Chip(
             key: const ValueKey('chip-estimate'),
             avatar: const Icon(Icons.timelapse, size: 18),
@@ -336,7 +336,7 @@ class _PreviewChips extends StatelessWidget {
               }
             },
           ),
-        if (type == ParseType.expense) ..._moneyChips(context, l10n, chip),
+        if (type.isMoney) ..._moneyChips(context, l10n, chip),
       ],
     );
   }
@@ -371,22 +371,23 @@ class _PreviewChips extends StatelessWidget {
           }
         },
       ),
-      chip(
-        'category',
-        Icons.sell_outlined,
-        categoryLabel(l10n, category),
-        () async {
-          final picked = await pickOne<ExpenseCategory>(
-            context,
-            title: l10n.labelCategory,
-            values: ExpenseCategory.values,
-            current: category,
-            label: (c) => categoryLabel(l10n, c),
-            keyOf: (c) => c.name,
-          );
-          if (picked != null) onChanged(r.copyWith(category: picked));
-        },
-      ),
+      if (r.type == ParseType.expense)
+        chip(
+          'category',
+          Icons.sell_outlined,
+          categoryLabel(l10n, category),
+          () async {
+            final picked = await pickOne<ExpenseCategory>(
+              context,
+              title: l10n.labelCategory,
+              values: ExpenseCategory.values,
+              current: category,
+              label: (c) => categoryLabel(l10n, c),
+              keyOf: (c) => c.name,
+            );
+            if (picked != null) onChanged(r.copyWith(category: picked));
+          },
+        ),
     ];
   }
 }

@@ -398,5 +398,22 @@
   "wishExample2": "Pengen coba Cafe Y",
   "wishPlanTimeHelp": "Jam berapa?",
   "wishNoTime": "Tanpa jam",
-  "wishPlanned": "Direncanakan {date} jam {time}"
+  "wishPlanned": "Direncanakan {date} jam {time}",
+  "onbPrivacyTitle": "Privasi juga penting.",
+  "onbMorningHelp": "Morning briefing: kelas, perubahan, dan tenggat hari itu.",
+  "onbTomorrowHelp": "Tomorrow summary: intip singkat hari esok, dikirim malam sebelumnya.",
+  "onbInspirationLabel": "Sedikit penyemangat tiap hari",
+  "inspirationHelp": "Tampil di halaman Hari Ini. Satu per hari, tidak berganti sampai tengah malam.",
+  "inspirationQuote": "Kutipan",
+  "inspirationVerse": "Ayat Alkitab",
+  "inspirationMix": "Campur",
+  "inspirationNone": "Tidak usah",
+  "inspirationZenCredit": "via ZenQuotes",
+  "settingsInspiration": "Penyemangat harian",
+  "typeIncome": "Pemasukan",
+  "moneyNewIncomeTitle": "Pemasukan baru",
+  "moneyEditIncomeTitle": "Ubah pemasukan",
+  "moneyIncomeDeleted": "Pemasukan dihapus",
+  "problemNeedsIncomeAmount": "Berapa yang kamu terima?",
+  "moneyIncomeMonth": "Pemasukan bulan ini: {amount}"
 }

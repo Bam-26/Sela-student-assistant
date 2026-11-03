@@ -118,10 +118,10 @@ List<TomorrowRow> tomorrowRows({
   return rows;
 }
 
-/// The expenses spent on [date], latest first.
+/// The spending on [date] (no income), latest first.
 List<Expense> expensesOn(List<Expense> expenses, LocalDate date) => [
   for (final e in expenses)
-    if (LocalDate.fromDateTime(e.spentAt) == date) e,
+    if (!e.isIncome && LocalDate.fromDateTime(e.spentAt) == date) e,
 ]..sort((a, b) => b.spentAt.compareTo(a.spentAt));
 
 /// The sum of [expenses] in [currency] only (the rule Money and the

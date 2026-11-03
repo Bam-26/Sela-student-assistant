@@ -31,7 +31,7 @@ Future<ParseResult> smartParse(
         local.courses.any((c) => c.id == answer.courseId);
     return answer.copyWith(
       courseId: knownCourse ? answer.courseId : null,
-      currency: answer.type == ParseType.expense
+      currency: answer.type.isMoney
           ? (answer.currency ?? local.settings.currency)
           : answer.currency,
       priceCurrency: answer.priceMinor != null

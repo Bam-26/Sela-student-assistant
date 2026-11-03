@@ -1271,6 +1271,16 @@ class $ExpensesTable extends Expenses
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('expense'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1280,6 +1290,7 @@ class $ExpensesTable extends Expenses
     note,
     spentAt,
     createdAt,
+    kind,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1347,6 +1358,12 @@ class $ExpensesTable extends Expenses
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
     return context;
   }
 
@@ -1384,6 +1401,10 @@ class $ExpensesTable extends Expenses
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
       )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
     );
   }
 
@@ -1401,6 +1422,9 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
   final String? note;
   final int spentAt;
   final int createdAt;
+
+  /// `expense` or `income`, added in schema version 3.
+  final String kind;
   const ExpenseRow({
     required this.id,
     required this.amountMinor,
@@ -1409,6 +1433,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
     this.note,
     required this.spentAt,
     required this.createdAt,
+    required this.kind,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1422,6 +1447,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
     }
     map['spent_at'] = Variable<int>(spentAt);
     map['created_at'] = Variable<int>(createdAt);
+    map['kind'] = Variable<String>(kind);
     return map;
   }
 
@@ -1434,6 +1460,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       spentAt: Value(spentAt),
       createdAt: Value(createdAt),
+      kind: Value(kind),
     );
   }
 
@@ -1450,6 +1477,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
       note: serializer.fromJson<String?>(json['note']),
       spentAt: serializer.fromJson<int>(json['spentAt']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
+      kind: serializer.fromJson<String>(json['kind']),
     );
   }
   @override
@@ -1463,6 +1491,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
       'note': serializer.toJson<String?>(note),
       'spentAt': serializer.toJson<int>(spentAt),
       'createdAt': serializer.toJson<int>(createdAt),
+      'kind': serializer.toJson<String>(kind),
     };
   }
 
@@ -1474,6 +1503,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
     Value<String?> note = const Value.absent(),
     int? spentAt,
     int? createdAt,
+    String? kind,
   }) => ExpenseRow(
     id: id ?? this.id,
     amountMinor: amountMinor ?? this.amountMinor,
@@ -1482,6 +1512,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
     note: note.present ? note.value : this.note,
     spentAt: spentAt ?? this.spentAt,
     createdAt: createdAt ?? this.createdAt,
+    kind: kind ?? this.kind,
   );
   ExpenseRow copyWithCompanion(ExpensesCompanion data) {
     return ExpenseRow(
@@ -1494,6 +1525,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
       note: data.note.present ? data.note.value : this.note,
       spentAt: data.spentAt.present ? data.spentAt.value : this.spentAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      kind: data.kind.present ? data.kind.value : this.kind,
     );
   }
 
@@ -1506,7 +1538,8 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
           ..write('category: $category, ')
           ..write('note: $note, ')
           ..write('spentAt: $spentAt, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('kind: $kind')
           ..write(')'))
         .toString();
   }
@@ -1520,6 +1553,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
     note,
     spentAt,
     createdAt,
+    kind,
   );
   @override
   bool operator ==(Object other) =>
@@ -1531,7 +1565,8 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
           other.category == this.category &&
           other.note == this.note &&
           other.spentAt == this.spentAt &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.kind == this.kind);
 }
 
 class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
@@ -1542,6 +1577,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
   final Value<String?> note;
   final Value<int> spentAt;
   final Value<int> createdAt;
+  final Value<String> kind;
   final Value<int> rowid;
   const ExpensesCompanion({
     this.id = const Value.absent(),
@@ -1551,6 +1587,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
     this.note = const Value.absent(),
     this.spentAt = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.kind = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExpensesCompanion.insert({
@@ -1561,6 +1598,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
     this.note = const Value.absent(),
     required int spentAt,
     required int createdAt,
+    this.kind = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        amountMinor = Value(amountMinor),
@@ -1576,6 +1614,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
     Expression<String>? note,
     Expression<int>? spentAt,
     Expression<int>? createdAt,
+    Expression<String>? kind,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1586,6 +1625,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
       if (note != null) 'note': note,
       if (spentAt != null) 'spent_at': spentAt,
       if (createdAt != null) 'created_at': createdAt,
+      if (kind != null) 'kind': kind,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1598,6 +1638,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
     Value<String?>? note,
     Value<int>? spentAt,
     Value<int>? createdAt,
+    Value<String>? kind,
     Value<int>? rowid,
   }) {
     return ExpensesCompanion(
@@ -1608,6 +1649,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
       note: note ?? this.note,
       spentAt: spentAt ?? this.spentAt,
       createdAt: createdAt ?? this.createdAt,
+      kind: kind ?? this.kind,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1636,6 +1678,9 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1652,6 +1697,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
           ..write('note: $note, ')
           ..write('spentAt: $spentAt, ')
           ..write('createdAt: $createdAt, ')
+          ..write('kind: $kind, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5051,6 +5097,7 @@ typedef $$ExpensesTableCreateCompanionBuilder = ExpensesCompanion Function({
   Value<String?> note,
   required int spentAt,
   required int createdAt,
+  Value<String> kind,
   Value<int> rowid,
 });
 typedef $$ExpensesTableUpdateCompanionBuilder = ExpensesCompanion Function({
@@ -5061,6 +5108,7 @@ typedef $$ExpensesTableUpdateCompanionBuilder = ExpensesCompanion Function({
   Value<String?> note,
   Value<int> spentAt,
   Value<int> createdAt,
+  Value<String> kind,
   Value<int> rowid,
 });
 
@@ -5105,6 +5153,11 @@ class $$ExpensesTableFilterComposer
 
   ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5152,6 +5205,11 @@ class $$ExpensesTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ExpensesTableAnnotationComposer
@@ -5185,6 +5243,9 @@ class $$ExpensesTableAnnotationComposer
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
 }
 
 class $$ExpensesTableTableManager
@@ -5225,6 +5286,7 @@ class $$ExpensesTableTableManager
                 Value<String?> note = const Value.absent(),
                 Value<int> spentAt = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
+                Value<String> kind = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExpensesCompanion(
                 id: id,
@@ -5234,6 +5296,7 @@ class $$ExpensesTableTableManager
                 note: note,
                 spentAt: spentAt,
                 createdAt: createdAt,
+                kind: kind,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5245,6 +5308,7 @@ class $$ExpensesTableTableManager
                 Value<String?> note = const Value.absent(),
                 required int spentAt,
                 required int createdAt,
+                Value<String> kind = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExpensesCompanion.insert(
                 id: id,
@@ -5254,6 +5318,7 @@ class $$ExpensesTableTableManager
                 note: note,
                 spentAt: spentAt,
                 createdAt: createdAt,
+                kind: kind,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

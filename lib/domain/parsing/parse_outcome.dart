@@ -27,7 +27,14 @@ class ClassChangeOutcome extends ParseOutcome {
   final ClassException exception;
 }
 
-enum ParseProblem { needsTitle, needsTime, needsAmount, needsCourse, noClass }
+enum ParseProblem {
+  needsTitle,
+  needsTime,
+  needsAmount,
+  needsIncomeAmount,
+  needsCourse,
+  noClass,
+}
 
 class ProblemOutcome extends ParseOutcome {
   const ProblemOutcome(this.problem);
@@ -41,7 +48,7 @@ const endOfDayMinutes = 23 * 60 + 59;
 ///
 /// - Task due = date at start (or 23:59); a time without a date = today.
 /// - Event needs a start; no date = today.
-/// - Expense spent "now", or on the parsed date at the current time.
+/// - Expense or income: "now", or on the parsed date at the current time.
 /// - Wish: a Thing keeps its price (in [ParseResult.wishPriceCurrency], else
 ///   [defaultCurrency]); an Activity never has one.
 /// - classExtra: end defaults to the length of one of the course's
@@ -110,9 +117,13 @@ ParseOutcome outcomeOf(
         ),
       );
     case ParseType.expense:
+    case ParseType.income:
+      final income = r.type == ParseType.income;
       final amount = r.wishPriceMinor;
       if (amount == null || amount <= 0) {
-        return const ProblemOutcome(ParseProblem.needsAmount);
+        return ProblemOutcome(
+          income ? ParseProblem.needsIncomeAmount : ParseProblem.needsAmount,
+        );
       }
       final date = r.date;
       return ExpenseOutcome(
@@ -120,7 +131,10 @@ ParseOutcome outcomeOf(
           id: id,
           amountMinor: amount,
           currency: r.wishPriceCurrency ?? 'MYR',
-          category: r.category ?? ExpenseCategory.other,
+          kind: income ? MoneyKind.income : MoneyKind.expense,
+          category: income
+              ? ExpenseCategory.other
+              : r.category ?? ExpenseCategory.other,
           note: title.isEmpty ? null : title,
           spentAt: date == null || date == today
               ? now

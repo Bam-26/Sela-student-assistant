@@ -134,7 +134,7 @@ void main() {
     expect(briefings.first.payload, NotificationPayload.today);
     expect(briefings[1].at, mon.toDateTime(21 * 60));
     expect(briefings[1].payload, NotificationPayload.closeDay);
-    expect(briefings[1].title, 'Tomorrow at a glance');
+    expect(briefings[1].title, 'A little peek at tomorrow');
     expect(briefings.last.at, mon.addDays(6).toDateTime(21 * 60));
     // Nothing on/after day 8.
     expect(
@@ -188,7 +188,7 @@ void main() {
       mon.toDateTime(13 * 60),
       mon.toDateTime(18 * 60 + 45),
     ]);
-    expect(tasks.first.title, 'Time for: Task a');
+    expect(tasks.first.title, "It's time for Task a!");
     expect(tasks.first.body, '13:00–14:00');
     expect(tasks.last.body, 'Starts at 19:00 · Hall');
   });

@@ -48,6 +48,9 @@ class Expenses extends Table {
   IntColumn get spentAt => integer()();
   IntColumn get createdAt => integer()();
 
+  /// `expense` or `income`, added in schema version 3.
+  TextColumn get kind => text().withDefault(const Constant('expense'))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

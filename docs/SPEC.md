@@ -13,7 +13,7 @@ Xiamen University Malaysia). Works for any campus; XMUM timetable import is a bo
 
 Everything is free and local-first: data lives on the device, no account needed.
 
-Default UI language follows the device (English or Bahasa Indonesia).
+UI language is English for now, with no language setting (see DECISIONS). Input understands English and Indonesian.
 
 ## 2. Core concepts (glossary)
 
@@ -184,7 +184,7 @@ Evening sheet (from notification or Today menu after 18:00):
 - Markdown notes list + editor with preview; search by text and tag.
 
 ### F14. Settings
-Name, language (system/EN/ID), study days, active hours, semester, courses (link), briefing
+Name, study days, active hours, semester, courses (link), briefing
 times, class reminder minutes, currency, AI on/off (+ status: "not configured" until Firebase
 is set up), theme (system/light/dark), export/import JSON backup, reset data.
 

@@ -7,13 +7,13 @@ DateTime at(int h, [int m = 0]) => DateTime(2026, 10, 19, h, m);
 void main() {
   group('SelaMood.forTime', () {
     final cases = {
-      at(4, 59): SelaMood.night,
+      at(4, 59): SelaMood.sleepy,
       at(5): SelaMood.morning,
       at(10, 59): SelaMood.morning,
       at(11): SelaMood.day,
       at(16, 59): SelaMood.day,
       at(17): SelaMood.night,
-      at(0): SelaMood.night,
+      at(0): SelaMood.sleepy,
     };
     cases.forEach((time, mood) {
       test('${time.hour}:${time.minute} is $mood', () {

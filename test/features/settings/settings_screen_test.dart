@@ -16,7 +16,7 @@ Future<void> _settle(WidgetTester tester) async {
 final _list = find.byType(Scrollable).first;
 
 void main() {
-  testWidgets('edits name, study days, theme and language', (tester) async {
+  testWidgets('edits name, study days and theme; no language choice', (tester) async {
     final data = FakeData(
       settings: const AppSettings(name: 'Bea', onboardingDone: true),
     );
@@ -52,14 +52,10 @@ void main() {
     await _settle(tester);
     expect((await data.settings.load()).themeMode, AppThemeMode.dark);
 
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('lang-id')),
-      200,
-      scrollable: _list,
+    expect(
+      find.byKey(const ValueKey('lang-id'), skipOffstage: false),
+      findsNothing,
     );
-    await tester.tap(find.byKey(const ValueKey('lang-id')));
-    await _settle(tester);
-    expect((await data.settings.load()).locale, 'id');
   });
 
   Future<void> openAiSetting(WidgetTester tester) async {

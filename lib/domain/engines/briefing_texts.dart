@@ -64,15 +64,14 @@ class EnBriefingTexts extends BriefingTexts {
   String morningTitle(String name) =>
       name.isEmpty ? 'Morning!' : 'Morning, $name!';
   @override
-  String tomorrowTitle() => 'Tomorrow at a glance';
+  String tomorrowTitle() => 'A little peek at tomorrow';
   @override
   String closeDayTitle() => 'Close the day';
 
   @override
   String freeToday() => 'Free day — no classes, no deadlines. Enjoy it!';
   @override
-  String freeTomorrow() =>
-      "Tomorrow's a free day — no classes, no deadlines. Sleep well!";
+  String freeTomorrow() => 'Nothing scheduled tomorrow. Sleep well!';
 
   @override
   String classesToday(int count) => switch (count) {
@@ -82,9 +81,9 @@ class EnBriefingTexts extends BriefingTexts {
   };
   @override
   String classesTomorrow(int count) => switch (count) {
-    0 => 'Tomorrow: no classes',
-    1 => 'Tomorrow: 1 class',
-    _ => 'Tomorrow: $count classes',
+    0 => "Tomorrow's looking clear",
+    1 => '1 class tomorrow',
+    _ => '$count classes tomorrow',
   };
 
   @override
@@ -118,15 +117,17 @@ class EnBriefingTexts extends BriefingTexts {
 
   @override
   String spentToday(String? amount) =>
-      amount == null ? 'No spending logged today.' : 'Spent today: $amount.';
+      amount == null
+      ? 'No spending recorded today.'
+      : "Today's spending: $amount.";
 
   @override
   String closeDayTasks(int done, int total) {
     if (total == 0) return 'No tasks today — nice and light.';
     if (done == total) {
       return total == 1
-          ? 'Task done. Nice work!'
-          : 'All $total tasks done. Nice work!';
+          ? 'One down! Nice work!'
+          : 'All tasks done. You did it!';
     }
     return '$done of $total tasks done — the rest can move to tomorrow.';
   }
@@ -141,7 +142,7 @@ class EnBriefingTexts extends BriefingTexts {
     _ => 'moved',
   };
   @override
-  String taskReminderTitle(String title) => 'Time for: $title';
+  String taskReminderTitle(String title) => "It's time for $title!";
   @override
   String eventStarts(String time) => 'Starts at $time';
   @override

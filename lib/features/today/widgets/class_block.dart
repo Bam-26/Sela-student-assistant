@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/theme/course_palette.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/engines/class_occurrence.dart';
 import '../../../domain/entities/time_types.dart';
 import 'timeline_blocks.dart';
 
-/// A class occurrence: course tint, code · title, time · venue, and a badge
-/// for cancelled / moved / room-changed / replacement classes.
+/// A class occurrence: code · title, time · venue, and a badge for
+/// cancelled / moved / room-changed / replacement classes. Its course color
+/// is on the route line beside it.
 class ClassBlock extends StatelessWidget {
   const ClassBlock({super.key, required this.occurrence, this.onTap});
 
@@ -27,11 +27,10 @@ class ClassBlock extends StatelessWidget {
         o.status == OccurrenceStatus.movedAway;
     final badge = classStatusBadge(l10n, t, o);
     final detail = classStatusDetail(context, l10n, o);
-    return TintedBlock(
+    return RouteStop(
       key: ValueKey(
         'class-${o.course.code}-${o.startMinutes}-${o.status.name}',
       ),
-      color: CoursePalette.colorAt(o.course.colorIndex),
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

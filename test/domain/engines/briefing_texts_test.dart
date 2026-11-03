@@ -22,11 +22,11 @@ void main() {
     expect(en.morningTitle('Gartt'), 'Morning, Gartt!');
     expect(id.morningTitle(''), 'Pagi!');
     expect(id.morningTitle('Gartt'), 'Pagi, Gartt!');
-    expect(en.tomorrowTitle(), 'Tomorrow at a glance');
+    expect(en.tomorrowTitle(), 'A little peek at tomorrow');
     expect(id.tomorrowTitle(), 'Intip besok');
     expect(en.closeDayTitle(), 'Close the day');
     expect(id.closeDayTitle(), 'Tutup hari');
-    expect(en.freeTomorrow(), contains('free day'));
+    expect(en.freeTomorrow(), contains('Nothing scheduled'));
     expect(id.freeTomorrow(), contains('hari bebas'));
   });
 
@@ -34,9 +34,9 @@ void main() {
     expect(en.classesToday(0), 'No classes today');
     expect(en.classesToday(1), '1 class today');
     expect(en.classesToday(3), '3 classes today');
-    expect(en.classesTomorrow(0), 'Tomorrow: no classes');
-    expect(en.classesTomorrow(1), 'Tomorrow: 1 class');
-    expect(en.classesTomorrow(2), 'Tomorrow: 2 classes');
+    expect(en.classesTomorrow(0), "Tomorrow's looking clear");
+    expect(en.classesTomorrow(1), '1 class tomorrow');
+    expect(en.classesTomorrow(2), '2 classes tomorrow');
     expect(id.classesToday(0), 'Hari ini nggak ada kelas');
     expect(id.classesToday(2), 'Hari ini 2 kelas');
     expect(id.classesTomorrow(0), 'Besok nggak ada kelas');
@@ -97,8 +97,8 @@ void main() {
     expect(id.deadline('Lab', 1), 'Lab tenggat besok');
     expect(id.deadline('Lab', 2), 'Lab tenggat lusa');
     expect(id.deadline('Lab', 5), 'Lab tenggat 5 hari lagi');
-    expect(en.spentToday(null), 'No spending logged today.');
-    expect(en.spentToday('RM8.50'), 'Spent today: RM8.50.');
+    expect(en.spentToday(null), 'No spending recorded today.');
+    expect(en.spentToday('RM8.50'), "Today's spending: RM8.50.");
     expect(id.spentToday(null), 'Belum ada pengeluaran hari ini.');
     expect(id.spentToday('Rp15.000'), 'Pengeluaran hari ini: Rp15.000.');
   });
@@ -113,7 +113,7 @@ void main() {
       };
       expect(lines, hasLength(4), reason: t.runtimeType.toString());
     }
-    expect(en.closeDayTasks(3, 3), 'All 3 tasks done. Nice work!');
+    expect(en.closeDayTasks(3, 3), 'All tasks done. You did it!');
     expect(id.closeDayTasks(1, 3), contains('1 dari 3'));
   });
 
@@ -126,7 +126,7 @@ void main() {
     expect(id.classStatus(ClassChangeKind.roomChanged), 'ganti ruang');
     expect(id.classStatus(ClassChangeKind.replacement), 'kelas pengganti');
     expect(id.classStatus(ClassChangeKind.movedHere), 'dipindah');
-    expect(en.taskReminderTitle('Lab'), 'Time for: Lab');
+    expect(en.taskReminderTitle('Lab'), "It's time for Lab!");
     expect(id.taskReminderTitle('Lab'), 'Waktunya: Lab');
     expect(en.eventStarts('14:00'), 'Starts at 14:00');
     expect(id.eventStarts('14:00'), 'Mulai jam 14:00');

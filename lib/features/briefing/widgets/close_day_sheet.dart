@@ -96,7 +96,13 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _header(l10n, text),
+                  _header(
+                    l10n,
+                    text,
+                    tasks.isNotEmpty && unfinished(tasks).isEmpty
+                        ? SelaMood.cheerful
+                        : SelaMood.night,
+                  ),
                   _TodaySection(
                     tasks: tasks,
                     moved: _moved,
@@ -142,10 +148,10 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
     );
   }
 
-  Widget _header(AppLocalizations l10n, TextTheme text) => Row(
+  Widget _header(AppLocalizations l10n, TextTheme text, SelaMood mood) => Row(
     children: [
-      const SelaMascot(
-        mood: SelaMood.night,
+      SelaMascot(
+        mood: mood,
         size: SelaMascotSize.card,
         animate: false,
       ),

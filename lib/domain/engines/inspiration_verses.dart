@@ -1,0 +1,76 @@
+// The verses Sela shows, chosen by date. Only the references live here: the
+// text is always the NLT, from nlt_verses.dart or the Vercel function. Keep in
+// sync with vercel/api/verse.js.
+
+/// One verse: display reference and API reference.
+class VerseRef {
+  const VerseRef(this.reference, this.apiReference);
+
+  final String reference;
+  final String apiReference;
+}
+
+const verseRefs = <VerseRef>[
+  VerseRef('Joshua 1:9', 'Josh.1.9'),
+  VerseRef('Psalm 23:1', 'Ps.23.1'),
+  VerseRef('Psalm 27:1', 'Ps.27.1'),
+  VerseRef('Psalm 34:18', 'Ps.34.18'),
+  VerseRef('Psalm 46:1', 'Ps.46.1'),
+  VerseRef('Psalm 46:10', 'Ps.46.10'),
+  VerseRef('Psalm 55:22', 'Ps.55.22'),
+  VerseRef('Psalm 56:3', 'Ps.56.3'),
+  VerseRef('Psalm 73:26', 'Ps.73.26'),
+  VerseRef('Psalm 91:2', 'Ps.91.2'),
+  VerseRef('Psalm 118:24', 'Ps.118.24'),
+  VerseRef('Psalm 119:105', 'Ps.119.105'),
+  VerseRef('Psalm 121:1-2', 'Ps.121.1-2'),
+  VerseRef('Psalm 139:14', 'Ps.139.14'),
+  VerseRef('Psalm 143:8', 'Ps.143.8'),
+  VerseRef('Proverbs 3:5-6', 'Prov.3.5-6'),
+  VerseRef('Proverbs 16:3', 'Prov.16.3'),
+  VerseRef('Proverbs 16:9', 'Prov.16.9'),
+  VerseRef('Proverbs 18:10', 'Prov.18.10'),
+  VerseRef('Ecclesiastes 3:1', 'Eccl.3.1'),
+  VerseRef('Isaiah 26:3', 'Isa.26.3'),
+  VerseRef('Isaiah 40:29', 'Isa.40.29'),
+  VerseRef('Isaiah 40:31', 'Isa.40.31'),
+  VerseRef('Isaiah 41:10', 'Isa.41.10'),
+  VerseRef('Isaiah 43:2', 'Isa.43.2'),
+  VerseRef('Jeremiah 29:11', 'Jer.29.11'),
+  VerseRef('Lamentations 3:22-23', 'Lam.3.22-23'),
+  VerseRef('Micah 6:8', 'Mic.6.8'),
+  VerseRef('Nahum 1:7', 'Nah.1.7'),
+  VerseRef('Zephaniah 3:17', 'Zeph.3.17'),
+  VerseRef('Matthew 5:14', 'Matt.5.14'),
+  VerseRef('Matthew 6:26', 'Matt.6.26'),
+  VerseRef('Matthew 6:33', 'Matt.6.33'),
+  VerseRef('Matthew 11:28', 'Matt.11.28'),
+  VerseRef('Matthew 19:26', 'Matt.19.26'),
+  VerseRef('Mark 9:23', 'Mark.9.23'),
+  VerseRef('Luke 1:37', 'Luke.1.37'),
+  VerseRef('John 14:27', 'John.14.27'),
+  VerseRef('John 16:33', 'John.16.33'),
+  VerseRef('Romans 5:3-4', 'Rom.5.3-4'),
+  VerseRef('Romans 8:28', 'Rom.8.28'),
+  VerseRef('Romans 12:2', 'Rom.12.2'),
+  VerseRef('Romans 12:12', 'Rom.12.12'),
+  VerseRef('Romans 15:13', 'Rom.15.13'),
+  VerseRef('1 Corinthians 10:13', '1Cor.10.13'),
+  VerseRef('1 Corinthians 16:14', '1Cor.16.14'),
+  VerseRef('2 Corinthians 4:16', '2Cor.4.16'),
+  VerseRef('2 Corinthians 5:7', '2Cor.5.7'),
+  VerseRef('2 Corinthians 12:9', '2Cor.12.9'),
+  VerseRef('Galatians 6:9', 'Gal.6.9'),
+  VerseRef('Ephesians 2:10', 'Eph.2.10'),
+  VerseRef('Ephesians 4:32', 'Eph.4.32'),
+  VerseRef('Philippians 4:6', 'Phil.4.6'),
+  VerseRef('Philippians 4:13', 'Phil.4.13'),
+  VerseRef('Colossians 3:23', 'Col.3.23'),
+  VerseRef('1 Thessalonians 5:16-18', '1Thess.5.16-18'),
+  VerseRef('2 Timothy 1:7', '2Tim.1.7'),
+  VerseRef('Hebrews 11:1', 'Heb.11.1'),
+  VerseRef('Hebrews 13:8', 'Heb.13.8'),
+  VerseRef('James 1:5', 'Jas.1.5'),
+  VerseRef('1 Peter 5:7', '1Pet.5.7'),
+  VerseRef('1 John 4:19', '1John.4.19'),
+];

@@ -5,6 +5,9 @@ import 'json_helpers.dart';
 /// Theme preference (domain mirror of Flutter's ThemeMode).
 enum AppThemeMode { system, light, dark }
 
+/// What Today shows under the date: one per day, or nothing.
+enum InspirationMode { quote, verse, mix, none }
+
 /// All user preferences. Defaults match SPEC F1.
 class AppSettings extends Equatable {
   const AppSettings({
@@ -20,6 +23,7 @@ class AppSettings extends Equatable {
     this.aiEnabled = true,
     this.themeMode = AppThemeMode.system,
     this.onboardingDone = false,
+    this.inspiration = InspirationMode.quote,
   });
 
   /// Missing keys fall back to defaults, so older backups/settings still load.
@@ -50,6 +54,11 @@ class AppSettings extends Equatable {
         d.themeMode,
       ),
       onboardingDone: json['onboardingDone'] as bool? ?? d.onboardingDone,
+      inspiration: JsonX.readEnum(
+        InspirationMode.values,
+        json['inspiration'],
+        d.inspiration,
+      ),
     );
   }
 
@@ -87,6 +96,7 @@ class AppSettings extends Equatable {
   final bool aiEnabled;
   final AppThemeMode themeMode;
   final bool onboardingDone;
+  final InspirationMode inspiration;
 
   AppSettings copyWith({
     String? name,
@@ -101,6 +111,7 @@ class AppSettings extends Equatable {
     bool? aiEnabled,
     AppThemeMode? themeMode,
     bool? onboardingDone,
+    InspirationMode? inspiration,
   }) {
     return AppSettings(
       name: name ?? this.name,
@@ -117,6 +128,7 @@ class AppSettings extends Equatable {
       aiEnabled: aiEnabled ?? this.aiEnabled,
       themeMode: themeMode ?? this.themeMode,
       onboardingDone: onboardingDone ?? this.onboardingDone,
+      inspiration: inspiration ?? this.inspiration,
     );
   }
 
@@ -133,6 +145,7 @@ class AppSettings extends Equatable {
     'aiEnabled': aiEnabled,
     'themeMode': themeMode.name,
     'onboardingDone': onboardingDone,
+    'inspiration': inspiration.name,
   };
 
   @override
@@ -149,5 +162,6 @@ class AppSettings extends Equatable {
     aiEnabled,
     themeMode,
     onboardingDone,
+    inspiration,
   ];
 }

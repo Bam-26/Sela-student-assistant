@@ -118,23 +118,45 @@ class SelaMascotPainter extends CustomPainter {
       Paint()..color = Colors.white.withValues(alpha: 0.28),
     );
 
+    if (mood == SelaMood.shy) {
+      // Blush under the eyes.
+      final blush = Paint()..color = const Color(0x99FF6B5B);
+      for (final x in [0.22, 0.78]) {
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: Offset(w * x, h * 0.59),
+            width: w * 0.14,
+            height: h * 0.09,
+          ),
+          blush,
+        );
+      }
+    }
+
     final eyeY = h * 0.46;
     final eyeDx = w * 0.17;
     final eyeW = w * 0.11;
     final eyeH = switch (mood) {
-      SelaMood.morning => h * 0.2,
-      SelaMood.night => h * 0.07,
+      SelaMood.morning || SelaMood.cheerful || SelaMood.surprised => h * 0.2,
       _ => h * 0.16,
     };
     final inkPaint = Paint()..color = _ink;
+    final brow = Paint()
+      ..color = _ink
+      ..strokeWidth = math.max(1, w * 0.04)
+      ..strokeCap = StrokeCap.round;
     for (final sign in [-1.0, 1.0]) {
       final c = Offset(w / 2 + sign * eyeDx, eyeY);
-      if (mood == SelaMood.night) {
-        // Sleepy: half-closed lids drawn as lower half-ovals.
+      final halfClosed =
+          mood == SelaMood.night ||
+          mood == SelaMood.sleepy ||
+          (mood == SelaMood.wink && sign > 0);
+      if (halfClosed) {
+        // Half-closed lids drawn as lower half-ovals.
         final r = Rect.fromCenter(
           center: c,
           width: eyeW * 1.2,
-          height: eyeH * 2,
+          height: h * 0.14,
         );
         canvas.drawArc(r, 0, math.pi, true, inkPaint);
       } else {
@@ -148,37 +170,81 @@ class SelaMascotPainter extends CustomPainter {
           Paint()..color = Colors.white,
         );
       }
+      final outer = c.translate(sign * eyeW * 0.9, -eyeH * 0.85);
+      final inner = c.translate(-sign * eyeW * 0.5, -eyeH * 0.6);
       if (mood == SelaMood.focus) {
         // Determined eyebrows, slanting down toward the middle.
-        final brow = Paint()
-          ..color = _ink
-          ..strokeWidth = math.max(1, w * 0.04)
-          ..strokeCap = StrokeCap.round;
+        canvas.drawLine(outer, inner, brow);
+      } else if (mood == SelaMood.sad) {
+        // Worried eyebrows, slanting up toward the middle.
         canvas.drawLine(
-          c.translate(sign * eyeW * 0.9, -eyeH * 0.85),
-          c.translate(-sign * eyeW * 0.5, -eyeH * 0.6),
+          Offset(outer.dx, inner.dy),
+          Offset(inner.dx, outer.dy),
+          brow,
+        );
+      } else if (mood == SelaMood.thinking && sign > 0) {
+        // One raised eyebrow.
+        canvas.drawLine(
+          Offset(inner.dx, outer.dy),
+          outer.translate(0, -h * 0.024),
           brow,
         );
       }
     }
 
-    final smile = Paint()
+    final mouth = Paint()
       ..color = _ink
       ..style = PaintingStyle.stroke
       ..strokeWidth = math.max(1, w * 0.045)
       ..strokeCap = StrokeCap.round;
-    final smileW = mood == SelaMood.morning ? w * 0.22 : w * 0.16;
-    canvas.drawArc(
-      Rect.fromCenter(
-        center: Offset(w / 2, h * 0.62),
-        width: smileW,
-        height: h * 0.12,
-      ),
-      0.15 * math.pi,
-      0.7 * math.pi,
-      false,
-      smile,
-    );
+    switch (mood) {
+      case SelaMood.surprised:
+        canvas.drawCircle(Offset(w / 2, h * 0.67), w * 0.035, mouth);
+      case SelaMood.sleepy:
+        canvas.drawCircle(Offset(w / 2, h * 0.67), w * 0.03, mouth);
+      case SelaMood.thinking:
+        canvas.drawLine(
+          Offset(w * 0.44, h * 0.655),
+          Offset(w * 0.56, h * 0.655),
+          mouth,
+        );
+      case SelaMood.sad:
+        canvas.drawArc(
+          Rect.fromCenter(
+            center: Offset(w / 2, h * 0.7176),
+            width: w * 0.16,
+            height: h * 0.12,
+          ),
+          1.15 * math.pi,
+          0.7 * math.pi,
+          false,
+          mouth,
+        );
+      case SelaMood.cheerful:
+        canvas.drawArc(
+          Rect.fromCenter(
+            center: Offset(w / 2, h * 0.635),
+            width: w * 0.24,
+            height: h * 0.18,
+          ),
+          0,
+          math.pi,
+          false,
+          mouth,
+        );
+      default:
+        canvas.drawArc(
+          Rect.fromCenter(
+            center: Offset(w / 2, h * 0.62),
+            width: mood == SelaMood.morning ? w * 0.22 : w * 0.16,
+            height: h * 0.12,
+          ),
+          0.15 * math.pi,
+          0.7 * math.pi,
+          false,
+          mouth,
+        );
+    }
   }
 
   @override

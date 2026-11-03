@@ -9,6 +9,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/async_states.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/hide_with_keyboard.dart';
 import '../../../core/widgets/sela_mascot.dart';
 import '../../../domain/engines/timeline_builder.dart';
 import '../../../domain/entities/time_types.dart';
@@ -16,8 +17,10 @@ import '../../briefing/providers.dart';
 import '../../briefing/widgets/close_day_sheet.dart';
 import '../../input/providers.dart';
 import '../../input/widgets/smart_input_bar.dart';
+import '../../inspiration/widgets/inspiration_line.dart';
 import '../../items/widgets/item_editor_sheet.dart';
 import '../../suggestions/widgets/sela_card.dart';
+import '../header_mood.dart';
 import '../providers.dart';
 import '../widgets/day_timeline.dart';
 import '../widgets/today_sections.dart';
@@ -31,8 +34,9 @@ class TodayScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(nowProvider);
     final today = LocalDate.fromDateTime(now);
-    final mood = SelaMood.forTime(now);
+    final timeMood = SelaMood.forTime(now);
     final day = ref.watch(dayTimelineProvider(today));
+    final mood = headerMood(day.value, timeMood);
 
     void add() => showItemEditor(context, date: today);
 
@@ -70,7 +74,7 @@ class TodayScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: SelaSpacing.xl),
                       if (day.value case final data?)
-                        ..._content(context, ref, data, mood)
+                        ..._content(context, ref, data)
                       else if (day.hasError)
                         ErrorState(onRetry: () => retryScheduleSource(ref))
                       else
@@ -80,8 +84,9 @@ class TodayScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            const SelaCard(),
-            SmartInputBar(onManualAdd: add, mood: mood),
+            // The keyboard leaves no room for both, and typing comes first.
+            const HideWithKeyboard(child: SelaCard()),
+            SmartInputBar(onManualAdd: add, mood: timeMood),
           ],
         ),
       ),
@@ -92,7 +97,6 @@ class TodayScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     DayTimelineData data,
-    SelaMood mood,
   ) {
     final l10n = AppLocalizations.of(context);
     final unscheduled = unscheduledToday(data.items, data.date);
@@ -110,7 +114,6 @@ class TodayScreen extends ConsumerWidget {
       return [
         EmptyState(
           message: l10n.emptyToday,
-          mood: mood,
           // Tapping an example fills the input bar: teaches "just type it".
           action: Wrap(
             alignment: WrapAlignment.center,
@@ -163,45 +166,44 @@ class _Header extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final t = SelaTokens.of(context);
     final w = week;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: SelaSpacing.sm),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  greetingFor(l10n, now, name: name),
-                  style: text.titleMedium?.copyWith(color: t.inkMuted),
-                ),
-                const SizedBox(height: SelaSpacing.xs),
-                Text(
-                  DateFormat.MMMMd(locale).format(now),
-                  style: text.displaySmall,
-                ),
-                const SizedBox(height: SelaSpacing.xs),
-                Text(
-                  w == null
-                      ? Fmt.weekday(context, now.weekday, short: false)
-                      : l10n.weekLabel(w, Fmt.weekday(context, now.weekday)),
-                  key: const ValueKey('weekLabel'),
-                  style: text.labelLarge?.copyWith(color: t.brand),
-                ),
-              ],
-            ),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                greetingFor(l10n, now, name: name),
+                style: text.labelLarge?.copyWith(color: t.inkMuted),
+              ),
+              const SizedBox(height: SelaSpacing.xs),
+              Text(
+                DateFormat.MMMMd(locale).format(now),
+                style: text.displaySmall,
+              ),
+              const SizedBox(height: SelaSpacing.xs),
+              Text(
+                w == null
+                    ? Fmt.weekday(context, now.weekday, short: false)
+                    : l10n.weekLabel(w, Fmt.weekday(context, now.weekday)),
+                key: const ValueKey('weekLabel'),
+                style: text.labelLarge?.copyWith(color: t.inkMuted),
+              ),
+              const InspirationLine(),
+            ],
           ),
-          // "Close the day" is offered from 18:00 (SPEC F10).
-          if (now.hour >= closeDayFromHour)
-            IconButton(
-              key: const ValueKey('closeDayButton'),
-              tooltip: l10n.closeDayTitle,
-              icon: const Icon(Icons.nights_stay_outlined),
-              onPressed: () => showCloseDaySheet(context),
-            ),
-          SelaMascot(mood: mood, size: SelaMascotSize.card),
-        ],
-      ),
+        ),
+        // "Close the day" is offered from 18:00 (SPEC F10).
+        if (now.hour >= closeDayFromHour)
+          IconButton(
+            key: const ValueKey('closeDayButton'),
+            tooltip: l10n.closeDayTitle,
+            icon: const Icon(Icons.nights_stay_outlined),
+            onPressed: () => showCloseDaySheet(context),
+          ),
+        SelaMascot(mood: mood, size: SelaMascotSize.card),
+      ],
     );
   }
 }

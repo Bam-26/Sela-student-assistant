@@ -82,7 +82,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('selaCard')), findsOneWidget);
     expect(cardText('Free 09:00–11:00 · 2h'), findsOneWidget);
-    expect(cardText('Work on FYP paper?'), findsOneWidget);
+    expect(cardText('How about working on FYP paper?'), findsOneWidget);
     expect(cardText('needs 1h ✓'), findsOneWidget);
     expect(cardText('Due tomorrow'), findsOneWidget);
 
@@ -96,7 +96,7 @@ void main() {
     expect(fb.single.action, SuggestionAction.accepted);
     expect(fb.single.itemId, 'p');
     // The card advances to the next suggestion in the remaining gap.
-    expect(cardText('Work on Email lecturer?'), findsOneWidget);
+    expect(cardText('How about working on Email lecturer?'), findsOneWidget);
     expect(cardText('Free 10:00–11:00 · 1h'), findsOneWidget);
   });
 
@@ -110,14 +110,14 @@ void main() {
     await pumpSelaApp(tester, clock: clock, data: d);
     await settle(tester);
 
-    expect(cardText('Work on Email lecturer?'), findsOneWidget);
+    expect(cardText('How about working on Email lecturer?'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('selaCardNext')));
     await settle(tester);
-    expect(cardText('Work on Read notes?'), findsOneWidget);
+    expect(cardText('How about working on Read notes?'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('selaCardDismiss')));
     await settle(tester);
-    expect(cardText('Work on Read notes?'), findsNothing);
+    expect(cardText('How about working on Read notes?'), findsNothing);
     expect(
       (await d.feedback.getForDate(monday)).single.action,
       SuggestionAction.dismissed,
@@ -143,7 +143,7 @@ void main() {
     await pumpSelaApp(tester, clock: clock, data: d);
     await settle(tester);
     // 09:00–11:00 fits; with Put it here it needs the whole 2h.
-    expect(cardText('Work on Term paper?'), findsOneWidget);
+    expect(cardText('How about working on Term paper?'), findsOneWidget);
     expect(cardText('needs 2h ✓'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('selaCardLater')));
     await settle(tester);

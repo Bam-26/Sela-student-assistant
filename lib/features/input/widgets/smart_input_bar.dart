@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +23,7 @@ import '../providers.dart';
 import 'chip_editors.dart';
 import 'parse_preview_card.dart';
 
-/// The pinned "Tell Sela anything…" bar (SPEC F6): typing shows a live
+/// The pinned "What's on your mind?" bar (SPEC F6): typing shows a live
 /// preview (offline parser); Enter parses fully (AI when unsure) and saves
 /// right away when confident, otherwise shows the preview card.
 class SmartInputBar extends ConsumerStatefulWidget {
@@ -39,11 +40,15 @@ class SmartInputBar extends ConsumerStatefulWidget {
 
   static const debounce = Duration(milliseconds: 300);
 
+  /// How long Sela winks after a save.
+  static const winkFor = Duration(seconds: 2);
+
   @override
   ConsumerState<SmartInputBar> createState() => _SmartInputBarState();
 }
 
-class _SmartInputBarState extends ConsumerState<SmartInputBar> {
+class _SmartInputBarState extends ConsumerState<SmartInputBar>
+    with WidgetsBindingObserver {
   final _controller = TextEditingController();
   final _focus = FocusNode();
   Timer? _debounce;
@@ -59,10 +64,26 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar> {
   /// True while a save runs, so a second Enter / Save can't save twice.
   bool _saving = false;
   ParseProblem? _problem;
+  bool _winking = false;
+  Timer? _winkTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// The preview's height limit follows the keyboard.
+  @override
+  void didChangeMetrics() {
+    if (_result != null) setState(() {});
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _debounce?.cancel();
+    _winkTimer?.cancel();
     _controller.dispose();
     _focus.dispose();
     super.dispose();
@@ -163,7 +184,14 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar> {
     Haptics.success();
     _generation++;
     _controller.clear();
-    setState(_reset);
+    _winkTimer?.cancel();
+    _winkTimer = Timer(SmartInputBar.winkFor, () {
+      if (mounted) setState(() => _winking = false);
+    });
+    setState(() {
+      _reset();
+      _winking = true;
+    });
     messenger.showSnackBar(
       SnackBar(content: Text(l10n.inputSaved(parseTypeLabel(l10n, r.type)))),
     );
@@ -207,69 +235,89 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar> {
     );
     final r = _result;
     final itemType = r == null ? null : _itemTypeOf(r.type);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        SelaSpacing.lg,
-        SelaSpacing.sm,
-        SelaSpacing.lg,
-        SelaSpacing.md,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (r != null) ...[
-            ParsePreviewCard(
-              text: _parsedText,
-              result: r,
-              today: today,
-              courses: courses,
-              mood: widget.mood,
-              busy: _busy || _saving,
-              currency: currency,
-              problem: _problem,
-              notUnderstood: isNotUnderstood(r) && (_submitted || !aiUsable),
-              onChanged: (next) => setState(() {
-                _result = next;
-                _edited = true;
-                _problem = null;
-              }),
-              onSave: () => _save(r),
-              onClose: () {
-                _generation++;
-                setState(_reset);
-              },
-              onEdit: itemType == null ? null : () => _edit(r, itemType),
-            ),
-            const SizedBox(height: SelaSpacing.sm),
-          ],
-          Row(
-            children: [
-              Expanded(child: _field(t, l10n)),
-              const SizedBox(width: SelaSpacing.sm),
-              IconButton.filled(
-                key: const ValueKey('addButton'),
-                tooltip: l10n.actionAdd,
-                iconSize: 28,
-                constraints: const BoxConstraints.tightFor(
-                  width: 56,
-                  height: 56,
+    final screen = MediaQuery.sizeOf(context).height;
+    final keyboard = View.of(context).viewInsets.bottom /
+        View.of(context).devicePixelRatio;
+    // The bar's own taps (send, chips, Save) keep the keyboard open.
+    return TextFieldTapRegion(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          SelaSpacing.lg,
+          SelaSpacing.sm,
+          SelaSpacing.lg,
+          SelaSpacing.md,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (r != null) ...[
+              // Scrolls instead of overflowing when the keyboard leaves
+              // little room.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: math.max(120, (screen - keyboard) * 0.5),
                 ),
-                onPressed: widget.onManualAdd,
-                icon: const Icon(Icons.add),
+                child: SingleChildScrollView(
+                  child: ParsePreviewCard(
+                    text: _parsedText,
+                    result: r,
+                    today: today,
+                    courses: courses,
+                    mood: _busy || _saving ? SelaMood.thinking : widget.mood,
+                    busy: _busy || _saving,
+                    currency: currency,
+                    problem: _problem,
+                    notUnderstood:
+                        isNotUnderstood(r) && (_submitted || !aiUsable),
+                    onChanged: (next) => setState(() {
+                      _result = next;
+                      _edited = true;
+                      _problem = null;
+                    }),
+                    onSave: () => _save(r),
+                    onClose: () {
+                      _generation++;
+                      setState(_reset);
+                    },
+                    onEdit: itemType == null ? null : () => _edit(r, itemType),
+                  ),
+                ),
               ),
+              const SizedBox(height: SelaSpacing.sm),
             ],
-          ),
-        ],
+            Row(
+              children: [
+                Expanded(child: _field(t, l10n)),
+                const SizedBox(width: SelaSpacing.sm),
+                IconButton.filled(
+                  key: const ValueKey('addButton'),
+                  tooltip: l10n.actionAdd,
+                  iconSize: 28,
+                  constraints: const BoxConstraints.tightFor(
+                    width: 56,
+                    height: 56,
+                  ),
+                  onPressed: widget.onManualAdd,
+                  icon: const Icon(Icons.add),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 
+  /// Thinking while a line is parsed or saved, a wink right after a save.
+  SelaMood get _fieldMood {
+    if (_busy || _saving) return SelaMood.thinking;
+    return _winking ? SelaMood.wink : widget.mood;
+  }
+
   Widget _field(SelaTokens t, AppLocalizations l10n) => Material(
     key: const ValueKey('inputBar'),
-    color: t.surface,
-    elevation: 2,
-    shadowColor: Colors.black26,
-    shape: StadiumBorder(side: BorderSide(color: t.line)),
+    color: t.background,
+    shape: StadiumBorder(side: BorderSide(color: t.ink, width: 1.5)),
     clipBehavior: Clip.antiAlias,
     child: SizedBox(
       height: 56,
@@ -277,7 +325,7 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar> {
         children: [
           const SizedBox(width: SelaSpacing.md),
           SelaMascot(
-            mood: widget.mood,
+            mood: _fieldMood,
             size: SelaMascotSize.inline,
             animate: false,
           ),
@@ -332,6 +380,7 @@ Item _wishDraft(ParseResult r, DateTime now) => Item(
   link: r.link,
 );
 
+// Money and class changes have no item editor.
 ItemType? _itemTypeOf(ParseType type) => switch (type) {
   ParseType.task => ItemType.task,
   ParseType.event => ItemType.event,

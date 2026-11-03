@@ -106,7 +106,8 @@ DayFacts collectDayFacts({
 
   var spent = 0;
   for (final e in expenses) {
-    if (within(e.spentAt, dayEnd) &&
+    if (!e.isIncome &&
+        within(e.spentAt, dayEnd) &&
         e.currency.toUpperCase() == currency.toUpperCase()) {
       spent += e.amountMinor;
     }

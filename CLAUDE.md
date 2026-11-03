@@ -60,3 +60,19 @@ This repository is built **unattended, overnight**, one increment at a time, by 
 - Analyze has zero errors; all tests pass.
 - New domain logic has unit tests; new screens have at least one widget test.
 - Summary file written.
+
+## Manual sessions
+
+These apply when the user is working with you directly, not during overnight runs.
+
+- **Scope:** change only what was asked. If another file needs changing, say why. Ask before anything beyond the request.
+- **Read-only:** when asked a question or for analysis, answer without editing or running fixes.
+- **Plan first:** for big or risky work, state the plan and the files before writing code. Split large features into small steps.
+- **Root cause:** find the cause before changing code, using real errors, logs and data. If a fix fails twice, stop and re-evaluate.
+- **Checkpoints:** suggest a commit before big changes. Commit only when the user says so.
+- **Verification:** the user runs `flutter analyze` and `flutter test`. Say plainly what has not been run, and never write `STATUS: DONE` before they confirm it passed.
+- **Reuse:** use existing components, tokens and patterns before adding new ones. Keep responsibilities in separate small files.
+- **Library docs:** check the official docs for the installed version when an API may have changed, not only memory.
+- **Review findings:** give the file and line, the evidence, the risk, and how to verify the fix.
+- **Security:** follow `docs/SECURITY.md`. Secrets stay out of the app, the repo and chat.
+- **Keep the notes current:** `docs/PROGRESS.md` (state and next steps), `docs/COMMON-MISTAKES.md` (add repeated mistakes), `docs/DECISIONS.md`, `docs/IMPROVEMENTS.md` (later ideas). Read them at the start of a session.

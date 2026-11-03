@@ -61,7 +61,6 @@ class _SelaAppState extends ConsumerState<SelaApp> {
     final locale = widget.locale;
     // Defaults are used while settings load (a few ms from the local DB).
     final settings = ref.watch(settingsProvider).value ?? const AppSettings();
-    final settingsLocale = settings.locale;
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
@@ -72,8 +71,8 @@ class _SelaAppState extends ConsumerState<SelaApp> {
         AppThemeMode.light => ThemeMode.light,
         AppThemeMode.dark => ThemeMode.dark,
       },
-      locale:
-          locale ?? (settingsLocale == null ? null : Locale(settingsLocale)),
+      // English only for now, on every phone (see DECISIONS).
+      locale: locale ?? const Locale('en'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -82,6 +81,20 @@ class _SelaAppState extends ConsumerState<SelaApp> {
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: ref.watch(routerProvider),
+      // Tapping outside any text field closes the keyboard, app-wide. Parts
+      // of a field's own UI opt out with a TextFieldTapRegion.
+      builder: (context, child) => Actions(
+        actions: {
+          EditableTextTapOutsideIntent:
+              CallbackAction<EditableTextTapOutsideIntent>(
+                onInvoke: (intent) {
+                  intent.focusNode.unfocus();
+                  return null;
+                },
+              ),
+        },
+        child: child!,
+      ),
     );
   }
 }

@@ -3,12 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/providers.dart';
 import '../../../core/router.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/async_states.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/sela_mascot.dart';
 import '../../../domain/engines/note_search.dart';
 import '../../../domain/entities/item.dart';
 import '../../items/providers.dart';
@@ -37,7 +35,6 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
     final l10n = AppLocalizations.of(context);
     final notesAsync = ref.watch(itemsOfTypeProvider(ItemType.note));
     final notes = notesAsync.value ?? const <Item>[];
-    final mood = SelaMood.forTime(ref.watch(nowProvider));
     final results = searchNotes(notes, _search.text);
     final tags = {
       for (final n in notes)
@@ -66,7 +63,6 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
           : notes.isEmpty
           ? EmptyState(
               message: l10n.emptyNotes,
-              mood: mood,
               action: FilledButton.tonalIcon(
                 key: const ValueKey('noteAddEmpty'),
                 onPressed: create,

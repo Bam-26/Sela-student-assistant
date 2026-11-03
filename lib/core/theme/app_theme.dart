@@ -9,16 +9,30 @@ abstract final class AppTheme {
   static ThemeData dark() => _build(SelaTokens.dark, Brightness.dark);
 
   static TextTheme _textTheme(SelaTokens t) {
-    TextStyle s(double size, FontWeight w, Color c, {double? height}) =>
-        TextStyle(
-          fontFamily: selaFontFamily,
-          fontSize: size,
-          fontWeight: w,
-          color: c,
-          height: height,
-        );
+    TextStyle s(
+      double size,
+      FontWeight w,
+      Color c, {
+      double? height,
+      double? tracking,
+      List<FontFeature>? features,
+    }) => TextStyle(
+      fontFamily: selaFontFamily,
+      fontSize: size,
+      fontWeight: w,
+      color: c,
+      height: height,
+      letterSpacing: tracking,
+      fontFeatures: features,
+    );
     return TextTheme(
-      displaySmall: s(32, FontWeight.w700, t.ink, height: 1.15),
+      displaySmall: s(
+        36,
+        FontWeight.w700,
+        t.ink,
+        height: 1.1,
+        tracking: -0.8,
+      ),
       headlineSmall: s(24, FontWeight.w700, t.ink),
       titleLarge: s(20, FontWeight.w600, t.ink),
       titleMedium: s(17, FontWeight.w600, t.ink),
@@ -27,7 +41,13 @@ abstract final class AppTheme {
       bodyMedium: s(15, FontWeight.w400, t.ink, height: 1.4),
       bodySmall: s(12, FontWeight.w400, t.inkMuted),
       labelLarge: s(14, FontWeight.w600, t.ink),
-      labelMedium: s(13, FontWeight.w500, t.ink),
+      // Timeline times line up digit for digit.
+      labelMedium: s(
+        13,
+        FontWeight.w500,
+        t.ink,
+        features: const [FontFeature.tabularFigures()],
+      ),
       labelSmall: s(12, FontWeight.w500, t.inkMuted),
     );
   }
@@ -120,7 +140,7 @@ abstract final class AppTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: t.surfaceAlt,
+        backgroundColor: t.background,
         selectedColor: t.brandSoft,
         side: BorderSide(color: t.line),
         shape: const StadiumBorder(),
@@ -170,16 +190,16 @@ abstract final class AppTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: t.surface,
+        backgroundColor: t.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        height: 68,
-        indicatorColor: t.brandSoft,
+        height: 64,
+        indicatorColor: t.surfaceAlt,
         indicatorShape: const StadiumBorder(),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
-            color: states.contains(WidgetState.selected) ? t.brand : t.inkMuted,
+            color: states.contains(WidgetState.selected) ? t.ink : t.inkMuted,
           ),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(

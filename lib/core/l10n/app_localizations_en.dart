@@ -37,7 +37,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get greetingEvening => 'Good evening!';
 
   @override
-  String get greetingNight => 'Hey, night owl.';
+  String get greetingNight => 'Hey, night owl!';
 
   @override
   String greetingMorningNamed(String name) {
@@ -68,20 +68,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get emptyToday => 'Nothing planned yet. Tell me what\'s on today!';
+  String get emptyToday => 'A fresh start! What\'s on your mind today?';
 
   @override
-  String get emptySomeday =>
-      'Things you want, places you want to go — park them here.';
+  String get emptySomeday => 'Little wishes, big dreams. Keep them all here.';
 
   @override
-  String get emptyMoney => 'No spending logged. Your wallet says thanks.';
+  String get emptyMoney => 'No spending logged. Your wallet says thanks!';
 
   @override
-  String get emptyNotes => 'No notes yet. Jot down an idea anytime.';
+  String get emptyNotes => 'Got a thought? Save it here before it slips away.';
 
   @override
-  String get emptyTimetable => 'No classes yet. Import or add your timetable.';
+  String get emptyTimetable =>
+      'No classes here yet. Let\'s add your timetable!';
 
   @override
   String get moreNotes => 'Notes';
@@ -125,11 +125,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get onbWelcomeTitle => 'Hi, I\'m Sela!';
+  String get onbWelcomeTitle => 'Hi, I\'m Sela, your personal assistant!';
 
   @override
   String get onbWelcomeBody =>
-      'I find the gaps in your day and help you use them well.';
+      'Your time is precious. Let\'s make every little moment count.';
 
   @override
   String get onbStart => 'Let\'s set up (1 min)';
@@ -174,10 +174,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importXmum => 'Import XMUM timetable (.html)';
 
   @override
-  String get importNoClasses => 'I couldn\'t find any classes in that file.';
+  String get importNoClasses => 'I couldn\'t find any classes in this file.';
 
   @override
-  String get importFailed => 'I couldn\'t open that file.';
+  String get importFailed =>
+      'I couldn\'t open that file. Could you try another one?';
 
   @override
   String importPreviewTitle(int count) {
@@ -247,36 +248,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onbRestore => 'Restore from backup';
 
   @override
-  String get onbFeatureTodayTitle => 'Today at a glance';
+  String get onbFeatureTodayTitle => 'Your day, at a glance';
 
   @override
   String get onbFeatureTodayBody =>
-      'Classes with rooms, free gaps and deadlines on one timeline.';
+      'Your classes, plans, and free time, all in one place.';
 
   @override
-  String get onbFeatureChangesTitle => 'Knows class changes';
+  String get onbFeatureChangesTitle => 'Plans change? No worries!';
 
   @override
   String get onbFeatureChangesBody =>
-      'Cancelled, moved, new room or replacement class, just for that week.';
+      'Cancelled class? Different room? I\'ll help you keep up.';
 
   @override
-  String get onbFeatureTypeTitle => 'Just type it';
+  String get onbFeatureTypeTitle => 'Just tell me!';
 
   @override
   String get onbFeatureTypeBody =>
-      '\"submit FYP report Friday\", \"grab 8.5\": Sela files it as a task, event, note or expense.';
+      'Got something to do? Type it your way, and I\'ll help organize it.';
 
   @override
-  String get onbFeatureFreeTitle => 'Uses your free time';
+  String get onbFeatureFreeTitle => 'Make your free time count';
 
   @override
   String get onbFeatureFreeBody =>
-      'Suggests what fits a gap, sends a morning briefing and tomorrow\'s summary.';
+      'A little free time? I\'ll help you find something worth doing.';
 
   @override
   String get onbReassure =>
-      'Free, works offline. Your data is stored on this phone.';
+      'Free and works offline. Your data is saved on your phone.';
 
   @override
   String get onbAboutTitle => 'A bit about you';
@@ -289,13 +290,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onbStudyDaysHelper =>
-      'Importing a timetable adds missing days automatically.';
+      'Missing a day? I\'ll add it when you import your timetable.';
 
   @override
   String get onbHoursLabel => 'Active hours';
 
   @override
-  String get onbHoursHelper => 'I only look for free time inside these hours.';
+  String get onbHoursHelper => 'I\'ll look for free time within these hours.';
 
   @override
   String get onbMore => 'More';
@@ -307,7 +308,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onbAddLater => 'Add classes later';
 
   @override
-  String get onbAddLaterHint => 'I\'ll open your timetable after setup.';
+  String get onbAddLaterHint =>
+      'No rush! We\'ll open your timetable after setup.';
 
   @override
   String get onbSkipNow => 'Skip for now';
@@ -353,10 +355,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onbNotifWhy =>
-      'Next, I\'ll ask to send notifications so reminders and briefings reach you on time. You can say no.';
+      'One last thing! Can I send you reminders and daily briefings? You can always say no.';
 
   @override
-  String get suggestLunch => 'Lunch time?';
+  String get suggestLunch => 'Time for a lunch break?';
 
   @override
   String get suggestDinner => 'Dinner time?';
@@ -647,7 +649,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dueOverdue => 'Overdue';
 
   @override
-  String get inputHint => 'Tell Sela anything…';
+  String get inputHint => 'What\'s on your mind?';
 
   @override
   String get itemAddTitle => 'Add something';
@@ -736,7 +738,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesSearchHint => 'Search notes or #tag';
 
   @override
-  String get notesNoResults => 'No notes match that.';
+  String get notesNoResults => 'Hmm, no matching notes. Try another search?';
 
   @override
   String get noteNew => 'New note';
@@ -757,7 +759,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noteDeleteConfirm => 'Delete this note?';
 
   @override
-  String get noteEmptyPreview => 'Nothing to preview yet.';
+  String get noteEmptyPreview => 'Nothing to show just yet.';
 
   @override
   String get actionUndo => 'Undo';
@@ -794,20 +796,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarWeekGutter => 'Wk';
 
   @override
-  String get dayNothingPlanned => 'Nothing planned for this day yet.';
+  String get dayNothingPlanned =>
+      'Nothing on the calendar. Enjoy the breathing room!';
 
   @override
   String get dayDueTitle => 'Due this day';
 
   @override
-  String get inputUnderstood => 'Sela understood:';
+  String get inputUnderstood => 'Got it! Here\'s what I understood:';
 
   @override
   String get inputNotUnderstood =>
-      'Sela didn\'t quite get that — it\'ll be saved as a task.';
+      'I\'m not quite sure what you meant, so I\'ll save it as a task for now.';
 
   @override
-  String get inputThinking => 'Sela is thinking…';
+  String get inputThinking => 'Let me figure that out…';
 
   @override
   String get inputViaAi => 'AI';
@@ -886,19 +889,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryOther => 'Other';
 
   @override
-  String get problemNeedsTitle => 'Give it a name first.';
+  String get problemNeedsTitle => 'What should we call it?';
 
   @override
-  String get problemNeedsTime => 'Add a time first.';
+  String get problemNeedsTime => 'When should it happen?';
 
   @override
-  String get problemNeedsAmount => 'How much was it?';
+  String get problemNeedsAmount => 'How much did you spend?';
 
   @override
-  String get problemNeedsCourse => 'Pick the course first.';
+  String get problemNeedsCourse => 'Which course is this for?';
 
   @override
-  String get problemNoClass => 'Sela couldn\'t find that class on that day.';
+  String get problemNoClass => 'Hmm, I couldn\'t find that class on this day.';
 
   @override
   String get settingsSectionAi => 'AI';
@@ -933,7 +936,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rulesPreview => 'Preview';
 
   @override
-  String get rulesEmptyPreview => 'No rules yet. Tap edit to write some.';
+  String get rulesEmptyPreview =>
+      'No rules yet. Add a few to help me know your routine.';
 
   @override
   String rulesUnderstoodCount(int count, int total) {
@@ -962,12 +966,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String suggestDoTask(String title) {
-    return 'Work on $title?';
+    return 'How about working on $title?';
   }
 
   @override
   String suggestSomeday(String title) {
-    return 'Try $title?';
+    return 'Feel like trying $title?';
   }
 
   @override
@@ -1036,7 +1040,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeDayTasks => 'Today';
 
   @override
-  String get closeDayNoTasks => 'Nothing on your list today, nice and light.';
+  String get closeDayNoTasks => 'Nothing on your list today. Enjoy the quiet!';
 
   @override
   String get closeDayMoveAll => 'Move unfinished to tomorrow';
@@ -1081,7 +1085,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeDayFreeTomorrow => 'Free day tomorrow. Rest up!';
 
   @override
-  String get closeDayDone => 'Good night';
+  String get closeDayDone => 'Good night. Rest well!';
 
   @override
   String get settingsSectionNotifications => 'Notifications';
@@ -1105,7 +1109,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifPermissionHint =>
-      'Allow them so Sela can send briefings and reminders.';
+      'Turn on notifications so I can send you reminders and briefings.';
 
   @override
   String get notifPermissionAllow => 'Allow';
@@ -1123,7 +1127,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moneyByCategory => 'This month by category';
 
   @override
-  String get moneyNoCategory => 'Nothing spent this month yet.';
+  String get moneyNoCategory => 'No spending recorded this month.';
 
   @override
   String get moneyAdd => 'Add expense';
@@ -1184,7 +1188,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupImportConfirmBody =>
-      'Everything in Sela will be replaced by this backup. This can\'t be undone.';
+      'Restoring this backup will replace everything currently in Sela. This can\'t be undone.';
 
   @override
   String get backupImportAction => 'Replace';
@@ -1193,13 +1197,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupImported => 'Backup restored';
 
   @override
-  String get backupInvalid => 'That file isn\'t a Sela backup.';
+  String get backupInvalid => 'This file doesn\'t look like a Sela backup.';
 
   @override
   String get backupExported => 'Backup ready';
 
   @override
-  String get backupFailed => 'Something went wrong. Try again.';
+  String get backupFailed => 'Something went wrong. Please try again.';
 
   @override
   String get resetData => 'Reset all data';
@@ -1239,11 +1243,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutLicenses => 'Open-source licenses';
 
   @override
-  String get aboutTagline => 'Sela finds the gaps in your day.';
+  String get aboutTagline => 'Making the most of your little moments.';
 
   @override
   String get settingsAiHint =>
-      'Sela understands most things offline. AI only helps with sentences it isn\'t sure about.';
+      'I can understand most things offline. AI helps when I\'m not quite sure what you mean.';
 
   @override
   String get semesterWeeksFewer => 'Fewer weeks';
@@ -1319,7 +1323,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get wishBoughtBody => 'Want to log it as an expense?';
+  String get wishBoughtBody => 'Want me to log this as an expense?';
 
   @override
   String wishBoughtBodyPrice(String amount) {
@@ -1346,7 +1350,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wishPriceInvalid =>
-      'That price looks off. Try something like 350 or 12.50.';
+      'That amount doesn\'t look right. Try 350 or 12.50.';
 
   @override
   String get wishLink => 'Link (optional)';
@@ -1384,5 +1388,61 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String wishPlanned(String date, String time) {
     return 'Planned for $date at $time';
+  }
+
+  @override
+  String get onbPrivacyTitle => 'Privacy matters, too.';
+
+  @override
+  String get onbMorningHelp =>
+      'Morning briefing: your classes, changes, and deadlines for the day.';
+
+  @override
+  String get onbTomorrowHelp =>
+      'Tomorrow summary: a quick look at tomorrow, sent the night before.';
+
+  @override
+  String get onbInspirationLabel => 'A little something each day';
+
+  @override
+  String get inspirationHelp =>
+      'Shown on your Today page. One a day, and it stays until midnight.';
+
+  @override
+  String get inspirationQuote => 'Quote';
+
+  @override
+  String get inspirationVerse => 'Bible verse';
+
+  @override
+  String get inspirationMix => 'Mix';
+
+  @override
+  String get inspirationNone => 'None';
+
+  @override
+  String get inspirationZenCredit => 'via ZenQuotes';
+
+  @override
+  String get settingsInspiration => 'Daily inspiration';
+
+  @override
+  String get typeIncome => 'Income';
+
+  @override
+  String get moneyNewIncomeTitle => 'New income';
+
+  @override
+  String get moneyEditIncomeTitle => 'Edit income';
+
+  @override
+  String get moneyIncomeDeleted => 'Income deleted';
+
+  @override
+  String get problemNeedsIncomeAmount => 'How much did you get?';
+
+  @override
+  String moneyIncomeMonth(String amount) {
+    return 'Income this month: $amount';
   }
 }

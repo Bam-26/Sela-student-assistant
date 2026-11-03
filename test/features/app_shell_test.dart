@@ -41,17 +41,17 @@ void main() {
       expect(navLabel(label), findsOneWidget);
     }
     expect(find.text('Morning!'), findsOneWidget);
-    expect(find.textContaining('Nothing planned yet'), findsOneWidget);
+    expect(find.textContaining('A fresh start'), findsOneWidget);
   });
 
   testWidgets('tapping each tab shows its placeholder', (tester) async {
     await pumpSelaApp(tester);
     const expected = {
       'Calendar': 'October 2026',
-      'Wishlist': 'park them here',
+      'Wishlist': 'Keep them all here',
       'Money': 'No spending logged',
       'More': 'My Rules',
-      'Today': 'Nothing planned yet',
+      'Today': 'A fresh start',
     };
     for (final entry in expected.entries) {
       await tester.tap(navLabel(entry.key));
@@ -69,9 +69,9 @@ void main() {
     await tester.tap(navLabel('More'));
     await settleRoute(tester);
     const entries = {
-      'Notes': 'No notes yet',
+      'Notes': 'Got a thought',
       'My Rules': 'Write one habit per line',
-      'Timetable': 'No classes yet',
+      'Timetable': 'No classes here yet',
       'Settings': 'Study days',
     };
     for (final entry in entries.entries) {
@@ -100,6 +100,6 @@ void main() {
         .widgetList<SelaMascot>(find.byType(SelaMascot))
         .map((m) => m.mood)
         .toSet();
-    expect(moods, {SelaMood.night});
+    expect(moods, {SelaMood.night, SelaMood.shy});
   });
 }

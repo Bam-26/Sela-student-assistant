@@ -10,7 +10,6 @@ import '../../../core/theme/course_palette.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/editor_sheet.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/sela_mascot.dart';
 import '../../../domain/engines/week_list.dart';
 import '../../../domain/entities/course.dart';
 import '../../../domain/entities/semester.dart';
@@ -31,7 +30,6 @@ class TimetableScreen extends ConsumerWidget {
     final semester = ref.watch(activeSemesterProvider).value;
     final courses = ref.watch(coursesProvider).value ?? const <Course>[];
     final sessions = ref.watch(activeSessionsProvider).value ?? const [];
-    final mood = SelaMood.forTime(ref.watch(clockProvider).now());
 
     return Scaffold(
       appBar: AppBar(
@@ -65,7 +63,6 @@ class TimetableScreen extends ConsumerWidget {
           if (courses.isEmpty)
             EmptyState(
               message: l10n.emptyTimetable,
-              mood: mood,
               action: FilledButton.tonalIcon(
                 onPressed: () => _import(context, ref, semester),
                 icon: const Icon(Icons.upload_file_outlined),

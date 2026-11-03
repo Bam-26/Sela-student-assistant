@@ -144,7 +144,7 @@ void main() {
     await tester.enterText(field, 'kopi');
     await tester.tap(find.byKey(const ValueKey('closeDaySpendAdd')));
     await settle(tester);
-    expect(find.text('How much was it?'), findsOneWidget);
+    expect(find.text('How much did you spend?'), findsOneWidget);
     expect(await data.expenses.getAll(), isEmpty);
 
     await tester.enterText(field, 'kopi 8.5');
@@ -159,7 +159,7 @@ void main() {
       find.byKey(ValueKey('closeDaySpend-${expenses.single.id}')),
       findsOneWidget,
     );
-    expect(find.text('How much was it?'), findsNothing);
+    expect(find.text('How much did you spend?'), findsNothing);
     final input = tester.widget<TextField>(field);
     expect(input.controller!.text, isEmpty);
     expect(input.focusNode!.hasFocus, isTrue);
@@ -196,7 +196,7 @@ void main() {
     );
     expect(find.byKey(const ValueKey('closeDayNoTasks')), findsOneWidget);
     expect(
-      find.text('Nothing on your list today, nice and light.'),
+      find.text('Nothing on your list today. Enjoy the quiet!'),
       findsOneWidget,
     );
     expect(find.text('Free day tomorrow. Rest up!'), findsOneWidget);

@@ -30,7 +30,7 @@ class ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SelaMascot(mood: SelaMood.night, size: SelaMascotSize.card),
+            const SelaMascot(mood: SelaMood.sad, size: SelaMascotSize.card),
             const SizedBox(height: SelaSpacing.lg),
             Text(
               l10n.loadError,

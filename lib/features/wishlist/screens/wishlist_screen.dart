@@ -9,7 +9,6 @@ import '../../../core/router.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/async_states.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/sela_mascot.dart';
 import '../../../domain/engines/wishlist.dart';
 import '../../../domain/entities/item.dart';
 import '../../input/providers.dart';
@@ -123,7 +122,7 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
           ),
         const SizedBox(height: SelaSpacing.md),
         if (view.active.isEmpty && view.bought.isEmpty)
-          _empty(l10n, now)
+          _empty(l10n)
         else
           for (final item in view.active) WishRow(item: item),
         if (view.bought.isNotEmpty) _boughtSection(l10n, view.bought),
@@ -131,9 +130,8 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
     );
   }
 
-  Widget _empty(AppLocalizations l10n, DateTime now) => EmptyState(
+  Widget _empty(AppLocalizations l10n) => EmptyState(
     message: l10n.emptySomeday,
-    mood: SelaMood.forTime(now),
     action: Wrap(
       alignment: WrapAlignment.center,
       spacing: SelaSpacing.sm,

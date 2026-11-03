@@ -130,14 +130,14 @@ void main() {
     // task in the 07:30 gap if another suggestion were showing.
     for (
       var i = 0;
-      i < 3 && _inCard('Work on kumpul laporan?').evaluate().isEmpty;
+      i < 3 && _inCard('How about working on kumpul laporan?').evaluate().isEmpty;
       i++
     ) {
       await tester.tap(find.byKey(const ValueKey('selaCardNext')));
       await _settle(tester);
     }
     expect(_inCard('Free 07:30–09:00 · 1h 30m'), findsOneWidget);
-    expect(_inCard('Work on kumpul laporan?'), findsOneWidget);
+    expect(_inCard('How about working on kumpul laporan?'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('selaCardPut')));
     await _settle(tester);
 

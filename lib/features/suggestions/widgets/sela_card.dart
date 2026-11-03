@@ -65,9 +65,9 @@ class _SelaCardState extends ConsumerState<SelaCard> {
     return AnimatedSwitcher(
       duration: reduceMotion
           ? Duration.zero
-          : const Duration(milliseconds: 380),
-      switchInCurve: Curves.easeOutBack,
-      switchOutCurve: Curves.easeIn,
+          : const Duration(milliseconds: 240),
+      switchInCurve: const Cubic(0.23, 1, 0.32, 1),
+      switchOutCurve: Curves.easeOutCubic,
       transitionBuilder: (child, animation) => FadeTransition(
         opacity: animation,
         child: SlideTransition(
@@ -139,16 +139,8 @@ class _CardBody extends StatelessWidget {
       child: DecoratedBox(
         key: const ValueKey('selaCard'),
         decoration: BoxDecoration(
-          color: t.surface,
+          color: t.surfaceAlt,
           borderRadius: BorderRadius.circular(SelaRadii.card),
-          border: Border.all(color: t.line),
-          boxShadow: [
-            BoxShadow(
-              color: t.ink.withValues(alpha: 0.08),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -209,7 +201,7 @@ class _CardBody extends StatelessWidget {
                                 ),
                                 key: const ValueKey('selaCardNeeds'),
                                 style: text.labelSmall?.copyWith(
-                                  color: t.success,
+                                  color: t.inkMuted,
                                 ),
                               ),
                           ],
@@ -240,7 +232,7 @@ class _CardBody extends StatelessWidget {
                     onPressed: busy ? null : onLater,
                     child: Text(l10n.suggestLater),
                   ),
-                  FilledButton.tonal(
+                  FilledButton(
                     key: const ValueKey('selaCardPut'),
                     onPressed: busy ? null : onPutHere,
                     child: Text(

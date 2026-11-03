@@ -62,7 +62,7 @@ void main() {
       overrides: [timetableFilePickerProvider.overrideWithValue(picker)],
     );
     expect(find.byType(OnboardingScreen), findsOneWidget);
-    expect(find.text("Hi, I'm Sela!"), findsOneWidget);
+    expect(find.text("Hi, I'm Sela, your personal assistant!"), findsOneWidget);
 
     await _next(tester); // welcome
     await tester.enterText(
@@ -160,7 +160,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('importXmum')));
     await _settle(tester);
     expect(
-      find.text("I couldn't find any classes in that file."),
+      find.text("I couldn't find any classes in this file."),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const ValueKey('onboardingSkip')));
