@@ -119,7 +119,7 @@ abstract class AppLocalizations {
   /// No description provided for @tabSomeday.
   ///
   /// In en, this message translates to:
-  /// **'Someday'**
+  /// **'Wishlist'**
   String get tabSomeday;
 
   /// No description provided for @tabMoney.
@@ -203,7 +203,7 @@ abstract class AppLocalizations {
   /// No description provided for @emptySomeday.
   ///
   /// In en, this message translates to:
-  /// **'No someday plans yet. Café to try? Skill to learn?'**
+  /// **'Things you want, places you want to go — park them here.'**
   String get emptySomeday;
 
   /// No description provided for @emptyMoney.
@@ -1199,7 +1199,7 @@ abstract class AppLocalizations {
   /// No description provided for @typeSomeday.
   ///
   /// In en, this message translates to:
-  /// **'Someday'**
+  /// **'Wishlist'**
   String get typeSomeday;
 
   /// No description provided for @labelTitle.
@@ -1277,7 +1277,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionMoveSomeday.
   ///
   /// In en, this message translates to:
-  /// **'Move to Someday'**
+  /// **'Move to Wishlist'**
   String get actionMoveSomeday;
 
   /// No description provided for @actionMarkDone.
@@ -1301,7 +1301,7 @@ abstract class AppLocalizations {
   /// No description provided for @msgMovedSomeday.
   ///
   /// In en, this message translates to:
-  /// **'Saved for someday'**
+  /// **'Saved to your wishlist'**
   String get msgMovedSomeday;
 
   /// No description provided for @msgDeleted.
@@ -1315,18 +1315,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add something'**
   String get emptyTodayAction;
-
-  /// No description provided for @somedayAdd.
-  ///
-  /// In en, this message translates to:
-  /// **'Add an idea'**
-  String get somedayAdd;
-
-  /// No description provided for @somedayPromote.
-  ///
-  /// In en, this message translates to:
-  /// **'Make it a task…'**
-  String get somedayPromote;
 
   /// No description provided for @somedayPromoteHelp.
   ///
@@ -1811,7 +1799,7 @@ abstract class AppLocalizations {
   /// No description provided for @reasonSomeday.
   ///
   /// In en, this message translates to:
-  /// **'From Someday'**
+  /// **'From your wishlist'**
   String get reasonSomeday;
 
   /// No description provided for @reasonMealTime.
@@ -2263,6 +2251,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{Nothing planned} =1{1 item} other{{count} items}}'**
   String a11yDayItems(int count);
+
+  /// No description provided for @wishAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a wish'**
+  String get wishAdd;
+
+  /// No description provided for @wishFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get wishFilterAll;
+
+  /// No description provided for @wishFilterThings.
+  ///
+  /// In en, this message translates to:
+  /// **'Things'**
+  String get wishFilterThings;
+
+  /// No description provided for @wishFilterActivities.
+  ///
+  /// In en, this message translates to:
+  /// **'Activities'**
+  String get wishFilterActivities;
+
+  /// No description provided for @wishKindThing.
+  ///
+  /// In en, this message translates to:
+  /// **'Thing'**
+  String get wishKindThing;
+
+  /// No description provided for @wishKindActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get wishKindActivity;
+
+  /// No description provided for @wishThingsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Things total: {amount}'**
+  String wishThingsTotal(String amount);
+
+  /// No description provided for @wishBoughtAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get wishBoughtAction;
+
+  /// No description provided for @wishPlanAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan it'**
+  String get wishPlanAction;
+
+  /// No description provided for @wishBoughtSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get wishBoughtSection;
+
+  /// No description provided for @wishNotBought.
+  ///
+  /// In en, this message translates to:
+  /// **'Not bought'**
+  String get wishNotBought;
+
+  /// No description provided for @wishStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Want this most'**
+  String get wishStar;
+
+  /// No description provided for @wishUnstar.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove star'**
+  String get wishUnstar;
+
+  /// No description provided for @wishDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from your wishlist'**
+  String get wishDeleted;
+
+  /// No description provided for @wishBoughtTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought {title}?'**
+  String wishBoughtTitle(String title);
+
+  /// No description provided for @wishBoughtBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Want to log it as an expense?'**
+  String get wishBoughtBody;
+
+  /// No description provided for @wishBoughtBodyPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Want to log {amount} as an expense?'**
+  String wishBoughtBodyPrice(String amount);
+
+  /// No description provided for @wishLogExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Log expense'**
+  String get wishLogExpense;
+
+  /// No description provided for @wishJustMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Just mark bought'**
+  String get wishJustMark;
+
+  /// No description provided for @wishMarkedBought.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as bought'**
+  String get wishMarkedBought;
+
+  /// No description provided for @wishNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New wish'**
+  String get wishNewTitle;
+
+  /// No description provided for @wishEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit wish'**
+  String get wishEditTitle;
+
+  /// No description provided for @wishPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (optional)'**
+  String get wishPrice;
+
+  /// No description provided for @wishPriceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That price looks off. Try something like 350 or 12.50.'**
+  String get wishPriceInvalid;
+
+  /// No description provided for @wishLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link (optional)'**
+  String get wishLink;
+
+  /// No description provided for @wishLinkInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That doesn\'t look like a web link.'**
+  String get wishLinkInvalid;
+
+  /// No description provided for @wishNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get wishNote;
+
+  /// No description provided for @wishPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place (optional)'**
+  String get wishPlace;
+
+  /// No description provided for @wishDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'How long?'**
+  String get wishDuration;
+
+  /// No description provided for @wishExample1.
+  ///
+  /// In en, this message translates to:
+  /// **'Want to buy keyboard RM350'**
+  String get wishExample1;
+
+  /// No description provided for @wishExample2.
+  ///
+  /// In en, this message translates to:
+  /// **'Want to try Cafe Y'**
+  String get wishExample2;
+
+  /// No description provided for @wishPlanTimeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What time?'**
+  String get wishPlanTimeHelp;
+
+  /// No description provided for @wishNoTime.
+  ///
+  /// In en, this message translates to:
+  /// **'No set time'**
+  String get wishNoTime;
+
+  /// No description provided for @wishPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned for {date} at {time}'**
+  String wishPlanned(String date, String time);
 }
 
 class _AppLocalizationsDelegate

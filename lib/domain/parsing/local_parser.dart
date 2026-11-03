@@ -1,6 +1,7 @@
 import '../../core/clock.dart';
 import '../entities/app_settings.dart';
 import '../entities/course.dart';
+import '../entities/item.dart' show WishKind;
 import '../entities/time_types.dart';
 import 'course_matcher.dart';
 import 'date_parser.dart';
@@ -11,6 +12,7 @@ import 'text_scan.dart';
 import 'time_parser.dart';
 import 'venue_parser.dart';
 import 'vocab.dart';
+import 'wish_link.dart';
 
 /// Offline natural-language parser for the smart input (SPEC F6).
 /// Understands English, Indonesian and Malay. Pure Dart.
@@ -49,7 +51,17 @@ class LocalParser {
     if (note != null) return note;
 
     final tags = _tags(scan);
-    var money = parseExplicitMoney(scan, settings.currency);
+    if (_cue(scan, thingWishWords, remove: true)) {
+      return _thingWish(scan, text, tags);
+    }
+    final tryCue = _cue(scan, tryWishWords, remove: true);
+    // Claimed first so a URL's digits are never read as money or a time; it
+    // only leaves the title if this turns out to be a wish.
+    final wishLink = tryCue || rx('$wb(${alt(somedayWords)})$we').hasMatch(text)
+        ? _claimLink(scan, remove: false)
+        : null;
+    // A price on something to try stays in the title; it isn't money spent.
+    var money = tryCue ? null : parseExplicitMoney(scan, settings.currency);
     final explicitMoney = money != null;
     final duration = parseDuration(scan);
     final time = parseTime(scan);
@@ -62,7 +74,7 @@ class LocalParser {
     final hasClassCue = cancel || extra || classCue;
 
     var leadingMoney = false;
-    if (money == null && !taskCue && !hasClassCue) {
+    if (money == null && !tryCue && !taskCue && !hasClassCue) {
       if (hasSpendCue(text)) {
         money = parseBareMoney(scan, settings.currency);
       } else if (time == null && date == null && duration == null) {
@@ -138,10 +150,16 @@ class LocalParser {
         estimateMinutes: duration,
       );
     }
-    if (someday && date == null && time == null) {
+    if ((someday || tryCue) && date == null && time == null) {
+      if (wishLink != null) scan.drop(wishLink.start, wishLink.end);
+      final wishTitle = wishLink == null
+          ? title
+          : scan.remainder(edgeFillers: titleFillers);
       return result(ParseType.someday, 0.8).copyWith(
-        title: title.isEmpty ? text : title,
+        title: wishTitle.isEmpty ? text : wishTitle,
         estimateMinutes: duration,
+        wishKind: WishKind.activity,
+        link: wishLink?.url,
       );
     }
     if (time != null) {
@@ -161,6 +179,41 @@ class LocalParser {
       ParseType.task,
       hints ? 0.5 : 0.4,
     ).copyWith(title: title.isEmpty ? text : title, estimateMinutes: duration);
+  }
+
+  /// "pengen beli keyboard 350rb": a Thing, the amount is its price. Only an
+  /// explicit amount counts, so "mau beli iphone 15" keeps its number. Dates
+  /// stay in the title: this is a wish, not a plan.
+  ParseResult _thingWish(TextScan scan, String text, List<String> tags) {
+    final link = _claimLink(scan, remove: true);
+    final price = parseExplicitMoney(scan, settings.currency);
+    final title = scan.remainder(edgeFillers: titleFillers);
+    return ParseResult(
+      type: ParseType.someday,
+      title: title.isEmpty ? text : title,
+      tags: tags,
+      confidence: title.isEmpty ? 0.6 : 0.9,
+      matchedSpans: scan.sortedSpans(),
+      wishKind: WishKind.thing,
+      priceMinor: price?.amountMinor,
+      priceCurrency: price?.currency,
+      link: link?.url,
+    );
+  }
+
+  /// The first web link in the text.
+  ({int start, int end, String url})? _claimLink(
+    TextScan scan, {
+    required bool remove,
+  }) {
+    final m = scan.firstFree(wishLinkPattern);
+    if (m == null) return null;
+    final raw = m.group(0)!.replaceAll(RegExp(r'[.,;:!?)]+$'), '');
+    final url = normalizeWishLink(raw);
+    if (url == null) return null;
+    final end = m.start + raw.length;
+    scan.claim(m.start, end, SpanKind.link, remove: remove);
+    return (start: m.start, end: end, url: url);
   }
 
   ParseResult _event(

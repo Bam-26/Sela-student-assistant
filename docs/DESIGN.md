@@ -57,5 +57,5 @@ Empty states have a mascot + one line + one action.
   gutter 44 px, 15-min snapping grid lines very faint, blocks with course tint.
 - **Month view**: rounded day cells, dots for items, heat tint = surfaceAlt→brandSoft by busy hours,
   today ring, week numbers in a muted left column.
-- **Bottom nav**: 5 tabs (Today, Calendar, Someday, Money, More) with outline icons, active tab gets
+- **Bottom nav**: 5 tabs (Today, Calendar, Wishlist, Money, More) with outline icons, active tab gets
   a brandSoft pill behind the icon.

@@ -4,6 +4,7 @@ import '../../core/clock.dart';
 import '../../core/haptics.dart';
 import '../../core/providers.dart';
 import '../../domain/engines/free_slot_finder.dart';
+import '../../domain/engines/item_actions.dart' show clearWishFields;
 import '../../domain/engines/suggestion_engine.dart';
 import '../../domain/entities/item.dart';
 import '../../domain/entities/suggestion_feedback.dart';
@@ -84,7 +85,7 @@ class SuggestionActions {
     await _record(s, SuggestionAction.accepted);
     if (item == null) return null;
     final start = date.toDateTime(s.startMinutes);
-    final moved = item.copyWith(
+    final moved = clearWishFields(item).copyWith(
       type: ItemType.task,
       startAt: start,
       endAt: start.add(Duration(minutes: s.needsMinutes)),

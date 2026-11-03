@@ -19,7 +19,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabCalendar => 'Calendar';
 
   @override
-  String get tabSomeday => 'Someday';
+  String get tabSomeday => 'Wishlist';
 
   @override
   String get tabMoney => 'Money';
@@ -72,7 +72,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptySomeday =>
-      'No someday plans yet. Café to try? Skill to learn?';
+      'Things you want, places you want to go — park them here.';
 
   @override
   String get emptyMoney => 'No spending logged. Your wallet says thanks.';
@@ -665,7 +665,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typeNote => 'Note';
 
   @override
-  String get typeSomeday => 'Someday';
+  String get typeSomeday => 'Wishlist';
 
   @override
   String get labelTitle => 'Title';
@@ -704,7 +704,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionMoveTomorrow => 'Move to tomorrow';
 
   @override
-  String get actionMoveSomeday => 'Move to Someday';
+  String get actionMoveSomeday => 'Move to Wishlist';
 
   @override
   String get actionMarkDone => 'Mark done';
@@ -716,19 +716,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get msgMovedTomorrow => 'Moved to tomorrow';
 
   @override
-  String get msgMovedSomeday => 'Saved for someday';
+  String get msgMovedSomeday => 'Saved to your wishlist';
 
   @override
   String get msgDeleted => 'Deleted';
 
   @override
   String get emptyTodayAction => 'Add something';
-
-  @override
-  String get somedayAdd => 'Add an idea';
-
-  @override
-  String get somedayPromote => 'Make it a task…';
 
   @override
   String get somedayPromoteHelp => 'When do you want to do it?';
@@ -1002,7 +996,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reasonNoDueDate => 'No deadline';
 
   @override
-  String get reasonSomeday => 'From Someday';
+  String get reasonSomeday => 'From your wishlist';
 
   @override
   String get reasonMealTime => 'Meal time';
@@ -1259,5 +1253,116 @@ class AppLocalizationsEn extends AppLocalizations {
       zero: 'Nothing planned',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get wishAdd => 'Add a wish';
+
+  @override
+  String get wishFilterAll => 'All';
+
+  @override
+  String get wishFilterThings => 'Things';
+
+  @override
+  String get wishFilterActivities => 'Activities';
+
+  @override
+  String get wishKindThing => 'Thing';
+
+  @override
+  String get wishKindActivity => 'Activity';
+
+  @override
+  String wishThingsTotal(String amount) {
+    return 'Things total: $amount';
+  }
+
+  @override
+  String get wishBoughtAction => 'Bought';
+
+  @override
+  String get wishPlanAction => 'Plan it';
+
+  @override
+  String get wishBoughtSection => 'Bought';
+
+  @override
+  String get wishNotBought => 'Not bought';
+
+  @override
+  String get wishStar => 'Want this most';
+
+  @override
+  String get wishUnstar => 'Remove star';
+
+  @override
+  String get wishDeleted => 'Removed from your wishlist';
+
+  @override
+  String wishBoughtTitle(String title) {
+    return 'Bought $title?';
+  }
+
+  @override
+  String get wishBoughtBody => 'Want to log it as an expense?';
+
+  @override
+  String wishBoughtBodyPrice(String amount) {
+    return 'Want to log $amount as an expense?';
+  }
+
+  @override
+  String get wishLogExpense => 'Log expense';
+
+  @override
+  String get wishJustMark => 'Just mark bought';
+
+  @override
+  String get wishMarkedBought => 'Marked as bought';
+
+  @override
+  String get wishNewTitle => 'New wish';
+
+  @override
+  String get wishEditTitle => 'Edit wish';
+
+  @override
+  String get wishPrice => 'Price (optional)';
+
+  @override
+  String get wishPriceInvalid =>
+      'That price looks off. Try something like 350 or 12.50.';
+
+  @override
+  String get wishLink => 'Link (optional)';
+
+  @override
+  String get wishLinkInvalid => 'That doesn\'t look like a web link.';
+
+  @override
+  String get wishNote => 'Note (optional)';
+
+  @override
+  String get wishPlace => 'Place (optional)';
+
+  @override
+  String get wishDuration => 'How long?';
+
+  @override
+  String get wishExample1 => 'Want to buy keyboard RM350';
+
+  @override
+  String get wishExample2 => 'Want to try Cafe Y';
+
+  @override
+  String get wishPlanTimeHelp => 'What time?';
+
+  @override
+  String get wishNoTime => 'No set time';
+
+  @override
+  String wishPlanned(String date, String time) {
+    return 'Planned for $date at $time';
   }
 }

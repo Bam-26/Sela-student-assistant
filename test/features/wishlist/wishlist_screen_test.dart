@@ -16,20 +16,20 @@ Finder navLabel(String label) =>
     find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
 
 void main() {
-  testWidgets('add an idea, then promote it to a task', (tester) async {
+  testWidgets('add an activity, then plan it as a task', (tester) async {
     tester.view.physicalSize = const Size(800, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final data = FakeData(settings: const AppSettings(onboardingDone: true));
     await pumpSelaApp(tester, data: data);
-    await tester.tap(navLabel('Someday'));
+    await tester.tap(navLabel('Wishlist'));
     await settle(tester);
-    expect(find.textContaining('No someday plans yet'), findsOneWidget);
+    expect(find.textContaining('park them here'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('somedayAddEmpty')));
+    await tester.tap(find.byKey(const ValueKey('wishAdd')));
     await settle(tester);
     await tester.enterText(
-      find.byKey(const ValueKey('itemTitle')),
+      find.byKey(const ValueKey('wishTitle')),
       'Learn Docker',
     );
     await tester.tap(find.byKey(const ValueKey('estimate-60')));
@@ -38,46 +38,50 @@ void main() {
 
     final idea = (await data.items.getAll()).single;
     expect(idea.type, ItemType.someday);
+    expect(idea.wishKind, WishKind.activity);
     expect(idea.estimateMinutes, 60);
     expect(idea.dueAt, isNull);
     expect(find.text('Learn Docker'), findsOneWidget);
     expect(find.text('1h'), findsOneWidget);
 
-    await tester.tap(find.byKey(ValueKey('ideaMenu-${idea.id}')));
-    await settle(tester);
-    await tester.tap(find.text('Make it a task…'));
+    await tester.tap(find.byKey(ValueKey('wishAction-${idea.id}')));
     await settle(tester);
     // Date picker opens on tomorrow (Tue 20 Oct 2026).
     await tester.tap(find.text('OK'));
     await settle(tester);
+    await tester.tap(find.text('No set time'));
+    await settle(tester);
 
     final task = (await data.items.getById(idea.id))!;
     expect(task.type, ItemType.task);
+    expect(task.wishKind, isNull);
     expect(task.dueAt, DateTime(2026, 10, 20, 23, 59));
     expect(find.text('Learn Docker'), findsNothing);
     expect(find.textContaining('Now a task for'), findsOneWidget);
-    expect(find.textContaining('No someday plans yet'), findsOneWidget);
+    expect(find.textContaining('park them here'), findsOneWidget);
   });
 
-  testWidgets('delete an idea from its menu', (tester) async {
+  testWidgets('swipe left deletes a wish', (tester) async {
     final data = FakeData(settings: const AppSettings(onboardingDone: true));
     await data.items.save(
       Item(
         id: 'cafe',
         type: ItemType.someday,
         title: 'Try café Y',
+        wishKind: WishKind.activity,
         createdAt: DateTime(2026, 10, 1),
         updatedAt: DateTime(2026, 10, 1),
       ),
     );
     await pumpSelaApp(tester, data: data);
-    await tester.tap(navLabel('Someday'));
+    await tester.tap(navLabel('Wishlist'));
     await settle(tester);
     expect(find.text('Try café Y'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('ideaMenu-cafe')));
-    await settle(tester);
-    await tester.tap(find.text('Delete'));
+    await tester.drag(
+      find.byKey(const ValueKey('wish-cafe')),
+      const Offset(-600, 0),
+    );
     await settle(tester);
     expect(await data.items.getAll(), isEmpty);
     expect(find.text('Try café Y'), findsNothing);

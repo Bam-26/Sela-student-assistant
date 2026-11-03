@@ -42,6 +42,8 @@ const endOfDayMinutes = 23 * 60 + 59;
 /// - Task due = date at start (or 23:59); a time without a date = today.
 /// - Event needs a start; no date = today.
 /// - Expense spent "now", or on the parsed date at the current time.
+/// - Wish: a Thing keeps its price (in [ParseResult.wishPriceCurrency], else
+///   [defaultCurrency]); an Activity never has one.
 /// - classExtra: end defaults to the length of one of the course's
 ///   sessions (else 2 h).
 /// - classCancel: the course's regular occurrence on the date, or (no date)
@@ -52,6 +54,7 @@ ParseOutcome outcomeOf(
   required String id,
   List<ClassSession> sessions = const [],
   List<ClassOccurrence> Function(LocalDate date)? occurrencesOn,
+  String defaultCurrency = 'MYR',
 }) {
   final today = LocalDate.fromDateTime(now);
   final title = r.title.trim();
@@ -90,13 +93,24 @@ ParseOutcome outcomeOf(
         ),
       );
     case ParseType.note:
+      if (title.isEmpty) return const ProblemOutcome(ParseProblem.needsTitle);
+      return ItemOutcome(item(ItemType.note));
     case ParseType.someday:
       if (title.isEmpty) return const ProblemOutcome(ParseProblem.needsTitle);
+      final kind = r.effectiveWishKind;
+      final price = kind == WishKind.thing ? r.wishPriceMinor : null;
       return ItemOutcome(
-        item(r.type == ParseType.note ? ItemType.note : ItemType.someday),
+        item(ItemType.someday).copyWith(
+          wishKind: kind,
+          priceMinor: price,
+          priceCurrency: price == null
+              ? null
+              : (r.wishPriceCurrency ?? defaultCurrency),
+          link: r.link,
+        ),
       );
     case ParseType.expense:
-      final amount = r.amountMinor;
+      final amount = r.wishPriceMinor;
       if (amount == null || amount <= 0) {
         return const ProblemOutcome(ParseProblem.needsAmount);
       }
@@ -105,7 +119,7 @@ ParseOutcome outcomeOf(
         Expense(
           id: id,
           amountMinor: amount,
-          currency: r.currency ?? 'MYR',
+          currency: r.wishPriceCurrency ?? 'MYR',
           category: r.category ?? ExpenseCategory.other,
           note: title.isEmpty ? null : title,
           spentAt: date == null || date == today

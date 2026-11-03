@@ -11,6 +11,7 @@ import 'package:sela/data/repositories/drift_rules_repository.dart';
 import 'package:sela/data/repositories/drift_schedule_repository.dart';
 import 'package:sela/data/repositories/drift_settings_repository.dart';
 import 'package:sela/data/repositories/drift_suggestion_feedback_repository.dart';
+import 'package:sela/domain/entities/item.dart';
 
 import 'repository_contract.dart';
 
@@ -32,10 +33,67 @@ void main() {
     () async => driftRepoSet(AppDatabase(NativeDatabase.memory())),
   );
 
-  test('schema version is 1 and every table exists', () async {
+  test('v1 → v2: someday rows become activities, other rows stay', () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute('''
+            CREATE TABLE items (
+              id TEXT NOT NULL PRIMARY KEY,
+              type TEXT NOT NULL,
+              title TEXT NOT NULL,
+              body TEXT NOT NULL DEFAULT '',
+              start_at INTEGER,
+              end_at INTEGER,
+              due_at INTEGER,
+              estimate_minutes INTEGER,
+              done INTEGER NOT NULL DEFAULT 0 CHECK (done IN (0, 1)),
+              done_at INTEGER,
+              tags TEXT NOT NULL DEFAULT '',
+              course_id TEXT,
+              location TEXT,
+              created_at INTEGER NOT NULL,
+              updated_at INTEGER NOT NULL,
+              source TEXT NOT NULL
+            );
+          ''');
+          for (final (id, type) in [('i', 'someday'), ('t', 'task')]) {
+            raw.execute(
+              'INSERT INTO items (id, type, title, created_at, updated_at, '
+              "source) VALUES ('$id', '$type', 'x', 1, 1, 'manual')",
+            );
+          }
+          raw.execute('PRAGMA user_version = 1');
+        },
+      ),
+    );
+    addTearDown(db.close);
+    final repo = DriftItemRepository(db);
+    final idea = (await repo.getById('i'))!;
+    expect(idea.wishKind, WishKind.activity);
+    expect(idea.starred, isFalse);
+    expect(idea.priceMinor, isNull);
+    expect((await repo.getById('t'))!.wishKind, isNull);
+  });
+
+  test('a backup from before the wishlist reads as activities', () {
+    Map<String, Object?> json(String type) => {
+      'id': 'x',
+      'type': type,
+      'title': 'x',
+      'createdAt': 1,
+      'updatedAt': 1,
+    };
+    final idea = Item.fromJson(json('someday'));
+    expect(idea.wishKind, WishKind.activity);
+    expect(idea.starred, isFalse);
+    expect(Item.fromJson(json('task')).wishKind, isNull);
+  });
+
+  test('schema version is 2 and every table exists', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    expect(db.schemaVersion, 1);
+    expect(db.schemaVersion, 2);
     final rows = await db
         .customSelect("SELECT name FROM sqlite_master WHERE type = 'table'")
         .get();

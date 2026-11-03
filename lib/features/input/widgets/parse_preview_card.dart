@@ -6,11 +6,13 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/sela_mascot.dart';
 import '../../../domain/entities/course.dart';
 import '../../../domain/entities/expense.dart';
+import '../../../domain/entities/item.dart' show WishKind;
 import '../../../domain/entities/time_types.dart';
 import '../../../domain/parsing/money_parser.dart';
 import '../../../domain/parsing/parse_outcome.dart';
 import '../../../domain/parsing/parse_result.dart';
 import 'chip_editors.dart';
+import 'wish_preview_chips.dart';
 
 /// "Sela understood: Event · tomorrow 14:00 · A3-204" with the typed text
 /// (recognised parts highlighted), editable chips and Save / Edit.
@@ -294,7 +296,18 @@ class _PreviewChips extends StatelessWidget {
             avatar: const Icon(Icons.timelapse, size: 18),
             label: Text(l10n.chipEstimate(Fmt.duration(l10n, m))),
           ),
-        if (timed || r.venue != null)
+        if (type == ParseType.someday)
+          ...wishPreviewChips(
+            context,
+            result: r,
+            currency: currency,
+            onChanged: onChanged,
+            chip: chip,
+          ),
+        if (timed ||
+            r.venue != null ||
+            (type == ParseType.someday &&
+                r.effectiveWishKind == WishKind.activity))
           chip(
             'venue',
             Icons.place_outlined,
@@ -334,8 +347,8 @@ class _PreviewChips extends StatelessWidget {
     Widget Function(String, IconData, String, VoidCallback) chip,
   ) {
     final r = result;
-    final currency = r.currency ?? this.currency;
-    final amount = r.amountMinor;
+    final currency = r.wishPriceCurrency ?? this.currency;
+    final amount = r.wishPriceMinor;
     final category = r.category ?? ExpenseCategory.other;
     return [
       chip(

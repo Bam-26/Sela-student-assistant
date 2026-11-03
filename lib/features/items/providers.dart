@@ -65,6 +65,28 @@ class ItemActions {
   Future<void> promoteToTask(Item item, LocalDate due) =>
       _repo.save(actions.promoteToTask(item, due, _clock.now()));
 
+  Future<void> promoteToEvent(Item item, LocalDate date, int start) =>
+      _repo.save(actions.promoteToEvent(item, date, start, _clock.now()));
+
+  /// Saves an already complete item (the wishlist editor).
+  Future<void> save(Item item) => _repo.save(item);
+
+  Future<void> toggleStar(Item item) {
+    Haptics.select();
+    return _repo.save(
+      item.copyWith(starred: !item.starred, updatedAt: _clock.now()),
+    );
+  }
+
+  /// [bought] false puts the wish back; a logged expense stays in Money.
+  Future<void> setBought(Item item, {required bool bought}) {
+    Haptics.success();
+    final now = _clock.now();
+    return _repo.save(
+      item.copyWith(boughtAt: bought ? now : null, updatedAt: now),
+    );
+  }
+
   Future<void> delete(Item item) {
     Haptics.delete();
     return _repo.delete(item.id);

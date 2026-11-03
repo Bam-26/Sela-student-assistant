@@ -4,6 +4,7 @@ import 'package:firebase_ai/firebase_ai.dart';
 
 import '../../core/ai_config.dart';
 import '../../domain/entities/expense.dart';
+import '../../domain/entities/item.dart' show WishKind;
 import '../../domain/entities/time_types.dart';
 import '../../domain/parsing/money_parser.dart';
 import '../../domain/parsing/parse_context.dart';
@@ -69,6 +70,14 @@ final parseSchema = Schema.object(
     ),
     'tags': Schema.array(items: Schema.string()),
     'confidence': Schema.number(minimum: 0, maximum: 1),
+    'wishKind': Schema.enumString(
+      enumValues: [for (final k in WishKind.values) k.name],
+      nullable: true,
+    ),
+    'priceMinor': Schema.integer(nullable: true),
+    'priceCurrency': Schema.string(nullable: true),
+    'link': Schema.string(description: 'http(s) URL', nullable: true),
+    'place': Schema.string(nullable: true),
   },
   optionalProperties: [
     'date',
@@ -81,6 +90,11 @@ final parseSchema = Schema.object(
     'currency',
     'category',
     'tags',
+    'wishKind',
+    'priceMinor',
+    'priceCurrency',
+    'link',
+    'place',
   ],
 );
 
@@ -99,11 +113,17 @@ You read one line typed by a university student (English, Indonesian or Malay)
 into a planner app and return JSON only.
 Now: ${today.toIso()} (ISO weekday ${today.weekday}) ${MinutesOfDay.format(MinutesOfDay.fromDateTime(ctx.now))}.
 Types: task (to do, maybe with a due date), event (fixed time), note, someday
-(vague idea, no date), expense (money spent), classExtra (replacement/extra class
-of a course), classCancel (a course's class is cancelled).
+(a wish with no date), expense (money already spent), classExtra (replacement/extra
+class of a course), classCancel (a course's class is cancelled).
+Wishes (type someday only; leave these fields null for other types):
+- wishKind "thing": something they want to buy but have not bought. A price goes in
+  priceMinor and priceCurrency, never in amountMinor, and the type is not expense.
+- wishKind "activity": something they want to do or try. Where goes in place, how
+  long goes in estimateMinutes.
+- link: a web address from the text, if any. Never invent one.
 Rules: a bare hour 1-7 without am/pm means 13:00-19:00. Dates as YYYY-MM-DD,
 times as HH:mm. "title" is short, without the date/time/venue words.
-Money: amountMinor in minor units of the currency (${ctx.currency} has
+Money: amountMinor and priceMinor in minor units of the currency (${ctx.currency} has
 ${currencyDecimals(ctx.currency)} decimals; IDR has 0). Default currency ${ctx.currency}.
 courseId must be one of these ids or null:
 ${courses.isEmpty ? '(no courses)' : courses}

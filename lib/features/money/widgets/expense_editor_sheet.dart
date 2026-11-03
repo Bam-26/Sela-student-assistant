@@ -10,21 +10,49 @@ import '../../../core/widgets/editor_sheet.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../../domain/entities/expense.dart';
 import '../../../domain/entities/time_types.dart';
-import '../../../domain/parsing/money_parser.dart';
 import '../../input/widgets/chip_editors.dart';
 import '../category_style.dart';
 import '../providers.dart';
 
-/// Opens the add/edit expense sheet ([expense] null = new).
-Future<void> showExpenseEditor(BuildContext context, {Expense? expense}) =>
-    showEditorSheet<void>(context, (_) => ExpenseEditorSheet(expense: expense));
+/// Opens the add/edit expense sheet ([expense] null = new; the `prefill`
+/// values preset a new one). Returns true when it was saved.
+Future<bool> showExpenseEditor(
+  BuildContext context, {
+  Expense? expense,
+  int? prefillAmountMinor,
+  String? prefillCurrency,
+  String? prefillNote,
+  ExpenseCategory? prefillCategory,
+}) async =>
+    await showEditorSheet<bool>(
+      context,
+      (_) => ExpenseEditorSheet(
+        expense: expense,
+        prefillAmountMinor: prefillAmountMinor,
+        prefillCurrency: prefillCurrency,
+        prefillNote: prefillNote,
+        prefillCategory: prefillCategory,
+      ),
+    ) ??
+    false;
 
 /// Amount, category, note and date of one expense. New expenses use the
 /// settings currency; edited ones keep their own.
 class ExpenseEditorSheet extends ConsumerStatefulWidget {
-  const ExpenseEditorSheet({super.key, this.expense});
+  const ExpenseEditorSheet({
+    super.key,
+    this.expense,
+    this.prefillAmountMinor,
+    this.prefillCurrency,
+    this.prefillNote,
+    this.prefillCategory,
+  });
 
   final Expense? expense;
+  final int? prefillAmountMinor;
+  final String? prefillCurrency;
+  final String? prefillNote;
+  final ExpenseCategory? prefillCategory;
 
   @override
   ConsumerState<ExpenseEditorSheet> createState() => _ExpenseEditorState();
@@ -43,22 +71,17 @@ class _ExpenseEditorState extends ConsumerState<ExpenseEditorSheet> {
     super.initState();
     final e = widget.expense;
     _currency =
-        e?.currency ?? ref.read(settingsProvider).value?.currency ?? 'MYR';
+        e?.currency ??
+        widget.prefillCurrency ??
+        ref.read(settingsProvider).value?.currency ??
+        'MYR';
+    final minor = e?.amountMinor ?? widget.prefillAmountMinor;
     _amount = TextEditingController(
-      text: e == null ? '' : _amountText(e.amountMinor, e.currency),
+      text: minor == null ? '' : amountToText(minor, _currency),
     );
-    _note = TextEditingController(text: e?.note ?? '');
-    _category = e?.category ?? ExpenseCategory.food;
+    _note = TextEditingController(text: e?.note ?? widget.prefillNote ?? '');
+    _category = e?.category ?? widget.prefillCategory ?? ExpenseCategory.food;
     _date = LocalDate.fromDateTime(e?.spentAt ?? ref.read(clockProvider).now());
-  }
-
-  static String _amountText(int minor, String currency) {
-    final decimals = currencyDecimals(currency);
-    var scale = 1;
-    for (var i = 0; i < decimals; i++) {
-      scale *= 10;
-    }
-    return (minor / scale).toStringAsFixed(decimals);
   }
 
   @override
@@ -92,7 +115,7 @@ class _ExpenseEditorState extends ConsumerState<ExpenseEditorSheet> {
     );
     await ref.read(moneyActionsProvider).save(expense);
     Haptics.success();
-    if (mounted) Navigator.pop(context);
+    if (mounted) Navigator.pop(context, true);
   }
 
   @override
@@ -107,7 +130,7 @@ class _ExpenseEditorState extends ConsumerState<ExpenseEditorSheet> {
         TextField(
           key: const ValueKey('expenseAmount'),
           controller: _amount,
-          autofocus: widget.expense == null,
+          autofocus: widget.expense == null && _amount.text.isEmpty,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),

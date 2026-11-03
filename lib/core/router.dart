@@ -14,7 +14,7 @@ import '../features/rules/screens/rules_screen.dart';
 import '../features/schedule/screens/course_screen.dart';
 import '../features/schedule/screens/timetable_screen.dart';
 import '../features/settings/screens/settings_screen.dart';
-import '../features/someday/screens/someday_screen.dart';
+import '../features/wishlist/screens/wishlist_screen.dart';
 import '../features/today/screens/today_screen.dart';
 import 'providers.dart';
 import 'widgets/app_shell.dart';
@@ -107,7 +107,7 @@ GoRouter createRouter({
             routes: [tab(AppRoutes.calendar, const CalendarScreen())],
           ),
           StatefulShellBranch(
-            routes: [tab(AppRoutes.someday, const SomedayScreen())],
+            routes: [tab(AppRoutes.someday, const WishlistScreen())],
           ),
           StatefulShellBranch(
             routes: [tab(AppRoutes.money, const MoneyScreen())],

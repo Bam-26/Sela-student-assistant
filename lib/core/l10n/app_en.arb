@@ -6,7 +6,7 @@
   },
   "tabToday": "Today",
   "tabCalendar": "Calendar",
-  "tabSomeday": "Someday",
+  "tabSomeday": "Wishlist",
   "tabMoney": "Money",
   "tabMore": "More",
   "greetingMorning": "Morning!",
@@ -70,7 +70,7 @@
     }
   },
   "emptyToday": "Nothing planned yet. Tell me what's on today!",
-  "emptySomeday": "No someday plans yet. Café to try? Skill to learn?",
+  "emptySomeday": "Things you want, places you want to go — park them here.",
   "emptyMoney": "No spending logged. Your wallet says thanks.",
   "emptyNotes": "No notes yet. Jot down an idea anytime.",
   "emptyTimetable": "No classes yet. Import or add your timetable.",
@@ -444,7 +444,7 @@
   "typeTask": "Task",
   "typeEvent": "Event",
   "typeNote": "Note",
-  "typeSomeday": "Someday",
+  "typeSomeday": "Wishlist",
   "labelTitle": "Title",
   "labelBody": "Details (optional)",
   "labelTags": "Tags (optional)",
@@ -457,15 +457,13 @@
   "errorEventNeedsTime": "Events need a date and start time.",
   "actionAdd": "Add",
   "actionMoveTomorrow": "Move to tomorrow",
-  "actionMoveSomeday": "Move to Someday",
+  "actionMoveSomeday": "Move to Wishlist",
   "actionMarkDone": "Mark done",
   "actionMarkUndone": "Mark not done",
   "msgMovedTomorrow": "Moved to tomorrow",
-  "msgMovedSomeday": "Saved for someday",
+  "msgMovedSomeday": "Saved to your wishlist",
   "msgDeleted": "Deleted",
   "emptyTodayAction": "Add something",
-  "somedayAdd": "Add an idea",
-  "somedayPromote": "Make it a task…",
   "somedayPromoteHelp": "When do you want to do it?",
   "somedayPromoted": "Now a task for {date}",
   "@somedayPromoted": {
@@ -650,7 +648,7 @@
     }
   },
   "reasonNoDueDate": "No deadline",
-  "reasonSomeday": "From Someday",
+  "reasonSomeday": "From your wishlist",
   "reasonMealTime": "Meal time",
   "reasonBreather": "Short gap",
   "suggestPutHere": "Put it here",
@@ -775,6 +773,71 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "wishAdd": "Add a wish",
+  "wishFilterAll": "All",
+  "wishFilterThings": "Things",
+  "wishFilterActivities": "Activities",
+  "wishKindThing": "Thing",
+  "wishKindActivity": "Activity",
+  "wishThingsTotal": "Things total: {amount}",
+  "@wishThingsTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wishBoughtAction": "Bought",
+  "wishPlanAction": "Plan it",
+  "wishBoughtSection": "Bought",
+  "wishNotBought": "Not bought",
+  "wishStar": "Want this most",
+  "wishUnstar": "Remove star",
+  "wishDeleted": "Removed from your wishlist",
+  "wishBoughtTitle": "Bought {title}?",
+  "@wishBoughtTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "wishBoughtBody": "Want to log it as an expense?",
+  "wishBoughtBodyPrice": "Want to log {amount} as an expense?",
+  "@wishBoughtBodyPrice": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wishLogExpense": "Log expense",
+  "wishJustMark": "Just mark bought",
+  "wishMarkedBought": "Marked as bought",
+  "wishNewTitle": "New wish",
+  "wishEditTitle": "Edit wish",
+  "wishPrice": "Price (optional)",
+  "wishPriceInvalid": "That price looks off. Try something like 350 or 12.50.",
+  "wishLink": "Link (optional)",
+  "wishLinkInvalid": "That doesn't look like a web link.",
+  "wishNote": "Note (optional)",
+  "wishPlace": "Place (optional)",
+  "wishDuration": "How long?",
+  "wishExample1": "Want to buy keyboard RM350",
+  "wishExample2": "Want to try Cafe Y",
+  "wishPlanTimeHelp": "What time?",
+  "wishNoTime": "No set time",
+  "wishPlanned": "Planned for {date} at {time}",
+  "@wishPlanned": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
       }
     }
   }

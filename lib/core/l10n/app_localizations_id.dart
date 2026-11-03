@@ -19,7 +19,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get tabCalendar => 'Kalender';
 
   @override
-  String get tabSomeday => 'Nanti';
+  String get tabSomeday => 'Wishlist';
 
   @override
   String get tabMoney => 'Uang';
@@ -72,7 +72,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get emptySomeday =>
-      'Belum ada rencana \"nanti\". Kafe yang mau dicoba? Skill baru?';
+      'Barang yang kamu mau, tempat yang ingin kamu datangi — parkir di sini.';
 
   @override
   String get emptyMoney => 'Belum ada pengeluaran. Dompetmu berterima kasih.';
@@ -660,7 +660,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get typeNote => 'Catatan';
 
   @override
-  String get typeSomeday => 'Nanti';
+  String get typeSomeday => 'Wishlist';
 
   @override
   String get labelTitle => 'Judul';
@@ -699,7 +699,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get actionMoveTomorrow => 'Pindah ke besok';
 
   @override
-  String get actionMoveSomeday => 'Pindah ke Nanti';
+  String get actionMoveSomeday => 'Pindah ke Wishlist';
 
   @override
   String get actionMarkDone => 'Tandai selesai';
@@ -711,19 +711,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get msgMovedTomorrow => 'Dipindah ke besok';
 
   @override
-  String get msgMovedSomeday => 'Disimpan untuk nanti';
+  String get msgMovedSomeday => 'Disimpan ke wishlist';
 
   @override
   String get msgDeleted => 'Dihapus';
 
   @override
   String get emptyTodayAction => 'Tambah sesuatu';
-
-  @override
-  String get somedayAdd => 'Tambah ide';
-
-  @override
-  String get somedayPromote => 'Jadikan tugas…';
 
   @override
   String get somedayPromoteHelp => 'Mau dikerjakan kapan?';
@@ -997,7 +991,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get reasonNoDueDate => 'Tanpa tenggat';
 
   @override
-  String get reasonSomeday => 'Dari Nanti';
+  String get reasonSomeday => 'Dari wishlist';
 
   @override
   String get reasonMealTime => 'Jam makan';
@@ -1253,5 +1247,116 @@ class AppLocalizationsId extends AppLocalizations {
       zero: 'Tidak ada rencana',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get wishAdd => 'Tambah wish';
+
+  @override
+  String get wishFilterAll => 'Semua';
+
+  @override
+  String get wishFilterThings => 'Barang';
+
+  @override
+  String get wishFilterActivities => 'Kegiatan';
+
+  @override
+  String get wishKindThing => 'Barang';
+
+  @override
+  String get wishKindActivity => 'Kegiatan';
+
+  @override
+  String wishThingsTotal(String amount) {
+    return 'Total barang: $amount';
+  }
+
+  @override
+  String get wishBoughtAction => 'Dibeli';
+
+  @override
+  String get wishPlanAction => 'Rencanakan';
+
+  @override
+  String get wishBoughtSection => 'Sudah dibeli';
+
+  @override
+  String get wishNotBought => 'Belum dibeli';
+
+  @override
+  String get wishStar => 'Paling diinginkan';
+
+  @override
+  String get wishUnstar => 'Hapus bintang';
+
+  @override
+  String get wishDeleted => 'Dihapus dari wishlist';
+
+  @override
+  String wishBoughtTitle(String title) {
+    return 'Sudah beli $title?';
+  }
+
+  @override
+  String get wishBoughtBody => 'Mau dicatat sebagai pengeluaran?';
+
+  @override
+  String wishBoughtBodyPrice(String amount) {
+    return 'Mau catat $amount sebagai pengeluaran?';
+  }
+
+  @override
+  String get wishLogExpense => 'Catat pengeluaran';
+
+  @override
+  String get wishJustMark => 'Tandai saja';
+
+  @override
+  String get wishMarkedBought => 'Ditandai sudah dibeli';
+
+  @override
+  String get wishNewTitle => 'Wish baru';
+
+  @override
+  String get wishEditTitle => 'Ubah wish';
+
+  @override
+  String get wishPrice => 'Harga (opsional)';
+
+  @override
+  String get wishPriceInvalid =>
+      'Harganya kurang pas. Coba tulis seperti 350 atau 12.50.';
+
+  @override
+  String get wishLink => 'Tautan (opsional)';
+
+  @override
+  String get wishLinkInvalid => 'Sepertinya ini bukan tautan web.';
+
+  @override
+  String get wishNote => 'Catatan (opsional)';
+
+  @override
+  String get wishPlace => 'Tempat (opsional)';
+
+  @override
+  String get wishDuration => 'Berapa lama?';
+
+  @override
+  String get wishExample1 => 'Pengen beli keyboard Rp350rb';
+
+  @override
+  String get wishExample2 => 'Pengen coba Cafe Y';
+
+  @override
+  String get wishPlanTimeHelp => 'Jam berapa?';
+
+  @override
+  String get wishNoTime => 'Tanpa jam';
+
+  @override
+  String wishPlanned(String date, String time) {
+    return 'Direncanakan $date jam $time';
   }
 }

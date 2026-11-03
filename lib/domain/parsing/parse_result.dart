@@ -1,14 +1,16 @@
 import 'package:equatable/equatable.dart';
 
 import '../entities/expense.dart';
+import '../entities/item.dart' show WishKind;
 import '../entities/json_helpers.dart';
 import '../entities/time_types.dart';
+import 'wish_link.dart';
 
 /// What the smart input thinks the user typed (SPEC F6).
 enum ParseType { task, event, note, someday, expense, classExtra, classCancel }
 
 /// Which part of the input a [MatchedSpan] covers (for highlighting).
-enum SpanKind { type, date, time, duration, venue, course, money }
+enum SpanKind { type, date, time, duration, venue, course, money, link }
 
 /// A recognised piece of the input text: `text.substring(start, end)`.
 class MatchedSpan extends Equatable {
@@ -36,6 +38,8 @@ enum ParseOrigin { local, ai }
 /// - [start]/[end] are minutes since midnight on [date].
 /// - [dueAt] is set for tasks with a date (23:59 unless a time was given).
 /// - [amountMinor] is in the minor units of [currency] (see `currencyDecimals`).
+/// - [wishKind], [priceMinor], [priceCurrency] and [link] describe a wish
+///   (`ParseType.someday`); [venue] is an activity's place.
 class ParseResult extends Equatable {
   const ParseResult({
     required this.type,
@@ -54,6 +58,10 @@ class ParseResult extends Equatable {
     this.confidence = 0,
     this.matchedSpans = const [],
     this.origin = ParseOrigin.local,
+    this.wishKind,
+    this.priceMinor,
+    this.priceCurrency,
+    this.link,
   });
 
   /// Reads the JSON the AI returns (same field names as [toJson]). Unknown
@@ -83,6 +91,9 @@ class ParseResult extends Equatable {
     final rawConfidence = json['confidence'];
     final rawTags = json['tags'];
     final type = JsonX.readEnum(ParseType.values, json['type'], ParseType.task);
+    final isWish = type == ParseType.someday;
+    final price = isWish ? JsonX.readInt(json['priceMinor']) : null;
+    final hasPrice = price != null && price > 0;
     final start = minutes(json['start']);
     final due = type == ParseType.task && date != null
         ? date.toDateTime(start ?? MinutesOfDay.of(23, 59))
@@ -95,7 +106,7 @@ class ParseResult extends Equatable {
       end: minutes(json['end']),
       dueAt: due,
       estimateMinutes: JsonX.readInt(json['estimateMinutes']),
-      venue: _blankToNull(json['venue']),
+      venue: _blankToNull(json['venue']) ?? _blankToNull(json['place']),
       courseId: _blankToNull(json['courseId']),
       amountMinor: JsonX.readInt(json['amountMinor']),
       currency: _blankToNull(json['currency']),
@@ -111,6 +122,12 @@ class ParseResult extends Equatable {
           ? rawConfidence.toDouble().clamp(0, 1).toDouble()
           : 0.7,
       origin: ParseOrigin.ai,
+      wishKind: isWish ? WishKind.values.asNameMap()[json['wishKind']] : null,
+      priceMinor: hasPrice ? price : null,
+      priceCurrency: hasPrice
+          ? _blankToNull(json['priceCurrency'])?.toUpperCase()
+          : null,
+      link: isWish ? normalizeWishLink(json['link'] as String?) : null,
     );
   }
 
@@ -132,6 +149,20 @@ class ParseResult extends Equatable {
   final double confidence;
   final List<MatchedSpan> matchedSpans;
   final ParseOrigin origin;
+  final WishKind? wishKind;
+  final int? priceMinor;
+  final String? priceCurrency;
+  final String? link;
+
+  /// The price of a wish; an amount counts too when the type was switched
+  /// from Expense in the preview.
+  int? get wishPriceMinor => priceMinor ?? amountMinor;
+  String? get wishPriceCurrency => priceCurrency ?? currency;
+
+  /// The kind of a wish: a Thing when it has a price, else an Activity.
+  WishKind get effectiveWishKind =>
+      wishKind ??
+      ((wishPriceMinor ?? 0) > 0 ? WishKind.thing : WishKind.activity);
 
   ParseResult copyWith({
     ParseType? type,
@@ -150,6 +181,10 @@ class ParseResult extends Equatable {
     double? confidence,
     List<MatchedSpan>? matchedSpans,
     ParseOrigin? origin,
+    Object? wishKind = unset,
+    Object? priceMinor = unset,
+    Object? priceCurrency = unset,
+    Object? link = unset,
   }) {
     return ParseResult(
       type: type ?? this.type,
@@ -174,6 +209,12 @@ class ParseResult extends Equatable {
       confidence: confidence ?? this.confidence,
       matchedSpans: matchedSpans ?? this.matchedSpans,
       origin: origin ?? this.origin,
+      wishKind: wishKind == unset ? this.wishKind : wishKind as WishKind?,
+      priceMinor: priceMinor == unset ? this.priceMinor : priceMinor as int?,
+      priceCurrency: priceCurrency == unset
+          ? this.priceCurrency
+          : priceCurrency as String?,
+      link: link == unset ? this.link : link as String?,
     );
   }
 
@@ -191,6 +232,11 @@ class ParseResult extends Equatable {
     'category': category?.name,
     'tags': tags,
     'confidence': confidence,
+    'wishKind': wishKind?.name,
+    'priceMinor': priceMinor,
+    'priceCurrency': priceCurrency,
+    'link': link,
+    'place': type == ParseType.someday ? venue : null,
   };
 
   @override
@@ -211,6 +257,10 @@ class ParseResult extends Equatable {
     confidence,
     matchedSpans,
     origin,
+    wishKind,
+    priceMinor,
+    priceCurrency,
+    link,
   ];
 
   @override

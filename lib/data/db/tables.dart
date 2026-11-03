@@ -26,6 +26,14 @@ class Items extends Table {
   IntColumn get updatedAt => integer()();
   TextColumn get source => text()();
 
+  // Wishlist fields (type = someday), added in schema version 2.
+  TextColumn get wishKind => text().nullable()();
+  IntColumn get priceMinor => integer().nullable()();
+  TextColumn get priceCurrency => text().nullable()();
+  TextColumn get link => text().nullable()();
+  BoolColumn get starred => boolean().withDefault(const Constant(false))();
+  IntColumn get boughtAt => integer().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

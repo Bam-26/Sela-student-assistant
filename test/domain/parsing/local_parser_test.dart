@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sela/domain/entities/app_settings.dart';
 import 'package:sela/domain/entities/course.dart';
 import 'package:sela/domain/entities/expense.dart';
+import 'package:sela/domain/entities/item.dart' show WishKind;
 import 'package:sela/domain/entities/time_types.dart';
 import 'package:sela/domain/parsing/local_parser.dart';
 import 'package:sela/domain/parsing/parse_result.dart';
@@ -128,7 +129,7 @@ final cases = <Case>[
   Case(
     'mau coba cafe Y nanti',
     type: ParseType.someday,
-    title: 'mau coba cafe Y',
+    title: 'cafe Y',
   ),
   Case(
     'Data Mining batal rabu',
@@ -521,6 +522,97 @@ void main() {
       expect(p.parse('swe quiz jumat').courseId, isNull);
       // Initials shorter than 3 letters ("dm", "st") are ignored.
       expect(p.parse('st quiz jumat').courseId, isNull);
+    });
+
+    group('wishlist cues', () {
+      final idr = LocalParser(
+        clock: clock,
+        settings: const AppSettings(currency: 'IDR'),
+      );
+      final myr = LocalParser(clock: clock);
+
+      test('a buy-wish cue makes a Thing and the amount its price', () {
+        final r = idr.parse('pengen beli keyboard 350rb');
+        expect(r.type, ParseType.someday);
+        expect(r.wishKind, WishKind.thing);
+        expect(r.title, 'keyboard');
+        expect(r.priceMinor, 350000);
+        expect(r.priceCurrency, 'IDR');
+        expect(r.amountMinor, isNull);
+      });
+
+      test('every buy-wish cue works, an explicit currency wins', () {
+        for (final cue in [
+          'pengen beli',
+          'mau beli',
+          'wishlist',
+          'want to buy',
+          'nak beli',
+        ]) {
+          final r = myr.parse('$cue sepatu lari Rp500.000');
+          expect(r.wishKind, WishKind.thing, reason: cue);
+          expect(r.title, 'sepatu lari', reason: cue);
+          expect(r.priceCurrency, 'IDR', reason: cue);
+          expect(r.priceMinor, 500000, reason: cue);
+        }
+      });
+
+      test('without a buy-wish cue it stays an expense', () {
+        final r = idr.parse('beli keyboard 350rb');
+        expect(r.type, ParseType.expense);
+        expect(r.amountMinor, 350000);
+        expect(r.wishKind, isNull);
+      });
+
+      test('a plain number is not a price', () {
+        final r = myr.parse('mau beli iphone 15');
+        expect(r.title, 'iphone 15');
+        expect(r.priceMinor, isNull);
+      });
+
+      test('try cues and someday cues make an Activity with a place', () {
+        for (final cue in [
+          'pengen coba',
+          'mau coba',
+          'want to try',
+          'nak cuba',
+          'someday',
+          'kapan-kapan',
+        ]) {
+          final r = myr.parse('$cue ramen di Cafe Y');
+          expect(r.type, ParseType.someday, reason: cue);
+          expect(r.wishKind, WishKind.activity, reason: cue);
+          expect(r.title, 'ramen', reason: cue);
+          expect(r.venue, 'Cafe Y', reason: cue);
+        }
+      });
+
+      test('a try cue keeps a price in the title, not as an expense', () {
+        final r = idr.parse('pengen coba buffet 50rb');
+        expect(r.type, ParseType.someday);
+        expect(r.title, 'buffet 50rb');
+        expect(r.amountMinor, isNull);
+      });
+
+      test('a link is taken out of the title; its digits are not money', () {
+        final thing = myr.parse(
+          'pengen beli keyboard RM35 https://shop.example/item/2026.',
+        );
+        expect(thing.link, 'https://shop.example/item/2026');
+        expect(thing.title, 'keyboard');
+        expect(thing.priceMinor, 3500);
+
+        final activity = myr.parse('nanti coba cafe www.cafe.example/menu');
+        expect(activity.link, 'https://www.cafe.example/menu');
+        expect(activity.title, 'coba cafe');
+      });
+
+      test('a link in a non-wish keeps today\'s behaviour', () {
+        final r = myr.parse('nanti jam 3 buka https://a.example');
+        expect(r.type, ParseType.event);
+        expect(r.link, isNull);
+        expect(r.title, contains('https://a.example'));
+      });
     });
 
     test('empty input', () {

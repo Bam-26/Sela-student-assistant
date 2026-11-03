@@ -46,6 +46,16 @@ String problemText(AppLocalizations l10n, ParseProblem p) => switch (p) {
   ParseProblem.noClass => l10n.problemNoClass,
 };
 
+/// Minor units as editable text (`12.50`, `15000`).
+String amountToText(int minor, String currency) {
+  final decimals = currencyDecimals(currency);
+  var scale = 1;
+  for (var i = 0; i < decimals; i++) {
+    scale *= 10;
+  }
+  return (minor / scale).toStringAsFixed(decimals);
+}
+
 /// Minor units from a typed amount (`12.50`, `15.000`), or null.
 int? amountFromText(String text, String currency) {
   final value = parseAmount(text.trim());

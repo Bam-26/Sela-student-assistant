@@ -160,7 +160,7 @@ List<Suggestion> suggest({
   ];
   final ideas = [
     for (final s in someday)
-      if (s.type == ItemType.someday && !s.done) s,
+      if (s.type == ItemType.someday && !s.done && !s.isThing) s,
   ];
   final used = <String>{};
   final mealsUsed = <MealType>{};

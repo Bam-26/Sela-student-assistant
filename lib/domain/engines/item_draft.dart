@@ -116,6 +116,14 @@ class ItemDraft {
       done: keepDone ? existing.done : false,
       doneAt: keepDone ? existing.doneAt : null,
       updatedAt: now,
+      wishKind: type == ItemType.someday
+          ? (base.wishKind ?? WishKind.activity)
+          : null,
+      priceMinor: type == ItemType.someday ? base.priceMinor : null,
+      priceCurrency: type == ItemType.someday ? base.priceCurrency : null,
+      link: type == ItemType.someday ? base.link : null,
+      starred: type == ItemType.someday && base.starred,
+      boughtAt: type == ItemType.someday ? base.boughtAt : null,
     );
   }
 }

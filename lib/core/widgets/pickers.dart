@@ -72,15 +72,31 @@ Future<void> _pickTime(
   int minutes,
   ValueChanged<int> onChanged,
 ) async {
+  final picked = await askTime24h(context, minutes);
+  if (picked != null) onChanged(picked);
+}
+
+/// The 24 h time picker. Returns minutes since midnight, or null when
+/// cancelled.
+Future<int?> askTime24h(
+  BuildContext context,
+  int minutes, {
+  String? helpText,
+  String? cancelText,
+  bool barrierDismissible = true,
+}) async {
   final picked = await showTimePicker(
     context: context,
+    barrierDismissible: barrierDismissible,
+    helpText: helpText,
+    cancelText: cancelText,
     initialTime: TimeOfDay(hour: (minutes ~/ 60) % 24, minute: minutes % 60),
     builder: (context, child) => MediaQuery(
       data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
       child: child!,
     ),
   );
-  if (picked != null) onChanged(picked.hour * 60 + picked.minute);
+  return picked == null ? null : picked.hour * 60 + picked.minute;
 }
 
 /// A small outlined box: visible label on top, value below. The label may

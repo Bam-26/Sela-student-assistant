@@ -170,6 +170,74 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _wishKindMeta = const VerificationMeta(
+    'wishKind',
+  );
+  @override
+  late final GeneratedColumn<String> wishKind = GeneratedColumn<String>(
+    'wish_kind',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _priceMinorMeta = const VerificationMeta(
+    'priceMinor',
+  );
+  @override
+  late final GeneratedColumn<int> priceMinor = GeneratedColumn<int>(
+    'price_minor',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _priceCurrencyMeta = const VerificationMeta(
+    'priceCurrency',
+  );
+  @override
+  late final GeneratedColumn<String> priceCurrency = GeneratedColumn<String>(
+    'price_currency',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _linkMeta = const VerificationMeta('link');
+  @override
+  late final GeneratedColumn<String> link = GeneratedColumn<String>(
+    'link',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _starredMeta = const VerificationMeta(
+    'starred',
+  );
+  @override
+  late final GeneratedColumn<bool> starred = GeneratedColumn<bool>(
+    'starred',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("starred" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _boughtAtMeta = const VerificationMeta(
+    'boughtAt',
+  );
+  @override
+  late final GeneratedColumn<int> boughtAt = GeneratedColumn<int>(
+    'bought_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -188,6 +256,12 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
     createdAt,
     updatedAt,
     source,
+    wishKind,
+    priceMinor,
+    priceCurrency,
+    link,
+    starred,
+    boughtAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -309,6 +383,45 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
     } else if (isInserting) {
       context.missing(_sourceMeta);
     }
+    if (data.containsKey('wish_kind')) {
+      context.handle(
+        _wishKindMeta,
+        wishKind.isAcceptableOrUnknown(data['wish_kind']!, _wishKindMeta),
+      );
+    }
+    if (data.containsKey('price_minor')) {
+      context.handle(
+        _priceMinorMeta,
+        priceMinor.isAcceptableOrUnknown(data['price_minor']!, _priceMinorMeta),
+      );
+    }
+    if (data.containsKey('price_currency')) {
+      context.handle(
+        _priceCurrencyMeta,
+        priceCurrency.isAcceptableOrUnknown(
+          data['price_currency']!,
+          _priceCurrencyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('link')) {
+      context.handle(
+        _linkMeta,
+        link.isAcceptableOrUnknown(data['link']!, _linkMeta),
+      );
+    }
+    if (data.containsKey('starred')) {
+      context.handle(
+        _starredMeta,
+        starred.isAcceptableOrUnknown(data['starred']!, _starredMeta),
+      );
+    }
+    if (data.containsKey('bought_at')) {
+      context.handle(
+        _boughtAtMeta,
+        boughtAt.isAcceptableOrUnknown(data['bought_at']!, _boughtAtMeta),
+      );
+    }
     return context;
   }
 
@@ -382,6 +495,30 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
         DriftSqlType.string,
         data['${effectivePrefix}source'],
       )!,
+      wishKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}wish_kind'],
+      ),
+      priceMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}price_minor'],
+      ),
+      priceCurrency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}price_currency'],
+      ),
+      link: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}link'],
+      ),
+      starred: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}starred'],
+      )!,
+      boughtAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bought_at'],
+      ),
     );
   }
 
@@ -410,6 +547,12 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
   final int createdAt;
   final int updatedAt;
   final String source;
+  final String? wishKind;
+  final int? priceMinor;
+  final String? priceCurrency;
+  final String? link;
+  final bool starred;
+  final int? boughtAt;
   const ItemRow({
     required this.id,
     required this.type,
@@ -427,6 +570,12 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     required this.createdAt,
     required this.updatedAt,
     required this.source,
+    this.wishKind,
+    this.priceMinor,
+    this.priceCurrency,
+    this.link,
+    required this.starred,
+    this.boughtAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -461,6 +610,22 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
     map['source'] = Variable<String>(source);
+    if (!nullToAbsent || wishKind != null) {
+      map['wish_kind'] = Variable<String>(wishKind);
+    }
+    if (!nullToAbsent || priceMinor != null) {
+      map['price_minor'] = Variable<int>(priceMinor);
+    }
+    if (!nullToAbsent || priceCurrency != null) {
+      map['price_currency'] = Variable<String>(priceCurrency);
+    }
+    if (!nullToAbsent || link != null) {
+      map['link'] = Variable<String>(link);
+    }
+    map['starred'] = Variable<bool>(starred);
+    if (!nullToAbsent || boughtAt != null) {
+      map['bought_at'] = Variable<int>(boughtAt);
+    }
     return map;
   }
 
@@ -496,6 +661,20 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       source: Value(source),
+      wishKind: wishKind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(wishKind),
+      priceMinor: priceMinor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(priceMinor),
+      priceCurrency: priceCurrency == null && nullToAbsent
+          ? const Value.absent()
+          : Value(priceCurrency),
+      link: link == null && nullToAbsent ? const Value.absent() : Value(link),
+      starred: Value(starred),
+      boughtAt: boughtAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(boughtAt),
     );
   }
 
@@ -521,6 +700,12 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
       source: serializer.fromJson<String>(json['source']),
+      wishKind: serializer.fromJson<String?>(json['wishKind']),
+      priceMinor: serializer.fromJson<int?>(json['priceMinor']),
+      priceCurrency: serializer.fromJson<String?>(json['priceCurrency']),
+      link: serializer.fromJson<String?>(json['link']),
+      starred: serializer.fromJson<bool>(json['starred']),
+      boughtAt: serializer.fromJson<int?>(json['boughtAt']),
     );
   }
   @override
@@ -543,6 +728,12 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
       'source': serializer.toJson<String>(source),
+      'wishKind': serializer.toJson<String?>(wishKind),
+      'priceMinor': serializer.toJson<int?>(priceMinor),
+      'priceCurrency': serializer.toJson<String?>(priceCurrency),
+      'link': serializer.toJson<String?>(link),
+      'starred': serializer.toJson<bool>(starred),
+      'boughtAt': serializer.toJson<int?>(boughtAt),
     };
   }
 
@@ -563,6 +754,12 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     int? createdAt,
     int? updatedAt,
     String? source,
+    Value<String?> wishKind = const Value.absent(),
+    Value<int?> priceMinor = const Value.absent(),
+    Value<String?> priceCurrency = const Value.absent(),
+    Value<String?> link = const Value.absent(),
+    bool? starred,
+    Value<int?> boughtAt = const Value.absent(),
   }) => ItemRow(
     id: id ?? this.id,
     type: type ?? this.type,
@@ -582,6 +779,14 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     source: source ?? this.source,
+    wishKind: wishKind.present ? wishKind.value : this.wishKind,
+    priceMinor: priceMinor.present ? priceMinor.value : this.priceMinor,
+    priceCurrency: priceCurrency.present
+        ? priceCurrency.value
+        : this.priceCurrency,
+    link: link.present ? link.value : this.link,
+    starred: starred ?? this.starred,
+    boughtAt: boughtAt.present ? boughtAt.value : this.boughtAt,
   );
   ItemRow copyWithCompanion(ItemsCompanion data) {
     return ItemRow(
@@ -603,6 +808,16 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       source: data.source.present ? data.source.value : this.source,
+      wishKind: data.wishKind.present ? data.wishKind.value : this.wishKind,
+      priceMinor: data.priceMinor.present
+          ? data.priceMinor.value
+          : this.priceMinor,
+      priceCurrency: data.priceCurrency.present
+          ? data.priceCurrency.value
+          : this.priceCurrency,
+      link: data.link.present ? data.link.value : this.link,
+      starred: data.starred.present ? data.starred.value : this.starred,
+      boughtAt: data.boughtAt.present ? data.boughtAt.value : this.boughtAt,
     );
   }
 
@@ -624,13 +839,19 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           ..write('location: $location, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('source: $source')
+          ..write('source: $source, ')
+          ..write('wishKind: $wishKind, ')
+          ..write('priceMinor: $priceMinor, ')
+          ..write('priceCurrency: $priceCurrency, ')
+          ..write('link: $link, ')
+          ..write('starred: $starred, ')
+          ..write('boughtAt: $boughtAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     type,
     title,
@@ -647,7 +868,13 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     createdAt,
     updatedAt,
     source,
-  );
+    wishKind,
+    priceMinor,
+    priceCurrency,
+    link,
+    starred,
+    boughtAt,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -667,7 +894,13 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           other.location == this.location &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.source == this.source);
+          other.source == this.source &&
+          other.wishKind == this.wishKind &&
+          other.priceMinor == this.priceMinor &&
+          other.priceCurrency == this.priceCurrency &&
+          other.link == this.link &&
+          other.starred == this.starred &&
+          other.boughtAt == this.boughtAt);
 }
 
 class ItemsCompanion extends UpdateCompanion<ItemRow> {
@@ -687,6 +920,12 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<String> source;
+  final Value<String?> wishKind;
+  final Value<int?> priceMinor;
+  final Value<String?> priceCurrency;
+  final Value<String?> link;
+  final Value<bool> starred;
+  final Value<int?> boughtAt;
   final Value<int> rowid;
   const ItemsCompanion({
     this.id = const Value.absent(),
@@ -705,6 +944,12 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.source = const Value.absent(),
+    this.wishKind = const Value.absent(),
+    this.priceMinor = const Value.absent(),
+    this.priceCurrency = const Value.absent(),
+    this.link = const Value.absent(),
+    this.starred = const Value.absent(),
+    this.boughtAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ItemsCompanion.insert({
@@ -724,6 +969,12 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     required int createdAt,
     required int updatedAt,
     required String source,
+    this.wishKind = const Value.absent(),
+    this.priceMinor = const Value.absent(),
+    this.priceCurrency = const Value.absent(),
+    this.link = const Value.absent(),
+    this.starred = const Value.absent(),
+    this.boughtAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        type = Value(type),
@@ -748,6 +999,12 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
     Expression<String>? source,
+    Expression<String>? wishKind,
+    Expression<int>? priceMinor,
+    Expression<String>? priceCurrency,
+    Expression<String>? link,
+    Expression<bool>? starred,
+    Expression<int>? boughtAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -767,6 +1024,12 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (source != null) 'source': source,
+      if (wishKind != null) 'wish_kind': wishKind,
+      if (priceMinor != null) 'price_minor': priceMinor,
+      if (priceCurrency != null) 'price_currency': priceCurrency,
+      if (link != null) 'link': link,
+      if (starred != null) 'starred': starred,
+      if (boughtAt != null) 'bought_at': boughtAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -788,6 +1051,12 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     Value<int>? createdAt,
     Value<int>? updatedAt,
     Value<String>? source,
+    Value<String?>? wishKind,
+    Value<int?>? priceMinor,
+    Value<String?>? priceCurrency,
+    Value<String?>? link,
+    Value<bool>? starred,
+    Value<int?>? boughtAt,
     Value<int>? rowid,
   }) {
     return ItemsCompanion(
@@ -807,6 +1076,12 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       source: source ?? this.source,
+      wishKind: wishKind ?? this.wishKind,
+      priceMinor: priceMinor ?? this.priceMinor,
+      priceCurrency: priceCurrency ?? this.priceCurrency,
+      link: link ?? this.link,
+      starred: starred ?? this.starred,
+      boughtAt: boughtAt ?? this.boughtAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -862,6 +1137,24 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     if (source.present) {
       map['source'] = Variable<String>(source.value);
     }
+    if (wishKind.present) {
+      map['wish_kind'] = Variable<String>(wishKind.value);
+    }
+    if (priceMinor.present) {
+      map['price_minor'] = Variable<int>(priceMinor.value);
+    }
+    if (priceCurrency.present) {
+      map['price_currency'] = Variable<String>(priceCurrency.value);
+    }
+    if (link.present) {
+      map['link'] = Variable<String>(link.value);
+    }
+    if (starred.present) {
+      map['starred'] = Variable<bool>(starred.value);
+    }
+    if (boughtAt.present) {
+      map['bought_at'] = Variable<int>(boughtAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -887,6 +1180,12 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('source: $source, ')
+          ..write('wishKind: $wishKind, ')
+          ..write('priceMinor: $priceMinor, ')
+          ..write('priceCurrency: $priceCurrency, ')
+          ..write('link: $link, ')
+          ..write('starred: $starred, ')
+          ..write('boughtAt: $boughtAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4232,6 +4531,12 @@ typedef $$ItemsTableCreateCompanionBuilder = ItemsCompanion Function({
   required int createdAt,
   required int updatedAt,
   required String source,
+  Value<String?> wishKind,
+  Value<int?> priceMinor,
+  Value<String?> priceCurrency,
+  Value<String?> link,
+  Value<bool> starred,
+  Value<int?> boughtAt,
   Value<int> rowid,
 });
 typedef $$ItemsTableUpdateCompanionBuilder = ItemsCompanion Function({
@@ -4251,6 +4556,12 @@ typedef $$ItemsTableUpdateCompanionBuilder = ItemsCompanion Function({
   Value<int> createdAt,
   Value<int> updatedAt,
   Value<String> source,
+  Value<String?> wishKind,
+  Value<int?> priceMinor,
+  Value<String?> priceCurrency,
+  Value<String?> link,
+  Value<bool> starred,
+  Value<int?> boughtAt,
   Value<int> rowid,
 });
 
@@ -4339,6 +4650,36 @@ class $$ItemsTableFilterComposer extends Composer<_$AppDatabase, $ItemsTable> {
 
   ColumnFilters<String> get source => $composableBuilder(
     column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get wishKind => $composableBuilder(
+    column: $table.wishKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get priceMinor => $composableBuilder(
+    column: $table.priceMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get priceCurrency => $composableBuilder(
+    column: $table.priceCurrency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get link => $composableBuilder(
+    column: $table.link,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get starred => $composableBuilder(
+    column: $table.starred,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get boughtAt => $composableBuilder(
+    column: $table.boughtAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4431,6 +4772,36 @@ class $$ItemsTableOrderingComposer
     column: $table.source,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get wishKind => $composableBuilder(
+    column: $table.wishKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get priceMinor => $composableBuilder(
+    column: $table.priceMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get priceCurrency => $composableBuilder(
+    column: $table.priceCurrency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get link => $composableBuilder(
+    column: $table.link,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get starred => $composableBuilder(
+    column: $table.starred,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get boughtAt => $composableBuilder(
+    column: $table.boughtAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ItemsTableAnnotationComposer
@@ -4491,6 +4862,28 @@ class $$ItemsTableAnnotationComposer
 
   GeneratedColumn<String> get source =>
       $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get wishKind =>
+      $composableBuilder(column: $table.wishKind, builder: (column) => column);
+
+  GeneratedColumn<int> get priceMinor => $composableBuilder(
+    column: $table.priceMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get priceCurrency => $composableBuilder(
+    column: $table.priceCurrency,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get link =>
+      $composableBuilder(column: $table.link, builder: (column) => column);
+
+  GeneratedColumn<bool> get starred =>
+      $composableBuilder(column: $table.starred, builder: (column) => column);
+
+  GeneratedColumn<int> get boughtAt =>
+      $composableBuilder(column: $table.boughtAt, builder: (column) => column);
 }
 
 class $$ItemsTableTableManager
@@ -4537,6 +4930,12 @@ class $$ItemsTableTableManager
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<String> source = const Value.absent(),
+                Value<String?> wishKind = const Value.absent(),
+                Value<int?> priceMinor = const Value.absent(),
+                Value<String?> priceCurrency = const Value.absent(),
+                Value<String?> link = const Value.absent(),
+                Value<bool> starred = const Value.absent(),
+                Value<int?> boughtAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ItemsCompanion(
                 id: id,
@@ -4555,6 +4954,12 @@ class $$ItemsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 source: source,
+                wishKind: wishKind,
+                priceMinor: priceMinor,
+                priceCurrency: priceCurrency,
+                link: link,
+                starred: starred,
+                boughtAt: boughtAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4575,6 +4980,12 @@ class $$ItemsTableTableManager
                 required int createdAt,
                 required int updatedAt,
                 required String source,
+                Value<String?> wishKind = const Value.absent(),
+                Value<int?> priceMinor = const Value.absent(),
+                Value<String?> priceCurrency = const Value.absent(),
+                Value<String?> link = const Value.absent(),
+                Value<bool> starred = const Value.absent(),
+                Value<int?> boughtAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ItemsCompanion.insert(
                 id: id,
@@ -4593,6 +5004,12 @@ class $$ItemsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 source: source,
+                wishKind: wishKind,
+                priceMinor: priceMinor,
+                priceCurrency: priceCurrency,
+                link: link,
+                starred: starred,
+                boughtAt: boughtAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

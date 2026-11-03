@@ -47,9 +47,20 @@ Item moveToTomorrow(Item item, DateTime now) {
   );
 }
 
-/// Turns [item] into an undated Someday idea.
+/// [item] without its wishlist fields, for when it stops being a wish.
+Item clearWishFields(Item item) => item.copyWith(
+  wishKind: null,
+  priceMinor: null,
+  priceCurrency: null,
+  link: null,
+  starred: false,
+  boughtAt: null,
+);
+
+/// Turns [item] into an undated wishlist activity.
 Item moveToSomeday(Item item, DateTime now) => item.copyWith(
   type: ItemType.someday,
+  wishKind: WishKind.activity,
   startAt: null,
   endAt: null,
   dueAt: null,
@@ -58,8 +69,24 @@ Item moveToSomeday(Item item, DateTime now) => item.copyWith(
   updatedAt: now,
 );
 
-/// Turns a Someday idea into a task due at the end of [due].
-Item promoteToTask(Item item, LocalDate due, DateTime now) => item.copyWith(
+/// Turns a wishlist activity into an event at [start] on [date], as long as
+/// its estimate (else an hour), ending within that day.
+Item promoteToEvent(Item item, LocalDate date, int start, DateTime now) {
+  final end = start + (item.estimateMinutes ?? 60);
+  return clearWishFields(item).copyWith(
+    type: ItemType.event,
+    startAt: date.toDateTime(start),
+    endAt: date.toDateTime(end < endOfDayMinutes ? end : endOfDayMinutes),
+    dueAt: null,
+    done: false,
+    doneAt: null,
+    updatedAt: now,
+  );
+}
+
+/// Turns a wishlist activity into a task due at the end of [due].
+Item promoteToTask(Item item, LocalDate due, DateTime now) =>
+    clearWishFields(item).copyWith(
   type: ItemType.task,
   dueAt: due.toDateTime(endOfDayMinutes),
   startAt: null,

@@ -37,7 +37,7 @@ void main() {
   testWidgets('boots to Today with 5 tabs', (tester) async {
     await pumpSelaApp(tester);
     expect(find.byType(NavigationDestination), findsNWidgets(5));
-    for (final label in ['Today', 'Calendar', 'Someday', 'Money', 'More']) {
+    for (final label in ['Today', 'Calendar', 'Wishlist', 'Money', 'More']) {
       expect(navLabel(label), findsOneWidget);
     }
     expect(find.text('Morning!'), findsOneWidget);
@@ -48,7 +48,7 @@ void main() {
     await pumpSelaApp(tester);
     const expected = {
       'Calendar': 'October 2026',
-      'Someday': 'No someday plans yet',
+      'Wishlist': 'park them here',
       'Money': 'No spending logged',
       'More': 'My Rules',
       'Today': 'Nothing planned yet',

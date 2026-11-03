@@ -39,6 +39,12 @@ extension ItemRowMapper on ItemRow {
     createdAt: _instant(createdAt),
     updatedAt: _instant(updatedAt),
     source: JsonX.readEnum(ItemSource.values, source, ItemSource.manual),
+    wishKind: WishKind.values.asNameMap()[wishKind],
+    priceMinor: priceMinor,
+    priceCurrency: priceCurrency,
+    link: link,
+    starred: starred,
+    boughtAt: _instantOrNull(boughtAt),
   );
 }
 
@@ -61,6 +67,12 @@ extension ItemMapper on Item {
     createdAt: createdAt.millisecondsSinceEpoch,
     updatedAt: updatedAt.millisecondsSinceEpoch,
     source: source.name,
+    wishKind: Value(wishKind?.name),
+    priceMinor: Value(priceMinor),
+    priceCurrency: Value(priceCurrency),
+    link: Value(link),
+    starred: Value(starred),
+    boughtAt: Value(boughtAt?.millisecondsSinceEpoch),
   );
 }
 

@@ -27,5 +27,23 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.onDevice() => AppDatabase(driftDatabase(name: 'sela'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(items, items.wishKind);
+        await m.addColumn(items, items.priceMinor);
+        await m.addColumn(items, items.priceCurrency);
+        await m.addColumn(items, items.link);
+        await m.addColumn(items, items.starred);
+        await m.addColumn(items, items.boughtAt);
+        // Existing someday ideas were all things to do.
+        await customStatement(
+          "UPDATE items SET wish_kind = 'activity' WHERE type = 'someday'",
+        );
+      }
+    },
+  );
 }

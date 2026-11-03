@@ -6,6 +6,7 @@ import 'package:sela/data/services/gemini_ai_service.dart';
 import 'package:sela/domain/entities/course.dart';
 import 'package:sela/domain/entities/time_types.dart';
 import 'package:sela/domain/parsing/local_parser.dart';
+import 'package:sela/domain/entities/item.dart' show WishKind;
 import 'package:sela/domain/parsing/parse_result.dart';
 import 'package:sela/domain/parsing/smart_parse.dart';
 import 'package:sela/domain/services/ai_service.dart';
@@ -185,6 +186,41 @@ void main() {
     final bad = ParseResult.fromJson(const {'type': '??', 'date': '31/02'});
     expect(bad.type, ParseType.task);
     expect(bad.date, isNull);
+  });
+
+  test('ParseResult.fromJson reads wish fields and rejects unsafe links', () {
+    final r = ParseResult.fromJson(const {
+      'type': 'someday',
+      'title': 'Keyboard',
+      'wishKind': 'thing',
+      'priceMinor': 35000,
+      'priceCurrency': 'myr',
+      'link': 'shop.example/k',
+      'place': 'Low Yat',
+    });
+    expect(r.wishKind, WishKind.thing);
+    expect(r.priceMinor, 35000);
+    expect(r.priceCurrency, 'MYR');
+    expect(r.link, 'https://shop.example/k');
+    expect(r.venue, 'Low Yat');
+
+    final unsafe = ParseResult.fromJson(const {
+      'type': 'someday',
+      'title': 'X',
+      'link': 'javascript:alert(1)',
+    });
+    expect(unsafe.link, isNull);
+
+    final notAWish = ParseResult.fromJson(const {
+      'type': 'task',
+      'title': 'X',
+      'wishKind': 'thing',
+      'priceMinor': 100,
+      'link': 'https://a.example',
+    });
+    expect(notAWish.wishKind, isNull);
+    expect(notAWish.priceMinor, isNull);
+    expect(notAWish.link, isNull);
   });
 
   test('aiStatusOf', () {

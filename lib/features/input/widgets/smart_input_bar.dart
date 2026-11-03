@@ -17,6 +17,7 @@ import '../../../domain/parsing/smart_parse.dart';
 import '../../../domain/services/ai_service.dart';
 import '../../items/widgets/item_editor_sheet.dart';
 import '../../schedule/providers.dart';
+import '../../wishlist/widgets/wish_editor_sheet.dart';
 import '../providers.dart';
 import 'chip_editors.dart';
 import 'parse_preview_card.dart';
@@ -169,17 +170,20 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar> {
   }
 
   Future<void> _edit(ParseResult r, ItemType type) async {
-    final today = LocalDate.fromDateTime(ref.read(clockProvider).now());
-    final saved = await showItemEditor(
-      context,
-      type: type,
-      title: r.title,
-      date: r.date ?? (r.start != null ? today : null),
-      startMinutes: type == ItemType.event ? r.start : null,
-      endMinutes: type == ItemType.event ? r.end : null,
-      estimateMinutes: r.estimateMinutes,
-      tags: r.tags,
-    );
+    final now = ref.read(clockProvider).now();
+    final today = LocalDate.fromDateTime(now);
+    final saved = type == ItemType.someday
+        ? await showWishEditor(context, prefill: _wishDraft(r, now))
+        : await showItemEditor(
+            context,
+            type: type,
+            title: r.title,
+            date: r.date ?? (r.start != null ? today : null),
+            startMinutes: type == ItemType.event ? r.start : null,
+            endMinutes: type == ItemType.event ? r.end : null,
+            estimateMinutes: r.estimateMinutes,
+            tags: r.tags,
+          );
     if (saved == null || !mounted) return;
     _generation++;
     _controller.clear();
@@ -310,6 +314,23 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar> {
     ),
   );
 }
+
+/// What the wishlist editor starts from when "Edit" is tapped in the preview.
+Item _wishDraft(ParseResult r, DateTime now) => Item(
+  id: '',
+  type: ItemType.someday,
+  title: r.title,
+  tags: r.tags,
+  location: r.venue,
+  estimateMinutes: r.estimateMinutes,
+  createdAt: now,
+  updatedAt: now,
+  source: r.origin == ParseOrigin.ai ? ItemSource.ai : ItemSource.parser,
+  wishKind: r.effectiveWishKind,
+  priceMinor: r.wishPriceMinor,
+  priceCurrency: r.wishPriceCurrency,
+  link: r.link,
+);
 
 ItemType? _itemTypeOf(ParseType type) => switch (type) {
   ParseType.task => ItemType.task,

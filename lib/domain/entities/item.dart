@@ -5,6 +5,9 @@ import 'json_helpers.dart';
 /// What kind of thing the user captured. Expenses have their own entity.
 enum ItemType { task, event, note, someday }
 
+/// The two kinds of wishlist entry (`ItemType.someday`).
+enum WishKind { thing, activity }
+
 /// How an item was created.
 enum ItemSource { manual, parser, ai, import }
 
@@ -14,7 +17,10 @@ enum ItemSource { manual, parser, ai, import }
 ///   ([startAt]/[endAt]) set by the user or by a suggestion (MOVE).
 /// - event: fixed [startAt]/[endAt], optional [location].
 /// - note: markdown [body], tags.
-/// - someday: undated idea.
+/// - someday: an undated wish: a [WishKind.thing] to buy ([priceMinor],
+///   [priceCurrency], [boughtAt]) or a [WishKind.activity] to do ([location]
+///   as the place, [estimateMinutes] as the duration). Either can have a
+///   [link] and be [starred].
 class Item extends Equatable {
   const Item({
     required this.id,
@@ -33,6 +39,12 @@ class Item extends Equatable {
     this.courseId,
     this.location,
     this.source = ItemSource.manual,
+    this.wishKind,
+    this.priceMinor,
+    this.priceCurrency,
+    this.link,
+    this.starred = false,
+    this.boughtAt,
   });
 
   factory Item.fromJson(Map<String, Object?> json) => Item(
@@ -56,7 +68,22 @@ class Item extends Equatable {
       json['source'],
       ItemSource.manual,
     ),
+    wishKind: _wishKindOf(json),
+    priceMinor: JsonX.readInt(json['priceMinor']),
+    priceCurrency: json['priceCurrency'] as String?,
+    link: json['link'] as String?,
+    starred: json['starred'] as bool? ?? false,
+    boughtAt: JsonX.readInstant(json['boughtAt']),
   );
+
+  /// Backups from before the wishlist have no kind: someday ideas were
+  /// activities.
+  static WishKind? _wishKindOf(Map<String, Object?> json) {
+    final kind = WishKind.values.asNameMap()[json['wishKind']];
+    if (kind != null) return kind;
+    final type = JsonX.readEnum(ItemType.values, json['type'], ItemType.task);
+    return type == ItemType.someday ? WishKind.activity : null;
+  }
 
   final String id;
   final ItemType type;
@@ -76,9 +103,18 @@ class Item extends Equatable {
   final DateTime createdAt;
   final DateTime updatedAt;
   final ItemSource source;
+  final WishKind? wishKind;
+  final int? priceMinor;
+  final String? priceCurrency;
+  final String? link;
+  final bool starred;
+  final DateTime? boughtAt;
 
   /// A task/event placed at a time of day.
   bool get isScheduled => startAt != null;
+
+  /// A wish to buy. Someday items without a kind count as activities.
+  bool get isThing => wishKind == WishKind.thing;
 
   /// Nullable fields accept an explicit `null` to clear them.
   Item copyWith({
@@ -98,6 +134,12 @@ class Item extends Equatable {
     DateTime? createdAt,
     DateTime? updatedAt,
     ItemSource? source,
+    Object? wishKind = unset,
+    Object? priceMinor = unset,
+    Object? priceCurrency = unset,
+    Object? link = unset,
+    bool? starred,
+    Object? boughtAt = unset,
   }) {
     return Item(
       id: id ?? this.id,
@@ -118,6 +160,14 @@ class Item extends Equatable {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       source: source ?? this.source,
+      wishKind: wishKind == unset ? this.wishKind : wishKind as WishKind?,
+      priceMinor: priceMinor == unset ? this.priceMinor : priceMinor as int?,
+      priceCurrency: priceCurrency == unset
+          ? this.priceCurrency
+          : priceCurrency as String?,
+      link: link == unset ? this.link : link as String?,
+      starred: starred ?? this.starred,
+      boughtAt: boughtAt == unset ? this.boughtAt : boughtAt as DateTime?,
     );
   }
 
@@ -138,6 +188,12 @@ class Item extends Equatable {
     'createdAt': JsonX.instant(createdAt),
     'updatedAt': JsonX.instant(updatedAt),
     'source': source.name,
+    'wishKind': wishKind?.name,
+    'priceMinor': priceMinor,
+    'priceCurrency': priceCurrency,
+    'link': link,
+    'starred': starred,
+    'boughtAt': JsonX.instant(boughtAt),
   };
 
   @override
@@ -158,5 +214,11 @@ class Item extends Equatable {
     createdAt,
     updatedAt,
     source,
+    wishKind,
+    priceMinor,
+    priceCurrency,
+    link,
+    starred,
+    boughtAt,
   ];
 }

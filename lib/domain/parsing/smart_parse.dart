@@ -34,6 +34,9 @@ Future<ParseResult> smartParse(
       currency: answer.type == ParseType.expense
           ? (answer.currency ?? local.settings.currency)
           : answer.currency,
+      priceCurrency: answer.priceMinor != null
+          ? (answer.priceCurrency ?? local.settings.currency)
+          : null,
       matchedSpans: result.matchedSpans,
       origin: ParseOrigin.ai,
     );

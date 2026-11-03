@@ -184,6 +184,30 @@ const somedayWords = [
   'satu hari nanti',
 ];
 
+/// A wish to buy: the text becomes a Thing, a money amount its price.
+const thingWishWords = [
+  'pengen beli',
+  'pengin beli',
+  'ingin beli',
+  'mau beli',
+  'wishlist',
+  'want to buy',
+  'wanna buy',
+  'nak beli',
+];
+
+/// A wish to try something: the text becomes an Activity.
+const tryWishWords = [
+  'pengen coba',
+  'pengin coba',
+  'ingin coba',
+  'mau coba',
+  'want to try',
+  'wanna try',
+  'nak cuba',
+  'nak coba',
+];
+
 // ---- money ----
 
 /// Category keywords, checked in this order (more specific first).

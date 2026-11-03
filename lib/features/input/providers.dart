@@ -105,7 +105,9 @@ class SmartInput {
     // An expense without a currency (type switched in the preview) is in
     // the settings currency.
     final result = parsed.type == ParseType.expense && parsed.currency == null
-        ? parsed.copyWith(currency: _settings.currency)
+        ? parsed.copyWith(
+            currency: parsed.priceCurrency ?? _settings.currency,
+          )
         : parsed;
     final now = _ref.read(clockProvider).now();
     final needsSchedule =
@@ -131,6 +133,7 @@ class SmartInput {
       id: newId(),
       sessions: sessions,
       occurrencesOn: engine?.occurrencesOn,
+      defaultCurrency: _settings.currency,
     );
     switch (outcome) {
       case ItemOutcome(:final item):
