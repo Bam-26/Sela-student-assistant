@@ -823,6 +823,8 @@
   "wishPriceInvalid": "That price looks off. Try something like 350 or 12.50.",
   "wishLink": "Link (optional)",
   "wishLinkInvalid": "That doesn't look like a web link.",
+  "wishLinkOpen": "Open link",
+  "wishLinkOpenFailed": "Couldn't open that link.",
   "wishNote": "Note (optional)",
   "wishPlace": "Place (optional)",
   "wishDuration": "How long?",

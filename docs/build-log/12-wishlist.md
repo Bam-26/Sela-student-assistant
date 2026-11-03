@@ -1,6 +1,6 @@
-STATUS: PARTIAL
+STATUS: DONE
 
-`flutter analyze` and `flutter test` were not run, as this run's rules forbid them, so neither is verified. The code is complete; only verification is missing. `flutter gen-l10n` and `build_runner` did run successfully.
+The user ran `flutter analyze` and `flutter test` on the first wishlist commit: 551 tests passed. The follow-up fix commit (links, back in the plan picker, import order) came after that run and has not been analyzed or tested yet.
 
 ## What was built
 - Someday tab replaced by Wishlist: All / Things / Activities filter, starred-first sorting, total of unbought things, collapsed "Bought" section (30 days).
@@ -17,13 +17,12 @@ STATUS: PARTIAL
 ## Tests added
 - Parser cue tests (`local_parser_test.dart`), AI wish fields (`smart_parse_test.dart`), v1 to v2 migration and backup (`drift_repositories_test.dart`).
 - `test/features/someday/someday_screen_test.dart` moved and rewritten as `test/features/wishlist/wishlist_screen_test.dart`; `app_shell_test.dart` adjusted.
-- None of these have been run.
+- The follow-up commit adds two tests to `wishlist_screen_test.dart` (back in the plan picker, link failure snackbar); these have not been run yet.
 
 ## Decisions made
 See the `[12-wishlist]` lines in `docs/DECISIONS.md`.
 
 ## Known gaps / TODO for later increments
-- Run `flutter analyze` and `flutter test`, then change this file to `STATUS: DONE` if both pass.
+- Run `flutter analyze` and `flutter test` on the follow-up commit.
 - Check the v1 to v2 migration on a device with an existing install.
-- Links are not openable (no `url_launcher`).
 - No widget tests yet for the Bought flow, the wish preview chips, or the `wishlistView` engine.

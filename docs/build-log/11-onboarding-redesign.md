@@ -1,6 +1,6 @@
-STATUS: PARTIAL
+STATUS: DONE
 
-`flutter analyze` and `flutter test` were not run, at the user's request. Change this to DONE once both pass.
+The user ran `flutter analyze` and `flutter test` after increment 12: 551 tests passed.
 
 ## What was built
 - Onboarding reduced from 8 screens to 4, with a feature overview, labelled step progress, Back and Skip, and restore from backup.

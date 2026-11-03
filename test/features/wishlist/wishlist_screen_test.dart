@@ -61,6 +61,67 @@ void main() {
     expect(find.textContaining('park them here'), findsOneWidget);
   });
 
+  testWidgets('system back in the plan time picker changes nothing', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final data = FakeData(settings: const AppSettings(onboardingDone: true));
+    await data.items.save(
+      Item(
+        id: 'cafe',
+        type: ItemType.someday,
+        title: 'Try café Y',
+        wishKind: WishKind.activity,
+        createdAt: DateTime(2026, 10, 1),
+        updatedAt: DateTime(2026, 10, 1),
+      ),
+    );
+    await pumpSelaApp(tester, data: data);
+    await tester.tap(navLabel('Wishlist'));
+    await settle(tester);
+
+    await tester.tap(find.byKey(const ValueKey('wishAction-cafe')));
+    await settle(tester);
+    await tester.tap(find.text('OK'));
+    await settle(tester);
+    expect(find.text('No set time'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+
+    expect(find.text('No set time'), findsNothing);
+    final same = (await data.items.getById('cafe'))!;
+    expect(same.type, ItemType.someday);
+    expect(same.wishKind, WishKind.activity);
+    expect(same.dueAt, isNull);
+  });
+
+  testWidgets('a link that cannot open shows a snackbar', (tester) async {
+    final data = FakeData(settings: const AppSettings(onboardingDone: true));
+    await data.items.save(
+      Item(
+        id: 'cafe',
+        type: ItemType.someday,
+        title: 'Try café Y',
+        wishKind: WishKind.activity,
+        link: 'https://example.com/menu',
+        createdAt: DateTime(2026, 10, 1),
+        updatedAt: DateTime(2026, 10, 1),
+      ),
+    );
+    await pumpSelaApp(tester, data: data);
+    await tester.tap(navLabel('Wishlist'));
+    await settle(tester);
+    expect(find.text('example.com'), findsOneWidget);
+
+    // No url_launcher plugin in widget tests, so launching throws.
+    await tester.tap(find.byKey(const ValueKey('wishLink-cafe')));
+    await settle(tester);
+    expect(find.textContaining("Couldn't open"), findsOneWidget);
+  });
+
   testWidgets('swipe left deletes a wish', (tester) async {
     final data = FakeData(settings: const AppSettings(onboardingDone: true));
     await data.items.save(

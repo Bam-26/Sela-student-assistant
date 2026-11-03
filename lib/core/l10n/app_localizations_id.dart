@@ -1335,6 +1335,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get wishLinkInvalid => 'Sepertinya ini bukan tautan web.';
 
   @override
+  String get wishLinkOpen => 'Buka tautan';
+
+  @override
+  String get wishLinkOpenFailed => 'Tautan tidak bisa dibuka.';
+
+  @override
   String get wishNote => 'Catatan (opsional)';
 
   @override

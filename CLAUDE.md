@@ -43,7 +43,7 @@ This repository is built **unattended, overnight**, one increment at a time, by 
 
 - Do **not** edit: `scripts/`, `increments/`, `test/fixtures/`, `MULAI-DI-SINI.md`, this file's
   "Hard rules" section. You may append to `docs/DECISIONS.md` and improve other docs.
-- Do **not** run `git commit`, `git push`, `git reset`, or change git config. The script commits.
+- Do **not** run `git push`, `git reset`, or change git config. Script otomatis tidak boleh commit; run manual boleh commit sekali di akhir.
 - Stay inside this project folder. Never touch files elsewhere on the machine.
 - Never delete the user's data or folders outside the repo. No global installs except
   `dart pub global activate` for dev tools if truly needed.

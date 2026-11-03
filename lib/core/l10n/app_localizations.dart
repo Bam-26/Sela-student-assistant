@@ -2408,6 +2408,18 @@ abstract class AppLocalizations {
   /// **'That doesn\'t look like a web link.'**
   String get wishLinkInvalid;
 
+  /// No description provided for @wishLinkOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open link'**
+  String get wishLinkOpen;
+
+  /// No description provided for @wishLinkOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open that link.'**
+  String get wishLinkOpenFailed;
+
   /// No description provided for @wishNote.
   ///
   /// In en, this message translates to:

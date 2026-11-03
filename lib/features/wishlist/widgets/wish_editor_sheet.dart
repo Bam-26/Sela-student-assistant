@@ -13,6 +13,7 @@ import '../../../domain/parsing/wish_link.dart';
 import '../../input/widgets/chip_editors.dart';
 import '../../items/providers.dart';
 import '../../items/widgets/item_editor_sheet.dart' show estimateChoices;
+import '../wish_actions.dart';
 
 /// Opens the add/edit wish sheet. [item] edits it; [prefill] presets a new
 /// wish (from the input bar's preview). Returns the saved item.
@@ -135,6 +136,7 @@ class _WishEditorState extends ConsumerState<WishEditorSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isThing = _kind == WishKind.thing;
+    final openable = normalizeWishLink(_link.text.trim());
     return EditorSheet(
       title: widget.item == null ? l10n.wishNewTitle : l10n.wishEditTitle,
       onSave: _save,
@@ -230,9 +232,18 @@ class _WishEditorState extends ConsumerState<WishEditorSheet> {
           key: const ValueKey('wishLink'),
           controller: _link,
           keyboardType: TextInputType.url,
+          onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
             labelText: l10n.wishLink,
             errorText: _linkInvalid ? l10n.wishLinkInvalid : null,
+            suffixIcon: openable == null
+                ? null
+                : IconButton(
+                    key: const ValueKey('wishLinkOpen'),
+                    tooltip: l10n.wishLinkOpen,
+                    onPressed: () => openWishLink(context, openable),
+                    icon: const Icon(Icons.open_in_new),
+                  ),
           ),
         ),
         const SizedBox(height: SelaSpacing.md),

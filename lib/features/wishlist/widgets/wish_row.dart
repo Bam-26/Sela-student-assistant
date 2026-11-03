@@ -23,11 +23,9 @@ class WishRow extends ConsumerWidget {
 
   String _meta(AppLocalizations l10n) {
     final minutes = item.estimateMinutes;
-    final host = item.link == null ? null : Uri.tryParse(item.link!)?.host;
     return [
       ?item.location,
       if (!item.isThing && minutes != null) Fmt.duration(l10n, minutes),
-      ?host,
       ...item.tags.map((tag) => '#$tag'),
     ].join(' · ');
   }
@@ -104,6 +102,7 @@ class WishRow extends ConsumerWidget {
                           ),
                           child: Text(meta, style: text.bodySmall),
                         ),
+                      if (item.link != null) _linkButton(context, l10n),
                       _controls(context, ref, l10n, bought),
                     ],
                   ),
@@ -111,6 +110,28 @@ class WishRow extends ConsumerWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _linkButton(BuildContext context, AppLocalizations l10n) {
+    final link = item.link!;
+    return Tooltip(
+      message: l10n.wishLinkOpen,
+      child: TextButton.icon(
+        key: ValueKey('wishLink-${item.id}'),
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          padding: const EdgeInsets.only(right: SelaSpacing.sm),
+        ),
+        onPressed: () => openWishLink(context, link),
+        icon: const Icon(Icons.open_in_new, size: 18),
+        label: Text(
+          Uri.tryParse(link)?.host ?? link,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ),
     );

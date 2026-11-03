@@ -78,26 +78,52 @@ Future<void> _pickTime(
 
 /// The 24 h time picker. Returns minutes since midnight, or null when
 /// cancelled.
-Future<int?> askTime24h(
-  BuildContext context,
-  int minutes, {
-  String? helpText,
-  String? cancelText,
-  bool barrierDismissible = true,
-}) async {
+Future<int?> askTime24h(BuildContext context, int minutes) async {
   final picked = await showTimePicker(
     context: context,
-    barrierDismissible: barrierDismissible,
-    helpText: helpText,
-    cancelText: cancelText,
     initialTime: TimeOfDay(hour: (minutes ~/ 60) % 24, minute: minutes % 60),
-    builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-      child: child!,
-    ),
+    builder: _use24h,
   );
   return picked == null ? null : picked.hour * 60 + picked.minute;
 }
+
+/// The 24 h time picker with its cancel button repurposed as [skipText].
+/// Returns null when the user backed out (system back), `minutes: null` when
+/// they tapped [skipText], otherwise the chosen minutes since midnight.
+/// Tapping outside does nothing, because skipping is a real choice.
+Future<({int? minutes})?> askTimeOrSkip(
+  BuildContext context,
+  int minutes, {
+  required String skipText,
+  String? helpText,
+}) async {
+  // showTimePicker returns null for both, so back is told apart here: the
+  // button pops directly, while system back is refused by canPop.
+  var backedOut = false;
+  final picked = await showTimePicker(
+    context: context,
+    barrierDismissible: false,
+    helpText: helpText,
+    cancelText: skipText,
+    initialTime: TimeOfDay(hour: (minutes ~/ 60) % 24, minute: minutes % 60),
+    builder: (context, child) => PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        backedOut = true;
+        Navigator.of(context).pop();
+      },
+      child: _use24h(context, child),
+    ),
+  );
+  if (backedOut) return null;
+  return (minutes: picked == null ? null : picked.hour * 60 + picked.minute);
+}
+
+Widget _use24h(BuildContext context, Widget? child) => MediaQuery(
+  data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+  child: child!,
+);
 
 /// A small outlined box: visible label on top, value below. The label may
 /// wrap, so two boxes fit side by side at 360 dp and text scale 1.3.

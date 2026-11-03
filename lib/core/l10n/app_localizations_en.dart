@@ -1341,6 +1341,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wishLinkInvalid => 'That doesn\'t look like a web link.';
 
   @override
+  String get wishLinkOpen => 'Open link';
+
+  @override
+  String get wishLinkOpenFailed => 'Couldn\'t open that link.';
+
+  @override
   String get wishNote => 'Note (optional)';
 
   @override

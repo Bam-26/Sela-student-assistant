@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/format.dart';
 import '../../core/haptics.dart';
@@ -72,8 +73,8 @@ Future<void> runBought(BuildContext context, WidgetRef ref, Item item) async {
 }
 
 /// "Plan it": pick a date, then a time. With a time it becomes an event;
-/// "No set time" makes it a task due that day. Cancelling the date changes
-/// nothing.
+/// "No set time" makes it a task due that day. Cancelling the date or going
+/// back from the time picker changes nothing.
 Future<void> runPlan(BuildContext context, WidgetRef ref, Item item) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -90,14 +91,14 @@ Future<void> runPlan(BuildContext context, WidgetRef ref, Item item) async {
   if (picked == null || !context.mounted) return;
   final date = LocalDate.fromDateTime(picked);
   final dateText = Fmt.date(context, date);
-  final start = await askTime24h(
+  final answer = await askTimeOrSkip(
     context,
     now.hour >= 23 ? 23 * 60 : (now.hour + 1) * 60,
     helpText: l10n.wishPlanTimeHelp,
-    cancelText: l10n.wishNoTime,
-    // "No set time" creates a task, so a stray tap outside must not.
-    barrierDismissible: false,
+    skipText: l10n.wishNoTime,
   );
+  if (answer == null) return;
+  final start = answer.minutes;
   if (start == null) {
     await actions.promoteToTask(item, date);
   } else {
@@ -114,6 +115,24 @@ Future<void> runPlan(BuildContext context, WidgetRef ref, Item item) async {
       ),
     ),
   );
+}
+
+/// Opens [url] in the browser, or says so when that fails.
+Future<void> openWishLink(BuildContext context, String url) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  var opened = false;
+  try {
+    opened = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+  } on Exception {
+    opened = false;
+  }
+  if (!opened) {
+    _say(messenger, SnackBar(content: Text(l10n.wishLinkOpenFailed)));
+  }
 }
 
 /// Swipe left: delete, with Undo.

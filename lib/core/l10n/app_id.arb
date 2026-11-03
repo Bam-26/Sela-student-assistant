@@ -385,6 +385,8 @@
   "wishPriceInvalid": "Harganya kurang pas. Coba tulis seperti 350 atau 12.50.",
   "wishLink": "Tautan (opsional)",
   "wishLinkInvalid": "Sepertinya ini bukan tautan web.",
+  "wishLinkOpen": "Buka tautan",
+  "wishLinkOpenFailed": "Tautan tidak bisa dibuka.",
   "wishNote": "Catatan (opsional)",
   "wishPlace": "Tempat (opsional)",
   "wishDuration": "Berapa lama?",
