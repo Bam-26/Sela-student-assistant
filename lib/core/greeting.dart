@@ -19,19 +19,25 @@ enum DayPeriod {
 /// Localized greeting for [time], personalised when [name] is non-empty.
 String greetingFor(AppLocalizations l10n, DateTime time, {String? name}) {
   final period = DayPeriod.forTime(time);
+  // Bahasa Indonesia says "sore" until 18:00 and "malam" after it.
+  final lateEvening = time.hour >= 18;
   final n = name?.trim() ?? '';
   if (n.isEmpty) {
     return switch (period) {
       DayPeriod.morning => l10n.greetingMorning,
       DayPeriod.afternoon => l10n.greetingAfternoon,
-      DayPeriod.evening => l10n.greetingEvening,
+      DayPeriod.evening =>
+        lateEvening ? l10n.greetingLateEvening : l10n.greetingEvening,
       DayPeriod.night => l10n.greetingNight,
     };
   }
   return switch (period) {
     DayPeriod.morning => l10n.greetingMorningNamed(n),
     DayPeriod.afternoon => l10n.greetingAfternoonNamed(n),
-    DayPeriod.evening => l10n.greetingEveningNamed(n),
+    DayPeriod.evening =>
+      lateEvening
+          ? l10n.greetingLateEveningNamed(n)
+          : l10n.greetingEveningNamed(n),
     DayPeriod.night => l10n.greetingNightNamed(n),
   };
 }

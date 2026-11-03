@@ -49,6 +49,18 @@
       }
     }
   },
+  "greetingLateEvening": "Good evening!",
+  "@greetingLateEvening": {
+    "description": "Greeting from 18:00 to 20:59."
+  },
+  "greetingLateEveningNamed": "Good evening, {name}!",
+  "@greetingLateEveningNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "greetingNightNamed": "Still up, {name}?",
   "@greetingNightNamed": {
     "placeholders": {
@@ -162,7 +174,7 @@
   "onbFeatureTypeBody": "\"submit FYP report Friday\", \"grab 8.5\": Sela files it as a task, event, note or expense.",
   "onbFeatureFreeTitle": "Uses your free time",
   "onbFeatureFreeBody": "Suggests what fits a gap, sends a morning briefing and tomorrow's summary.",
-  "onbReassure": "Free, works offline, your data stays on this phone.",
+  "onbReassure": "Free, works offline. Your data is stored on this phone.",
   "onbAboutTitle": "A bit about you",
   "onbNameLabel": "Your name (optional)",
   "onbStudyDaysLabel": "Study days",

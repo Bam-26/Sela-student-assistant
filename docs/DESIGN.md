@@ -18,9 +18,9 @@ that came alive.
 - background `#FBF8F3` (warm paper), surface `#FFFFFF`, surfaceAlt `#F3EEE6`
 - ink `#1F1D2B`, inkMuted `#6B6878`, line `#E7E1D8`
 - brand (Sela) `#5B5BD6` (indigo-violet), brandSoft `#E9E8FB`
-- accent sunny `#FFB020`, success `#2BB673`, danger `#E5484D`, warning `#F5A524`
+- accent sunny `#FFB020`, success `#2BB673`, danger `#CD2B31`, warning `#F5A524`
 Dark: background `#16151D`, surface `#201F29`, surfaceAlt `#2A2934`, ink `#F2F0F7`,
-inkMuted `#A09DB0`, line `#34323F`, brand `#8B8BF0`.
+inkMuted `#A09DB0`, line `#34323F`, brand `#8B8BF0`, danger `#E5484D`.
 
 ## Course palette (8, cycle; pick text color for contrast)
 coral `#FF6B5B`, tangerine `#FF9F1C`, sunflower `#F7C548`, mint `#2EC4B6`,

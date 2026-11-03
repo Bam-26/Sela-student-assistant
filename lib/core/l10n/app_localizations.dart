@@ -176,6 +176,18 @@ abstract class AppLocalizations {
   /// **'Good evening, {name}!'**
   String greetingEveningNamed(String name);
 
+  /// Greeting from 18:00 to 20:59.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening!'**
+  String get greetingLateEvening;
+
+  /// No description provided for @greetingLateEveningNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening, {name}!'**
+  String greetingLateEveningNamed(String name);
+
   /// No description provided for @greetingNightNamed.
   ///
   /// In en, this message translates to:
@@ -527,7 +539,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbReassure.
   ///
   /// In en, this message translates to:
-  /// **'Free, works offline, your data stays on this phone.'**
+  /// **'Free, works offline. Your data is stored on this phone.'**
   String get onbReassure;
 
   /// No description provided for @onbAboutTitle.

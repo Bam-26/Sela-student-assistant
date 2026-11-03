@@ -47,7 +47,7 @@ class SelaTokens {
     brandSoft: Color(0xFFE9E8FB),
     sunny: Color(0xFFFFB020),
     success: Color(0xFF2BB673),
-    danger: Color(0xFFE5484D),
+    danger: Color(0xFFCD2B31),
     warning: Color(0xFFF5A524),
   );
 

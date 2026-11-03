@@ -55,6 +55,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get greetingLateEvening => 'Good evening!';
+
+  @override
+  String greetingLateEveningNamed(String name) {
+    return 'Good evening, $name!';
+  }
+
+  @override
   String greetingNightNamed(String name) {
     return 'Still up, $name?';
   }
@@ -268,7 +276,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onbReassure =>
-      'Free, works offline, your data stays on this phone.';
+      'Free, works offline. Your data is stored on this phone.';
 
   @override
   String get onbAboutTitle => 'A bit about you';
