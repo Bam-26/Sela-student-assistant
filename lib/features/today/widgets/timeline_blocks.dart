@@ -71,19 +71,23 @@ class StatusBadge extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(
-      horizontal: SelaSpacing.sm,
-      vertical: 2,
-    ),
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.15),
-      borderRadius: BorderRadius.circular(SelaRadii.pill),
-    ),
-    child: Text(
-      label,
-      style: Theme.of(context).textTheme.labelSmall
-          ?.copyWith(color: color, fontWeight: FontWeight.w700),
+  Widget build(BuildContext context) => Semantics(
+    label: label,
+    excludeSemantics: true,
+    child: Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: SelaSpacing.sm,
+        vertical: 2,
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(SelaRadii.pill),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: color, fontWeight: FontWeight.w700),
+      ),
     ),
   );
 }

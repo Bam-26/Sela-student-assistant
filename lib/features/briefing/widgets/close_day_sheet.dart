@@ -1,43 +1,49 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/router.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../core/widgets/editor_sheet.dart';
 import '../../../core/widgets/sela_mascot.dart';
 import '../../../domain/engines/close_day.dart';
-import '../../../domain/entities/expense.dart';
 import '../../../domain/entities/item.dart';
-import '../../../domain/parsing/money_parser.dart';
-import '../../../domain/parsing/quick_expense.dart';
 import '../../items/providers.dart';
-import '../providers.dart';
+import '../../today/providers.dart';
+import 'close_day_spending.dart';
+import 'close_day_tomorrow.dart';
 
 /// Opens the "Close the day" sheet (SPEC F10).
 Future<void> showCloseDaySheet(BuildContext context) =>
-    showEditorSheet<void>(context, (_) => const CloseDaySheet());
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (_) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.75,
+        minChildSize: 0.4,
+        maxChildSize: 0.95,
+        builder: (_, controller) => CloseDaySheet(scrollController: controller),
+      ),
+    );
 
-/// Today's tasks checklist, "Move unfinished to tomorrow", a quick expense
-/// field and tomorrow's summary.
+/// Today's checklist, today's spending and a structured list of tomorrow,
+/// built from the data rather than the notification text.
 class CloseDaySheet extends ConsumerStatefulWidget {
-  const CloseDaySheet({super.key});
+  const CloseDaySheet({super.key, this.scrollController});
+
+  final ScrollController? scrollController;
 
   @override
   ConsumerState<CloseDaySheet> createState() => _CloseDaySheetState();
 }
 
 class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
-  final _spend = TextEditingController();
-  String? _spendMessage;
-  bool _spendError = false;
   int? _moved;
-
-  @override
-  void dispose() {
-    _spend.dispose();
-    super.dispose();
-  }
 
   Future<void> _moveAll(List<Item> tasks) async {
     final actions = ref.read(itemActionsProvider);
@@ -48,174 +54,198 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
     if (mounted) setState(() => _moved = open.length);
   }
 
-  Future<void> _logSpend() async {
-    final l10n = AppLocalizations.of(context);
-    final settings = ref.read(settingsProvider).value;
-    final parsed = parseQuickExpense(_spend.text, settings?.currency ?? 'MYR');
-    if (parsed == null) {
-      setState(() {
-        _spendError = true;
-        _spendMessage = l10n.problemNeedsAmount;
-      });
-      return;
-    }
-    final now = ref.read(clockProvider).now();
-    await ref
-        .read(expenseRepositoryProvider)
-        .save(
-          Expense(
-            id: ref.read(idGeneratorProvider)(),
-            amountMinor: parsed.amountMinor,
-            currency: parsed.currency,
-            category: parsed.category,
-            note: parsed.note,
-            spentAt: now,
-            createdAt: now,
-          ),
-        );
-    _spend.clear();
-    if (mounted) {
-      setState(() {
-        _spendError = false;
-        _spendMessage = l10n.closeDaySpendLogged(
-          formatMoney(parsed.amountMinor, parsed.currency),
-        );
-      });
-    }
+  void _seeTomorrow() {
+    final router = GoRouter.of(context);
+    final tomorrow = ref.read(todayProvider).addDays(1);
+    Navigator.of(context).pop();
+    router.push(AppRoutes.day(tomorrow));
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final t = SelaTokens.of(context);
     final text = Theme.of(context).textTheme;
     final today = ref.watch(todayProvider);
-    final lang = Localizations.localeOf(context).languageCode;
-    final composer = ref.watch(briefingComposerProvider(lang)).value;
+    final tomorrow = today.addDays(1);
+    final source = ref.watch(scheduleSourceProvider).value;
     final items = ref.watch(itemsProvider).value ?? const <Item>[];
     final tasks = closeDayTasks(items, today);
-    final open = unfinished(tasks);
-    final actions = ref.read(itemActionsProvider);
-
-    Widget section(String title) => Padding(
-      padding: const EdgeInsets.only(
-        top: SelaSpacing.xl,
-        bottom: SelaSpacing.sm,
-      ),
-      child: Text(title, style: text.labelLarge?.copyWith(color: t.inkMuted)),
-    );
+    final rows = source == null
+        ? null
+        : tomorrowRows(
+            tomorrow: tomorrow,
+            occurrences: source.engine.occurrencesOn(tomorrow),
+            items: source.items,
+            now: ref.read(clockProvider).now(),
+          );
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          SelaSpacing.xl,
-          0,
-          SelaSpacing.xl,
-          SelaSpacing.xl,
-        ),
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              controller: widget.scrollController,
+              padding: const EdgeInsets.fromLTRB(
+                SelaSpacing.xl,
+                0,
+                SelaSpacing.xl,
+                SelaSpacing.lg,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _header(l10n, text),
+                  _TodaySection(
+                    tasks: tasks,
+                    moved: _moved,
+                    onMoveAll: () => _moveAll(tasks),
+                  ),
+                  const CloseDaySpending(),
+                  if (rows != null)
+                    CloseDayTomorrow(
+                      date: tomorrow,
+                      rows: rows,
+                      onSeeTomorrow: _seeTomorrow,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          // Keeps the fields in view on small screens while typing.
+          if (keyboard == 0)
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  SelaSpacing.xl,
+                  SelaSpacing.sm,
+                  SelaSpacing.xl,
+                  SelaSpacing.lg,
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    key: const ValueKey('closeDayDone'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(l10n.closeDayDone),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _header(AppLocalizations l10n, TextTheme text) => Row(
+    children: [
+      const SelaMascot(
+        mood: SelaMood.night,
+        size: SelaMascotSize.card,
+        animate: false,
+      ),
+      const SizedBox(width: SelaSpacing.md),
+      Expanded(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                const SelaMascot(
-                  mood: SelaMood.night,
-                  size: SelaMascotSize.card,
-                  animate: false,
-                ),
-                const SizedBox(width: SelaSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.closeDayTitle, style: text.titleLarge),
-                      if (composer != null)
-                        Text(
-                          composer.closeDay(today).body,
-                          key: const ValueKey('closeDayLine'),
-                          style: text.bodyMedium?.copyWith(color: t.inkMuted),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            section(l10n.closeDayTasks),
-            if (tasks.isEmpty)
-              Text(l10n.closeDayNoTasks, style: text.bodyMedium),
-            for (final task in tasks)
-              _TaskRow(
-                key: ValueKey('closeDayTask-${task.id}'),
-                task: task,
-                onToggle: () => actions.toggleDone(task),
-                onMove: () => actions.moveToTomorrow(task),
+            Text(l10n.closeDayTitle, style: text.titleLarge),
+            Text(
+              Fmt.date(context, ref.watch(todayProvider)),
+              key: const ValueKey('closeDayDate'),
+              style: text.bodyMedium?.copyWith(
+                color: SelaTokens.of(context).inkMuted,
               ),
-            if (open.isNotEmpty) ...[
-              const SizedBox(height: SelaSpacing.sm),
-              FilledButton.tonalIcon(
-                key: const ValueKey('closeDayMoveAll'),
-                onPressed: () => _moveAll(tasks),
-                icon: const Icon(Icons.east),
-                label: Text(l10n.closeDayMoveAll),
-              ),
-            ],
-            if (_moved case final n?)
-              Padding(
-                padding: const EdgeInsets.only(top: SelaSpacing.sm),
-                child: Text(
-                  l10n.closeDayMoved(n),
-                  style: text.bodySmall?.copyWith(color: t.success),
-                ),
-              ),
-            section(l10n.closeDaySpendTitle),
-            TextField(
-              key: const ValueKey('closeDaySpend'),
-              controller: _spend,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _logSpend(),
-              decoration: InputDecoration(
-                hintText: l10n.closeDaySpendHint,
-                suffixIcon: IconButton(
-                  key: const ValueKey('closeDaySpendAdd'),
-                  tooltip: l10n.actionSave,
-                  icon: const Icon(Icons.add),
-                  onPressed: _logSpend,
-                ),
-              ),
-            ),
-            if (_spendMessage case final m?)
-              Padding(
-                padding: const EdgeInsets.only(top: SelaSpacing.xs),
-                child: Text(
-                  m,
-                  style: text.bodySmall?.copyWith(
-                    color: _spendError ? t.danger : t.success,
-                  ),
-                ),
-              ),
-            section(l10n.closeDayTomorrow),
-            if (composer != null)
-              Container(
-                padding: const EdgeInsets.all(SelaSpacing.lg),
-                decoration: BoxDecoration(
-                  color: t.brandSoft,
-                  borderRadius: BorderRadius.circular(SelaRadii.card),
-                ),
-                child: Text(
-                  composer.tomorrowSummary(today).body,
-                  key: const ValueKey('closeDayTomorrow'),
-                  style: text.bodyMedium,
-                ),
-              ),
-            const SizedBox(height: SelaSpacing.xl),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.closeDayDone),
             ),
           ],
         ),
       ),
+    ],
+  );
+}
+
+class _TodaySection extends ConsumerWidget {
+  const _TodaySection({
+    required this.tasks,
+    required this.moved,
+    required this.onMoveAll,
+  });
+
+  final List<Item> tasks;
+  final int? moved;
+  final VoidCallback onMoveAll;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final t = SelaTokens.of(context);
+    final text = Theme.of(context).textTheme;
+    final actions = ref.read(itemActionsProvider);
+    final hasOpen = unfinished(tasks).isNotEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: SelaSpacing.xl),
+        // The button drops under the title when both don't fit on one line.
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(l10n.closeDayTasks, style: closeDaySectionStyle(context)),
+              if (hasOpen)
+                TextButton(
+                  key: const ValueKey('closeDayMoveAll'),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                  ),
+                  onPressed: onMoveAll,
+                  child: Text(l10n.closeDayMoveAll),
+                ),
+            ],
+          ),
+        ),
+        if (tasks.isEmpty)
+          Padding(
+            key: const ValueKey('closeDayNoTasks'),
+            padding: const EdgeInsets.symmetric(vertical: SelaSpacing.xs),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.check_circle_outline, size: 20, color: t.inkMuted),
+                const SizedBox(width: SelaSpacing.sm),
+                Expanded(
+                  child: Text(
+                    l10n.closeDayNoTasks,
+                    style: text.bodyMedium?.copyWith(color: t.inkMuted),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        for (final task in tasks)
+          _TaskRow(
+            key: ValueKey('closeDayTask-${task.id}'),
+            task: task,
+            onToggle: () => actions.toggleDone(task),
+            onMove: () => actions.moveToTomorrow(task),
+          ),
+        if (moved case final n?)
+          Padding(
+            padding: const EdgeInsets.only(top: SelaSpacing.sm),
+            child: Text(
+              l10n.closeDayMoved(n),
+              style: text.bodySmall?.copyWith(color: t.success),
+            ),
+          ),
+      ],
     );
   }
 }

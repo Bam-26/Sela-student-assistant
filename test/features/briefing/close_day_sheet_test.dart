@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sela/domain/entities/app_settings.dart';
+import 'package:sela/domain/entities/class_exception.dart';
 import 'package:sela/domain/entities/expense.dart';
 import 'package:sela/domain/entities/item.dart';
 import 'package:sela/domain/entities/planned_notification.dart';
 import 'package:sela/domain/entities/time_types.dart';
 import 'package:sela/features/briefing/providers.dart';
+import 'package:sela/features/calendar/screens/day_screen.dart';
 
 import '../../helpers/fake_clock.dart';
 import '../../helpers/fake_data.dart';
 import '../../helpers/fake_services.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/sample_data.dart';
 
 const monday = LocalDate(2026, 10, 19);
 const tuesday = LocalDate(2026, 10, 20);
@@ -64,31 +67,52 @@ Future<FakeData> eveningData() async {
   return data;
 }
 
+/// Tuesday 20 Oct: SWE403 at 08:00, cancelled that day.
+Future<FakeData> tuesdaySchedule() async {
+  final data = FakeData(settings: const AppSettings(onboardingDone: true));
+  final s = data.schedule;
+  await s.saveSemester(Sample.semester());
+  await s.saveCourse(Sample.course());
+  await s.saveSession(Sample.session(weekday: 2));
+  await s.saveException(
+    const ClassException(
+      id: 'x-1',
+      sessionId: 'session-1',
+      courseId: 'course-swe403',
+      date: tuesday,
+      kind: ClassExceptionKind.cancelled,
+    ),
+  );
+  return data;
+}
+
 FakeClock evening() => FakeClock(monday.toDateTime(20 * 60));
 
 void main() {
+  Future<void> openSheet(WidgetTester tester, FakeData data) async {
+    await pumpSelaApp(tester, data: data, clock: evening());
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('closeDayButton')));
+    await settle(tester);
+  }
+
+  String? textOf(WidgetTester tester, String key) =>
+      tester.widget<Text>(find.byKey(ValueKey(key))).data;
+
   testWidgets('Close the day moves unfinished tasks to tomorrow', (
     tester,
   ) async {
     useTallScreen(tester);
     final data = await eveningData();
-    await pumpSelaApp(tester, data: data, clock: evening());
-    await settle(tester);
-
-    await tester.tap(find.byKey(const ValueKey('closeDayButton')));
-    await settle(tester);
+    await openSheet(tester, data);
     expect(find.text('Close the day'), findsOneWidget);
+    expect(textOf(tester, 'closeDayDate'), 'Mon, Oct 19');
     expect(find.byKey(const ValueKey('closeDayTask-a')), findsOneWidget);
     expect(find.byKey(const ValueKey('closeDayTask-b')), findsOneWidget);
     expect(find.byKey(const ValueKey('closeDayTask-c')), findsOneWidget);
     expect(find.byKey(const ValueKey('closeDayTask-later')), findsNothing);
-    expect(
-      find.text(
-        '1 of 3 tasks done — the rest can move to tomorrow. '
-        'No spending logged today.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.textContaining('No spending logged'), findsNothing);
+    expect(find.textContaining('tasks done'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('closeDayMoveAll')));
     await settle(tester);
@@ -102,46 +126,132 @@ void main() {
     expect(find.text('Moved 2 tasks to tomorrow'), findsOneWidget);
     expect(find.byKey(const ValueKey('closeDayTask-a')), findsNothing);
     expect(find.byKey(const ValueKey('closeDayMoveAll')), findsNothing);
-    // Tomorrow's preview now lists them as deadlines.
-    expect(find.textContaining('Task a due tomorrow'), findsOneWidget);
+    // The list of tomorrow now has them as separate rows.
+    expect(find.byKey(const ValueKey('closeDayRow-a')), findsOneWidget);
+    expect(find.byKey(const ValueKey('closeDayRow-b')), findsOneWidget);
+    expect(find.text('Due tomorrow'), findsWidgets);
   });
 
-  testWidgets('quick expense, tick a task, tomorrow preview', (tester) async {
+  testWidgets('quick expense adds a row and keeps the keyboard', (
+    tester,
+  ) async {
     useTallScreen(tester);
     final data = await eveningData();
-    await pumpSelaApp(tester, data: data, clock: evening());
-    await settle(tester);
-    await tester.tap(find.byKey(const ValueKey('closeDayButton')));
-    await settle(tester);
+    await openSheet(tester, data);
+    expect(textOf(tester, 'closeDaySpendTotal'), 'RM0.00');
+    final field = find.byKey(const ValueKey('closeDaySpend'));
 
-    await tester.enterText(find.byKey(const ValueKey('closeDaySpend')), 'kopi');
+    await tester.enterText(field, 'kopi');
     await tester.tap(find.byKey(const ValueKey('closeDaySpendAdd')));
     await settle(tester);
     expect(find.text('How much was it?'), findsOneWidget);
     expect(await data.expenses.getAll(), isEmpty);
 
-    await tester.enterText(
-      find.byKey(const ValueKey('closeDaySpend')),
-      'kopi 8.5',
-    );
-    await tester.tap(find.byKey(const ValueKey('closeDaySpendAdd')));
+    await tester.enterText(field, 'kopi 8.5');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await settle(tester);
     final expenses = await data.expenses.getAll();
     expect(expenses.single.amountMinor, 850);
     expect(expenses.single.category, ExpenseCategory.food);
     expect(expenses.single.note, 'kopi');
-    expect(find.text('Logged MYR 8.50'), findsOneWidget);
-    expect(find.textContaining('Spent today: MYR 8.50.'), findsNWidgets(2));
+    expect(textOf(tester, 'closeDaySpendTotal'), 'RM8.50');
+    expect(
+      find.byKey(ValueKey('closeDaySpend-${expenses.single.id}')),
+      findsOneWidget,
+    );
+    expect(find.text('How much was it?'), findsNothing);
+    final input = tester.widget<TextField>(field);
+    expect(input.controller!.text, isEmpty);
+    expect(input.focusNode!.hasFocus, isTrue);
+  });
 
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const ValueKey('closeDayTask-a')),
-        matching: find.byType(Checkbox),
+  testWidgets('spending shows 3 rows, then "+n more"', (tester) async {
+    useTallScreen(tester);
+    final data = await eveningData();
+    for (var i = 0; i < 5; i++) {
+      await data.expenses.save(
+        Sample.expense(
+          id: 'e$i',
+          amountMinor: 100,
+          spentAt: monday.toDateTime(9 * 60 + i),
+        ),
+      );
+    }
+    await data.expenses.save(
+      Sample.expense(id: 'old', spentAt: monday.addDays(-1).toDateTime()),
+    );
+    await openSheet(tester, data);
+    expect(find.byKey(const ValueKey('closeDaySpend-e4')), findsOneWidget);
+    expect(find.byKey(const ValueKey('closeDaySpend-e2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('closeDaySpend-e1')), findsNothing);
+    expect(textOf(tester, 'closeDaySpendMore'), '+2 more');
+    expect(textOf(tester, 'closeDaySpendTotal'), 'RM5.00');
+  });
+
+  testWidgets('an empty evening reads light', (tester) async {
+    useTallScreen(tester);
+    await openSheet(
+      tester,
+      FakeData(settings: const AppSettings(onboardingDone: true)),
+    );
+    expect(find.byKey(const ValueKey('closeDayNoTasks')), findsOneWidget);
+    expect(
+      find.text('Nothing on your list today, nice and light.'),
+      findsOneWidget,
+    );
+    expect(find.text('Free day tomorrow. Rest up!'), findsOneWidget);
+    expect(find.byKey(const ValueKey('closeDayMoveAll')), findsNothing);
+    expect(find.byKey(const ValueKey('closeDaySeeTomorrow')), findsNothing);
+  });
+
+  testWidgets('tomorrow lists classes and events, and fits 360 dp at 1.3', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final data = await tuesdaySchedule();
+    await data.items.save(
+      Item(
+        id: 'ev',
+        type: ItemType.event,
+        title: 'Club meeting',
+        location: 'Hall B',
+        startAt: tuesday.toDateTime(9 * 60),
+        createdAt: DateTime(2026, 10, 18),
+        updatedAt: DateTime(2026, 10, 18),
       ),
     );
+    await openSheet(tester, data);
+
+    expect(find.text('SWE403 · Data Mining'), findsOneWidget);
+    expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.text('08:00'), findsOneWidget);
+    expect(find.text('Club meeting'), findsOneWidget);
+    expect(find.text('Hall B'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tomorrow stops at 6 rows; "See tomorrow" opens that day', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    final data = FakeData(settings: const AppSettings(onboardingDone: true));
+    for (var i = 0; i < 8; i++) {
+      await data.items.save(
+        task('t$i', startAt: tuesday.toDateTime((9 + i) * 60)),
+      );
+    }
+    await openSheet(tester, data);
+    expect(find.byKey(const ValueKey('closeDayRow-t5')), findsOneWidget);
+    expect(find.byKey(const ValueKey('closeDayRow-t6')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('closeDaySeeTomorrow')));
     await settle(tester);
-    expect((await data.items.getById('a'))!.done, isTrue);
-    expect(find.byKey(const ValueKey('closeDayTomorrow')), findsOneWidget);
+    expect(find.text('Close the day'), findsNothing);
+    expect(find.byType(DayScreen), findsOneWidget);
   });
 
   testWidgets('no Close-the-day button before 18:00', (tester) async {

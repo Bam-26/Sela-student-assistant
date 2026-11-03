@@ -1033,10 +1033,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeDayTitle => 'Close the day';
 
   @override
-  String get closeDayTasks => 'Today\'s tasks';
+  String get closeDayTasks => 'Today';
 
   @override
-  String get closeDayNoTasks => 'No tasks today.';
+  String get closeDayNoTasks => 'Nothing on your list today, nice and light.';
 
   @override
   String get closeDayMoveAll => 'Move unfinished to tomorrow';
@@ -1053,18 +1053,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get closeDaySpendTitle => 'Any other spending today?';
+  String get closeDaySpendTitle => 'Spending today';
+
+  @override
+  String get closeDaySpendField => 'Add spending';
 
   @override
   String get closeDaySpendHint => 'e.g. coffee 8.5';
 
   @override
-  String closeDaySpendLogged(String amount) {
-    return 'Logged $amount';
+  String closeDaySpendMore(int count) {
+    return '+$count more';
   }
 
   @override
-  String get closeDayTomorrow => 'Tomorrow';
+  String closeDayTomorrowOn(String date) {
+    return 'Tomorrow · $date';
+  }
+
+  @override
+  String get closeDayAllDay => 'All day';
+
+  @override
+  String get closeDaySeeTomorrow => 'See tomorrow';
+
+  @override
+  String get closeDayFreeTomorrow => 'Free day tomorrow. Rest up!';
 
   @override
   String get closeDayDone => 'Good night';

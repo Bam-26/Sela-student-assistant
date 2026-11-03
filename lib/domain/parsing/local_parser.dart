@@ -64,7 +64,8 @@ class LocalParser {
     var money = tryCue ? null : parseExplicitMoney(scan, settings.currency);
     final explicitMoney = money != null;
     final duration = parseDuration(scan);
-    final time = parseTime(scan);
+    final until = parseUntil(scan);
+    final startTime = parseTime(scan);
     final date = parseDate(scan, today);
 
     final cancel = _cue(scan, cancelWords);
@@ -77,11 +78,31 @@ class LocalParser {
     if (money == null && !tryCue && !taskCue && !hasClassCue) {
       if (hasSpendCue(text)) {
         money = parseBareMoney(scan, settings.currency);
-      } else if (time == null && date == null && duration == null) {
+      } else if (startTime == null &&
+          until == null &&
+          date == null &&
+          duration == null) {
         money = parseBareMoney(scan, settings.currency, leadingOnly: true);
         leadingMoney = money != null;
       }
     }
+
+    // A deadline's "sampai jam 4" is simply when it is due.
+    final TimeRange? time;
+    if (until == null) {
+      time = startTime;
+    } else if (taskCue) {
+      time = startTime ?? (start: until.minutes, end: null);
+    } else {
+      time = resolveUntil(
+        until,
+        start: startTime,
+        nowMinutes: date == null || date == today
+            ? MinutesOfDay.fromDateTime(now)
+            : null,
+      );
+    }
+    if (until != null) dropPeriodWord(scan);
 
     final course = matchCourse(scan, courses);
     final venue = parseVenue(scan);
@@ -150,7 +171,7 @@ class LocalParser {
         estimateMinutes: duration,
       );
     }
-    if ((someday || tryCue) && date == null && time == null) {
+    if ((someday || tryCue) && date == null && time == null && until == null) {
       if (wishLink != null) scan.drop(wishLink.start, wishLink.end);
       final wishTitle = wishLink == null
           ? title
@@ -164,6 +185,18 @@ class LocalParser {
     }
     if (time != null) {
       return _event(result, time, dayFor(time), endFor, title, text, 0.85);
+    }
+    if (until != null) {
+      // The end is known but the start isn't: the preview asks for it.
+      return _event(
+        result,
+        null,
+        date ?? today.addDays(1),
+        endFor,
+        title,
+        text,
+        0.6,
+      ).copyWith(end: until.minutes);
     }
     if (date != null) {
       return result(ParseType.task, title.isEmpty ? 0.6 : 0.7).copyWith(

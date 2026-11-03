@@ -18,6 +18,88 @@ final _timePattern = rx(
   r'(?![\p{L}\p{N}/]|[.,:]\d)',
 );
 
+/// An end time on its own. [flexible] means no am/pm or period word said
+/// which half of the day it is.
+typedef UntilTime = ({int minutes, bool flexible});
+
+final _untilPattern = rx(
+  '$wb(${alt(untilWords)})\\s*(?:(${alt(timeLead)})\\s*)?$_clock'
+  '(?:\\s+$_period)?'
+  r'(?![\p{L}\p{N}/]|[.,:]\d)',
+);
+
+/// The text right before a range's separator ("10 sampai 12").
+final _endsInClock = rx('\\d\\s*$_ampm?\\s*\$');
+
+/// "sampai 5 orang", "sampe 12 desember": a count or a date, not a time.
+final _countWord = rx(
+  '^\\s+(?:${alt([...monthNames.values.expand((names) => names), 'hari', 'day', 'days', 'minggu', 'week', 'weeks', 'bulan', 'month', 'months', 'tahun', 'year', 'years', 'orang', 'people', 'kali', 'times', 'halaman', 'page', 'pages', 'bab', 'chapter', 'chapters', 'soal'])})$we',
+);
+
+/// Finds an end time with no start before it (`sampe 9`, `sampai jam 4`,
+/// `until 5pm`). Run it before [parseTime], which would read `jam 4` as a
+/// start. A range like `10 sampai 12` is left for [parseTime].
+UntilTime? parseUntil(TextScan scan) {
+  for (final m in scan.free(_untilPattern)) {
+    final word = m.group(1)!.toLowerCase();
+    final ampm = _ampmOf(m.group(5));
+    final periodWord = m.group(6);
+    final cued =
+        m.group(2) != null ||
+        m.group(4) != null ||
+        ampm != null ||
+        periodWord != null;
+    final rest = scan.text.substring(m.end);
+    if (!cued && _countWord.hasMatch(rest)) continue;
+    // "to" is too common ("reply to 3 emails", "go to 5pm class").
+    if (word == 'to' && (!cued || rest.trim().isNotEmpty)) continue;
+    if (_endsInClock.hasMatch(scan.text.substring(0, m.start))) continue;
+    final hour = int.parse(m.group(3)!);
+    final minute = int.parse(m.group(4) ?? '0');
+    if (hour > 24 || minute > 59) continue;
+    final period = _periodOf(periodWord) ?? _globalPeriod(scan.text);
+    final end = _to24(hour, minute, ampm, period);
+    scan.claim(m.start, m.end, SpanKind.time);
+    return (
+      // "sampai 12 malam" ends at midnight, not at the start of the day.
+      minutes: end == 0 ? 24 * 60 : end,
+      flexible: ampm == null && period == null,
+    );
+  }
+  return null;
+}
+
+/// The range [until] closes: from [start], else from [nowMinutes] (null when
+/// the day is not today). Null when there is no start and it is not ahead of
+/// now. A [UntilTime.flexible] morning hour may mean the evening: at 14:00,
+/// "sampe 9" is 21:00.
+TimeRange? resolveUntil(UntilTime until, {TimeRange? start, int? nowMinutes}) {
+  int after(int from) {
+    final end = until.minutes;
+    if (end <= from && until.flexible && end < 12 * 60) return end + 12 * 60;
+    return end;
+  }
+
+  if (start != null) {
+    final end = after(start.start);
+    return (start: start.start, end: end > start.start ? end : start.end);
+  }
+  if (nowMinutes == null) return null;
+  final end = after(nowMinutes);
+  return end > nowMinutes ? (start: nowMinutes, end: end) : null;
+}
+
+/// Drops a period word from the title ("kelas malem sampe 9"), except in a
+/// meal's name ("makan malam").
+void dropPeriodWord(TextScan scan) {
+  for (final m in scan.free(rx('$wb$_period$we'))) {
+    final before = scan.text.substring(0, m.start).trimRight().toLowerCase();
+    if (before.endsWith('makan')) continue;
+    scan.drop(m.start, m.end);
+    return;
+  }
+}
+
 /// `2 jam`, `90 menit`, `1.5h`, `1h30`, `2 jam 30 menit` → minutes.
 int? parseDuration(TextScan scan) {
   final m = scan.firstFree(

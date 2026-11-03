@@ -25,8 +25,8 @@ class ClassBlock extends StatelessWidget {
     final struck =
         o.status == OccurrenceStatus.cancelled ||
         o.status == OccurrenceStatus.movedAway;
-    final badge = _badge(l10n, t);
-    final detail = _detail(context, l10n);
+    final badge = classStatusBadge(l10n, t, o);
+    final detail = classStatusDetail(context, l10n, o);
     return TintedBlock(
       key: ValueKey(
         'class-${o.course.code}-${o.startMinutes}-${o.status.name}',
@@ -82,55 +82,64 @@ class ClassBlock extends StatelessWidget {
     );
   }
 
-  Widget? _badge(AppLocalizations l10n, SelaTokens t) =>
-      switch (occurrence.status) {
-        OccurrenceStatus.normal => null,
-        OccurrenceStatus.cancelled => StatusBadge(
-          label: l10n.badgeCancelled,
-          color: t.danger,
-        ),
-        OccurrenceStatus.movedAway || OccurrenceStatus.movedHere => StatusBadge(
-          label: l10n.badgeMoved,
-          color: t.warning,
-        ),
-        OccurrenceStatus.venueChanged => StatusBadge(
-          label: l10n.badgeRoomChanged,
-          color: t.warning,
-        ),
-        OccurrenceStatus.extra => StatusBadge(
-          label: l10n.badgeReplacement,
-          color: t.brand,
-        ),
-      };
+}
 
-  String? _detail(BuildContext context, AppLocalizations l10n) {
-    final o = occurrence;
-    switch (o.status) {
-      case OccurrenceStatus.movedAway:
-        final e = o.exception;
-        if (e == null) return null;
-        final date = e.newDate ?? o.date;
-        final start = e.newStartMinutes ?? o.startMinutes;
-        final venue = e.newVenue ?? o.venue;
-        final when =
-            '${Fmt.date(context, date)} ${MinutesOfDay.format(start)}'
-            '${venue == null ? '' : ' · $venue'}';
-        return l10n.movedTo(when);
-      case OccurrenceStatus.movedHere:
-        final date = o.originalDate;
-        final start = o.originalStartMinutes;
-        if (date == null) return null;
-        final when =
-            '${Fmt.date(context, date)}'
-            '${start == null ? '' : ' ${MinutesOfDay.format(start)}'}';
-        return l10n.movedFrom(when);
-      case OccurrenceStatus.venueChanged:
-        final venue = o.originalVenue;
-        return venue == null ? null : l10n.roomChangedFrom(venue);
-      case OccurrenceStatus.normal:
-      case OccurrenceStatus.cancelled:
-      case OccurrenceStatus.extra:
-        return null;
-    }
+/// The badge of a cancelled / moved / room-changed / replacement class.
+Widget? classStatusBadge(
+  AppLocalizations l10n,
+  SelaTokens t,
+  ClassOccurrence occurrence,
+) => switch (occurrence.status) {
+  OccurrenceStatus.normal => null,
+  OccurrenceStatus.cancelled => StatusBadge(
+    label: l10n.badgeCancelled,
+    color: t.danger,
+  ),
+  OccurrenceStatus.movedAway || OccurrenceStatus.movedHere => StatusBadge(
+    label: l10n.badgeMoved,
+    color: t.warning,
+  ),
+  OccurrenceStatus.venueChanged => StatusBadge(
+    label: l10n.badgeRoomChanged,
+    color: t.warning,
+  ),
+  OccurrenceStatus.extra => StatusBadge(
+    label: l10n.badgeReplacement,
+    color: t.brand,
+  ),
+};
+
+/// "Moved to …", "Moved from …" or "Usually …", when there is one.
+String? classStatusDetail(
+  BuildContext context,
+  AppLocalizations l10n,
+  ClassOccurrence o,
+) {
+  switch (o.status) {
+    case OccurrenceStatus.movedAway:
+      final e = o.exception;
+      if (e == null) return null;
+      final date = e.newDate ?? o.date;
+      final start = e.newStartMinutes ?? o.startMinutes;
+      final venue = e.newVenue ?? o.venue;
+      final when =
+          '${Fmt.date(context, date)} ${MinutesOfDay.format(start)}'
+          '${venue == null ? '' : ' · $venue'}';
+      return l10n.movedTo(when);
+    case OccurrenceStatus.movedHere:
+      final date = o.originalDate;
+      final start = o.originalStartMinutes;
+      if (date == null) return null;
+      final when =
+          '${Fmt.date(context, date)}'
+          '${start == null ? '' : ' ${MinutesOfDay.format(start)}'}';
+      return l10n.movedFrom(when);
+    case OccurrenceStatus.venueChanged:
+      final venue = o.originalVenue;
+      return venue == null ? null : l10n.roomChangedFrom(venue);
+    case OccurrenceStatus.normal:
+    case OccurrenceStatus.cancelled:
+    case OccurrenceStatus.extra:
+      return null;
   }
 }

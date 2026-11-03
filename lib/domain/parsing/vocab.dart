@@ -38,6 +38,8 @@ const relativeDays = <String, int>{
   'hari ni': 0,
   'malam ini': 0,
   'malam ni': 0,
+  'malem ini': 0,
+  'malem ni': 0,
   'tomorrow': 1,
   'tmr': 1,
   'tmrw': 1,
@@ -63,7 +65,14 @@ const nextWeekPhrases = ['next week', 'minggu depan', 'minggu hadapan'];
 const morningWords = ['pagi', 'morning', 'in the morning'];
 const middayWords = ['siang', 'tengah hari', 'noon'];
 const afternoonWords = ['sore', 'petang', 'afternoon', 'in the afternoon'];
-const nightWords = ['malam', 'night', 'tonight', 'evening', 'in the evening'];
+const nightWords = [
+  'malam',
+  'malem',
+  'night',
+  'tonight',
+  'evening',
+  'in the evening',
+];
 
 /// Words that introduce a time ("jam 2", "pukul 9").
 const timeLead = ['jam', 'pukul', 'pkl', 'pk', 'at', '@'];
@@ -83,11 +92,24 @@ const rangeSeparators = [
   'smp',
 ];
 
+/// Words that mean a time is when something ends ("sampe 9", "until 5pm").
+const untilWords = [
+  'sampe',
+  'sampai',
+  'hingga',
+  'sehingga',
+  's/d',
+  'until',
+  'till',
+  'to',
+];
+
 const hourUnits = ['jam', 'hours', 'hour', 'hrs', 'hr', 'h', 'j'];
 const minuteUnits = ['menit', 'minit', 'minutes', 'minute', 'mins', 'min', 'm'];
 
 /// Words dropped from the start/end of a title.
 const titleFillers = {
+  'ada',
   'jam',
   'pukul',
   'pkl',

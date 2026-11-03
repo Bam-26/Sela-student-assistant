@@ -1028,10 +1028,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get closeDayTitle => 'Tutup hari';
 
   @override
-  String get closeDayTasks => 'Tugas hari ini';
+  String get closeDayTasks => 'Hari ini';
 
   @override
-  String get closeDayNoTasks => 'Hari ini nggak ada tugas.';
+  String get closeDayNoTasks => 'Hari ini nggak ada tugas, santai dulu.';
 
   @override
   String get closeDayMoveAll => 'Pindahkan yang belum ke besok';
@@ -1048,18 +1048,32 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get closeDaySpendTitle => 'Ada pengeluaran lain hari ini?';
+  String get closeDaySpendTitle => 'Pengeluaran hari ini';
+
+  @override
+  String get closeDaySpendField => 'Tambah pengeluaran';
 
   @override
   String get closeDaySpendHint => 'mis. kopi 8.5';
 
   @override
-  String closeDaySpendLogged(String amount) {
-    return 'Tercatat $amount';
+  String closeDaySpendMore(int count) {
+    return '+$count lainnya';
   }
 
   @override
-  String get closeDayTomorrow => 'Besok';
+  String closeDayTomorrowOn(String date) {
+    return 'Besok · $date';
+  }
+
+  @override
+  String get closeDayAllDay => 'Seharian';
+
+  @override
+  String get closeDaySeeTomorrow => 'Lihat besok';
+
+  @override
+  String get closeDayFreeTomorrow => 'Besok kosong. Istirahat dulu ya!';
 
   @override
   String get closeDayDone => 'Selamat tidur';

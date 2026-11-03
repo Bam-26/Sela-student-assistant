@@ -1865,13 +1865,13 @@ abstract class AppLocalizations {
   /// No description provided for @closeDayTasks.
   ///
   /// In en, this message translates to:
-  /// **'Today\'s tasks'**
+  /// **'Today'**
   String get closeDayTasks;
 
   /// No description provided for @closeDayNoTasks.
   ///
   /// In en, this message translates to:
-  /// **'No tasks today.'**
+  /// **'Nothing on your list today, nice and light.'**
   String get closeDayNoTasks;
 
   /// No description provided for @closeDayMoveAll.
@@ -1889,8 +1889,14 @@ abstract class AppLocalizations {
   /// No description provided for @closeDaySpendTitle.
   ///
   /// In en, this message translates to:
-  /// **'Any other spending today?'**
+  /// **'Spending today'**
   String get closeDaySpendTitle;
+
+  /// No description provided for @closeDaySpendField.
+  ///
+  /// In en, this message translates to:
+  /// **'Add spending'**
+  String get closeDaySpendField;
 
   /// No description provided for @closeDaySpendHint.
   ///
@@ -1898,17 +1904,35 @@ abstract class AppLocalizations {
   /// **'e.g. coffee 8.5'**
   String get closeDaySpendHint;
 
-  /// No description provided for @closeDaySpendLogged.
+  /// No description provided for @closeDaySpendMore.
   ///
   /// In en, this message translates to:
-  /// **'Logged {amount}'**
-  String closeDaySpendLogged(String amount);
+  /// **'+{count} more'**
+  String closeDaySpendMore(int count);
 
-  /// No description provided for @closeDayTomorrow.
+  /// No description provided for @closeDayTomorrowOn.
   ///
   /// In en, this message translates to:
-  /// **'Tomorrow'**
-  String get closeDayTomorrow;
+  /// **'Tomorrow · {date}'**
+  String closeDayTomorrowOn(String date);
+
+  /// No description provided for @closeDayAllDay.
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get closeDayAllDay;
+
+  /// No description provided for @closeDaySeeTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'See tomorrow'**
+  String get closeDaySeeTomorrow;
+
+  /// No description provided for @closeDayFreeTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Free day tomorrow. Rest up!'**
+  String get closeDayFreeTomorrow;
 
   /// No description provided for @closeDayDone.
   ///

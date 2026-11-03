@@ -524,6 +524,95 @@ void main() {
       expect(p.parse('st quiz jumat').courseId, isNull);
     });
 
+    group('end times', () {
+      final parser = LocalParser(clock: clock, courses: courses);
+
+      void expectNowUntil(String input, String title, int end) {
+        final r = parser.parse(input);
+        expect(r.type, ParseType.event, reason: input);
+        expect(r.title, title, reason: input);
+        expect(r.date, d(10, 19), reason: input);
+        expect(r.start, hm(10), reason: input);
+        expect(r.end, end, reason: input);
+      }
+
+      test('an end alone runs from now until then', () {
+        expectNowUntil('ada kelas malem sampe 9', 'kelas', hm(21));
+        expectNowUntil('rapat sampai jam 4', 'rapat', hm(16));
+        expectNowUntil('meeting until 5pm', 'meeting', hm(17));
+        expectNowUntil('belajar hingga 3', 'belajar', hm(15));
+        expectNowUntil('belajar s/d jam 3', 'belajar', hm(15));
+        expectNowUntil('study till 5pm', 'study', hm(17));
+        expectNowUntil('meeting to 5pm', 'meeting', hm(17));
+      });
+
+      test('an end alone is confident enough to skip the AI', () {
+        expect(
+          parser.parse('ada kelas malem sampe 9').confidence,
+          greaterThanOrEqualTo(LocalParser.aiThreshold),
+        );
+      });
+
+      test('a start and an end stay a range', () {
+        final r = parser.parse('belajar jam 7 hingga 9 malam');
+        expect(r.type, ParseType.event);
+        expect(r.title, 'belajar');
+        expect(r.start, hm(19));
+        expect(r.end, hm(21));
+        final split = parser.parse('belajar jam 7 malam sampai 9');
+        expect(split.title, 'belajar');
+        expect(split.start, hm(19));
+        expect(split.end, hm(21));
+      });
+
+      test('a bare morning hour that passed means the evening', () {
+        expectNowUntil('nonton sampe 9', 'nonton', hm(21));
+      });
+
+      test('an end that has passed asks for a start', () {
+        final late = LocalParser(clock: FakeClock(DateTime(2026, 10, 19, 20)));
+        final r = late.parse('rapat sampai jam 4');
+        expect(r.type, ParseType.event);
+        expect(r.date, d(10, 20));
+        expect(r.start, isNull);
+        expect(r.end, hm(16));
+      });
+
+      test('an end on another day asks for a start', () {
+        final r = parser.parse('rapat besok sampai jam 4');
+        expect(r.type, ParseType.event);
+        expect(r.date, d(10, 20));
+        expect(r.start, isNull);
+        expect(r.end, hm(16));
+      });
+
+      test('a deadline is due at that time', () {
+        final r = parser.parse('kumpul tugas sampai jam 4');
+        expect(r.type, ParseType.task);
+        expect(r.dueAt, DateTime(2026, 10, 19, 16));
+      });
+
+      test('a course-less "kelas" is an event, never a replacement class', () {
+        expect(parser.parse('kelas sampe 9').type, ParseType.event);
+      });
+
+      test('a meal keeps its period word', () {
+        expectNowUntil('makan malam sampai 9', 'makan malam', hm(21));
+      });
+
+      test('counts and dates are not end times', () {
+        expect(parser.parse('undang sampai 5 orang').start, isNull);
+        expect(parser.parse('reply to 3 emails').start, isNull);
+        final date = parser.parse('liburan sampai 12 desember');
+        expect(date.start, isNull);
+        expect(date.date, d(12, 12));
+      });
+
+      test('"to" before more words stays a start', () {
+        expect(parser.parse('go to 5pm class').start, hm(17));
+      });
+    });
+
     group('wishlist cues', () {
       final idr = LocalParser(
         clock: clock,

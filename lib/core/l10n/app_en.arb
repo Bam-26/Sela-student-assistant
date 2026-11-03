@@ -676,8 +676,8 @@
     }
   },
   "closeDayTitle": "Close the day",
-  "closeDayTasks": "Today's tasks",
-  "closeDayNoTasks": "No tasks today.",
+  "closeDayTasks": "Today",
+  "closeDayNoTasks": "Nothing on your list today, nice and light.",
   "closeDayMoveAll": "Move unfinished to tomorrow",
   "closeDayMoved": "{count, plural, =1{Moved 1 task to tomorrow} other{Moved {count} tasks to tomorrow}}",
   "@closeDayMoved": {
@@ -687,17 +687,28 @@
       }
     }
   },
-  "closeDaySpendTitle": "Any other spending today?",
+  "closeDaySpendTitle": "Spending today",
+  "closeDaySpendField": "Add spending",
   "closeDaySpendHint": "e.g. coffee 8.5",
-  "closeDaySpendLogged": "Logged {amount}",
-  "@closeDaySpendLogged": {
+  "closeDaySpendMore": "+{count} more",
+  "@closeDaySpendMore": {
     "placeholders": {
-      "amount": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDayTomorrowOn": "Tomorrow · {date}",
+  "@closeDayTomorrowOn": {
+    "placeholders": {
+      "date": {
         "type": "String"
       }
     }
   },
-  "closeDayTomorrow": "Tomorrow",
+  "closeDayAllDay": "All day",
+  "closeDaySeeTomorrow": "See tomorrow",
+  "closeDayFreeTomorrow": "Free day tomorrow. Rest up!",
   "closeDayDone": "Good night",
   "settingsSectionNotifications": "Notifications",
   "settingsClassReminder": "Class reminder",
