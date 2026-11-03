@@ -1,6 +1,6 @@
 STATUS: DONE
 
-The user ran `flutter analyze` and `flutter test` on the first wishlist commit: 551 tests passed. The follow-up fix commit (links, back in the plan picker, import order) came after that run and has not been analyzed or tested yet.
+The user ran `flutter analyze` and `flutter test` on the first wishlist commit: 551 tests passed. The follow-up fix commit (links, back in the plan picker, import order) came after that run. Its link test then failed and was fixed; `wishlist_screen_test.dart` now passes (6 tests), but analyze and the full suite have not been rerun since.
 
 ## What was built
 - Someday tab replaced by Wishlist: All / Things / Activities filter, starred-first sorting, total of unbought things, collapsed "Bought" section (30 days).
@@ -17,12 +17,12 @@ The user ran `flutter analyze` and `flutter test` on the first wishlist commit: 
 ## Tests added
 - Parser cue tests (`local_parser_test.dart`), AI wish fields (`smart_parse_test.dart`), v1 to v2 migration and backup (`drift_repositories_test.dart`).
 - `test/features/someday/someday_screen_test.dart` moved and rewritten as `test/features/wishlist/wishlist_screen_test.dart`; `app_shell_test.dart` adjusted.
-- The follow-up commit adds two tests to `wishlist_screen_test.dart` (back in the plan picker, link failure snackbar); these have not been run yet.
+- The follow-up commits add four tests to `wishlist_screen_test.dart`: back in the plan picker, and opening a link (success, launch returns false, launch throws).
 
 ## Decisions made
 See the `[12-wishlist]` lines in `docs/DECISIONS.md`.
 
 ## Known gaps / TODO for later increments
-- Run `flutter analyze` and `flutter test` on the follow-up commit.
+- Rerun `flutter analyze` and the full `flutter test` suite.
 - Check the v1 to v2 migration on a device with an existing install.
 - No widget tests yet for the Bought flow, the wish preview chips, or the `wishlistView` engine.
