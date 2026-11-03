@@ -122,10 +122,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get onbWelcomeBody =>
-      'Aku mencari sela waktu di harimu dan membantumu memakainya. Yuk siapkan dulu — cuma semenit.';
+      'Aku mencari sela waktu di harimu dan membantumu memakainya.';
 
   @override
-  String get onbStart => 'Mulai';
+  String get onbStart => 'Yuk, siapkan (1 menit)';
 
   @override
   String get onbNameTitle => 'Aku panggil kamu apa?';
@@ -134,27 +134,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get onbNameHint => 'Namamu';
 
   @override
-  String get onbStudyDaysTitle => 'Hari apa saja kamu kuliah?';
-
-  @override
-  String get onbStudyDaysBody =>
-      'Pilih semua hari yang mungkin ada kelas — termasuk Sabtu.';
-
-  @override
-  String get onbHoursTitle => 'Biasanya kamu aktif jam berapa?';
-
-  @override
-  String get onbHoursBody =>
-      'Aku hanya mencari waktu kosong di antara jam ini.';
-
-  @override
   String get labelFrom => 'Dari';
 
   @override
   String get labelTo => 'Sampai';
 
   @override
-  String get onbSemesterTitle => 'Ceritakan semester ini';
+  String get onbSemesterTitle => 'Semestermu';
 
   @override
   String get semesterName => 'Nama semester';
@@ -178,21 +164,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get semesterBreaksHint => 'mis. 8, 15';
 
   @override
-  String get onbTimetableTitle => 'Sekarang, jadwal kuliahmu';
-
-  @override
-  String get onbTimetableBody =>
-      'Impor jadwal dari portal XMUM, atau tambahkan kelas sendiri.';
-
-  @override
   String get importXmum => 'Impor jadwal XMUM (.html)';
-
-  @override
-  String get addManually => 'Tambah kelas manual';
-
-  @override
-  String get addManuallyNote =>
-      'Oke — nanti setelah ini aku buka jadwalmu supaya kamu bisa menambah kelas.';
 
   @override
   String get importNoClasses => 'Aku tidak menemukan kelas di file itu.';
@@ -247,19 +219,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get venueTbc => 'Ruang belum ditentukan';
 
   @override
-  String get onbBriefingTitle => 'Kapan aku kasih ringkasan?';
-
-  @override
-  String get onbBriefingBody => 'Pagi untuk hari ini, malam untuk besok.';
-
-  @override
   String get briefingMorning => 'Ringkasan pagi';
 
   @override
   String get briefingTomorrow => 'Ringkasan besok';
-
-  @override
-  String get onbCurrencyTitle => 'Terakhir: mata uangmu';
 
   @override
   String get currencyOther => 'Lainnya';
@@ -269,6 +232,131 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get onbFinish => 'Ayo mulai!';
+
+  @override
+  String get onbRestore => 'Pulihkan dari cadangan';
+
+  @override
+  String get onbFeatureTodayTitle => 'Hari ini sekilas';
+
+  @override
+  String get onbFeatureTodayBody =>
+      'Kelas lengkap dengan ruangan, waktu kosong, dan deadline dalam satu timeline.';
+
+  @override
+  String get onbFeatureChangesTitle => 'Paham perubahan kelas';
+
+  @override
+  String get onbFeatureChangesBody =>
+      'Batal, pindah, ganti ruang, atau kelas pengganti, cukup untuk minggu itu.';
+
+  @override
+  String get onbFeatureTypeTitle => 'Ketik aja';
+
+  @override
+  String get onbFeatureTypeBody =>
+      '\"kumpul laporan FYP jumat\", \"grab 8.5\": Sela yang memilah jadi tugas, acara, catatan, atau pengeluaran.';
+
+  @override
+  String get onbFeatureFreeTitle => 'Pakai waktu kosongmu';
+
+  @override
+  String get onbFeatureFreeBody =>
+      'Sela menyarankan apa yang muat di celah waktu, kirim briefing pagi dan ringkasan besok.';
+
+  @override
+  String get onbReassure => 'Gratis, bisa offline, datamu tetap di HP ini.';
+
+  @override
+  String get onbAboutTitle => 'Sedikit tentang kamu';
+
+  @override
+  String get onbNameLabel => 'Namamu (opsional)';
+
+  @override
+  String get onbStudyDaysLabel => 'Hari kuliah';
+
+  @override
+  String get onbStudyDaysHelper =>
+      'Impor jadwal akan menambahkan hari yang kurang secara otomatis.';
+
+  @override
+  String get onbHoursLabel => 'Jam aktif';
+
+  @override
+  String get onbHoursHelper =>
+      'Aku hanya mencari waktu kosong di antara jam ini.';
+
+  @override
+  String get onbMore => 'Lainnya';
+
+  @override
+  String get onbTimetableLabel => 'Jadwal kuliah';
+
+  @override
+  String get onbAddLater => 'Tambah kelas nanti';
+
+  @override
+  String get onbAddLaterHint => 'Nanti setelah ini aku buka jadwalmu.';
+
+  @override
+  String get onbSkipNow => 'Lewati dulu';
+
+  @override
+  String get onbChange => 'Ganti';
+
+  @override
+  String onbCourseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mata kuliah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onbClassCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kelas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onbImportSummary(String courses, String classes) {
+    return '$courses, $classes';
+  }
+
+  @override
+  String get onbLastTitle => 'Sentuhan terakhir';
+
+  @override
+  String get onbBriefingLabel => 'Ringkasan harian';
+
+  @override
+  String get onbCurrencyLabel => 'Mata uang';
+
+  @override
+  String get onbNotifWhy =>
+      'Setelah ini aku minta izin notifikasi supaya pengingat dan ringkasan sampai tepat waktu. Boleh ditolak kok.';
+
+  @override
+  String get suggestLunch => 'Waktunya makan siang?';
+
+  @override
+  String get suggestDinner => 'Waktunya makan malam?';
+
+  @override
+  String get emptyExample1 => 'Kumpul laporan jumat';
+
+  @override
+  String get emptyExample2 => 'Makan 15rb';
+
+  @override
+  String get emptyExample3 => 'Kelas besok jam 2 di A3-204';
 
   @override
   String semesterSummary(String date, int weeks) {
@@ -874,9 +962,6 @@ class AppLocalizationsId extends AppLocalizations {
   String suggestSomeday(String title) {
     return 'Coba $title?';
   }
-
-  @override
-  String get suggestMeal => 'Waktunya makan dulu?';
 
   @override
   String get suggestRest => 'Tarik napas sebentar.';

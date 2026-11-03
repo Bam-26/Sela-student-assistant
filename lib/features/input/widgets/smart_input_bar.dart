@@ -77,6 +77,15 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar> {
     _debounce = Timer(SmartInputBar.debounce, () => _preview(text));
   }
 
+  void _prefill(String text) {
+    _controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    _focus.requestFocus();
+    _onChanged(text);
+  }
+
   void _reset() {
     _result = null;
     _parsedText = '';
@@ -179,6 +188,11 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(inputPrefillProvider, (_, text) {
+      if (text == null) return;
+      ref.read(inputPrefillProvider.notifier).clear();
+      _prefill(text);
+    });
     final t = SelaTokens.of(context);
     final l10n = AppLocalizations.of(context);
     final courses = ref.watch(coursesProvider).value ?? const [];

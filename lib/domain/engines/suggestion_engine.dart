@@ -28,14 +28,31 @@ const int defaultSuggestionMinutes = 30;
 /// Tasks due later than this many days ahead are not suggested.
 const int suggestionHorizonDays = 7;
 
+enum MealType { lunch, dinner }
+
+/// When a meal may be suggested, and when it ideally starts.
+class MealWindow {
+  const MealWindow(this.type, this.range, this.preferredStart);
+
+  final MealType type;
+  final MinuteRange range;
+  final int preferredStart;
+}
+
 /// Meal windows (minutes of day) for meal suggestions.
-const List<MinuteRange> mealWindows = [
-  MinuteRange(11 * 60 + 30, 14 * 60),
-  MinuteRange(18 * 60, 20 * 60 + 30),
+const List<MealWindow> mealWindows = [
+  MealWindow(MealType.lunch, MinuteRange(11 * 60 + 30, 14 * 60), 12 * 60),
+  MealWindow(MealType.dinner, MinuteRange(18 * 60, 20 * 60 + 30), 18 * 60),
 ];
 
 /// Overlap with a meal window needed to suggest eating.
 const int mealMinutes = 30;
+
+/// Length of the meal time shown on the card.
+const int mealDisplayMinutes = 60;
+
+/// Today, a meal is not offered earlier than this before it starts.
+const int mealLeadMinutes = 90;
 
 /// Gaps shorter than this (and with nothing else to do) get a "breather".
 const int breatherMaxMinutes = 30;
@@ -52,13 +69,15 @@ class Suggestion extends Equatable {
     this.item,
     this.dueInDays,
     this.minBlockMinutes,
+    this.meal,
   });
 
   /// The day's free slot (not trimmed by "now"); its start identifies the
   /// slot in [SuggestionFeedback].
   final MinuteRange slot;
 
-  /// The part of [slot] that is still usable (after now / quiet hours).
+  /// The part of [slot] that is still usable (after now / quiet hours); for
+  /// a meal, the meal time inside it.
   final MinuteRange window;
 
   /// Where "Put it here" places the item.
@@ -76,6 +95,9 @@ class Suggestion extends Equatable {
   /// Set when a My Rules min-block made this task need more time.
   final int? minBlockMinutes;
 
+  /// Which meal, for [SuggestionKind.meal].
+  final MealType? meal;
+
   /// Stable identity for cycling in the UI.
   String get key => '${slot.start}:${item?.id ?? kind.name}';
 
@@ -90,6 +112,7 @@ class Suggestion extends Equatable {
     item,
     dueInDays,
     minBlockMinutes,
+    meal,
   ];
 }
 
@@ -97,7 +120,8 @@ class Suggestion extends Equatable {
 ///
 /// [slots] are the day's free slots (untrimmed); on today they are cut at
 /// [now] (placement rounded up to 5 min). Per slot, in time order: a meal
-/// (lunch/dinner windows, gap ≥ the meal rule), then fitting tasks by
+/// (lunch/dinner windows, gap ≥ the meal rule, today at most
+/// [mealLeadMinutes] before it starts), then fitting tasks by
 /// urgency + fit, else Someday ideas, else a breather for tiny gaps. Each
 /// item is offered only in its first fitting slot. Today's [feedback]:
 /// dismissed items never come back today; later/accepted ones skip that
@@ -139,7 +163,7 @@ List<Suggestion> suggest({
       if (s.type == ItemType.someday && !s.done) s,
   ];
   final used = <String>{};
-  final mealsUsed = <MinuteRange>{};
+  final mealsUsed = <MealType>{};
   final out = <Suggestion>[];
 
   for (final slot in [...slots]..sort((a, b) => a.start.compareTo(b.start))) {
@@ -155,24 +179,30 @@ List<Suggestion> suggest({
     final mealUnder =
         rules.noMealSuggestionUnderMinutes ?? defaultNoMealUnderMinutes;
     for (final w in mealWindows) {
-      final overlap = open.intersect(w);
-      if (overlap.duration >= mealMinutes &&
-          open.duration >= mealUnder &&
-          !mealsUsed.contains(w) &&
-          !skipped(slot, null)) {
-        mealsUsed.add(w);
-        perSlot.add(
-          Suggestion(
-            slot: slot,
-            window: open,
-            startMinutes: _roundUp5(overlap.start),
-            kind: SuggestionKind.meal,
-            reason: SuggestionReason.mealTime,
-            needsMinutes: mealMinutes,
-          ),
-        );
-        break;
+      final overlap = open.intersect(w.range);
+      if (overlap.duration < mealMinutes ||
+          open.duration < mealUnder ||
+          mealsUsed.contains(w.type) ||
+          skipped(slot, null)) {
+        continue;
       }
+      final mealTime = _mealTime(w, overlap);
+      if (date == today && mealTime.start - nowMinutes > mealLeadMinutes) {
+        continue;
+      }
+      mealsUsed.add(w.type);
+      perSlot.add(
+        Suggestion(
+          slot: slot,
+          window: mealTime,
+          startMinutes: mealTime.start,
+          kind: SuggestionKind.meal,
+          reason: SuggestionReason.mealTime,
+          needsMinutes: mealMinutes,
+          meal: w.type,
+        ),
+      );
+      break;
     }
 
     // Study: inside quiet hours only.
@@ -242,6 +272,18 @@ List<Suggestion> suggest({
     out.addAll(perSlot);
   }
   return out;
+}
+
+/// The meal time inside [overlap]: from the preferred start when possible,
+/// always leaving at least [mealMinutes] before the overlap ends.
+MinuteRange _mealTime(MealWindow w, MinuteRange overlap) {
+  final wanted = _roundUp5(
+    overlap.start > w.preferredStart ? overlap.start : w.preferredStart,
+  );
+  final latest = overlap.end - mealMinutes;
+  final start = wanted < latest ? wanted : latest;
+  final end = start + mealDisplayMinutes;
+  return MinuteRange(start, end < overlap.end ? end : overlap.end);
 }
 
 /// Highest score first; ties by title then id (stable across runs).

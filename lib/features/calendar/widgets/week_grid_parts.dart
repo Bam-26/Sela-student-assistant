@@ -62,7 +62,7 @@ class WeekHeaderRow extends StatelessWidget {
                         child: Text(
                           '${d.day}',
                           style: text.labelLarge?.copyWith(
-                            color: d == today ? Colors.white : t.ink,
+                            color: d == today ? t.onBrand : t.ink,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

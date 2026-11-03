@@ -26,6 +26,12 @@ Future<void> _next(WidgetTester tester) async {
   await _settle(tester);
 }
 
+void _useTallScreen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 1600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
 void main() {
   test('gate: unknown stays, not done → onboarding, done leaves the gate', () {
     expect(onboardingRedirect(null, AppRoutes.splash), isNull);
@@ -45,6 +51,7 @@ void main() {
   testWidgets('happy path: import fixture, Saturday added, saved', (
     tester,
   ) async {
+    _useTallScreen(tester);
     final data = FakeData();
     final picker = FakeTimetableFilePicker(_fixture);
     final notifications = FakeNotificationScheduler();
@@ -62,17 +69,17 @@ void main() {
       find.byKey(const ValueKey('onboardingName')),
       'Gartt',
     );
-    await _next(tester); // name
-    expect(find.text('Which days do you study?'), findsOneWidget);
+    expect(find.text('A bit about you'), findsOneWidget);
     expect(find.byKey(const ValueKey('studyDay-6')), findsOneWidget);
-    await _next(tester); // study days
-    await _next(tester); // active hours
+    await _next(tester); // about you
+
+    expect(find.text('Your semester'), findsOneWidget);
+    await tester.tap(find.text('More'));
+    await _settle(tester);
     await tester.enterText(
       find.byKey(const ValueKey('semesterName')),
       'Sept 2026',
     );
-    await _next(tester); // semester
-
     expect(find.text('Skip'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('importXmum')));
     await _settle(tester);
@@ -95,11 +102,10 @@ void main() {
       find.text('Saturday classes found — added Saturday to your study days'),
       findsOneWidget,
     );
-    expect(find.text('8 classes imported ✓'), findsOneWidget);
+    expect(find.text('5 courses, 8 classes'), findsOneWidget);
 
-    await _next(tester); // timetable
+    await _next(tester); // semester + timetable
     expect(find.text('Morning briefing'), findsOneWidget);
-    await _next(tester); // briefing
     await tester.tap(find.text('SGD'));
     await tester.pump();
     await tester.tap(find.text("Let's go!"));
@@ -134,6 +140,7 @@ void main() {
   testWidgets('skip timetable, back works, file with no classes is reported', (
     tester,
   ) async {
+    _useTallScreen(tester);
     final data = FakeData();
     await pumpSelaApp(
       tester,
@@ -144,21 +151,20 @@ void main() {
         ),
       ],
     );
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; i < 3; i++) {
       await _next(tester);
     }
     await tester.tap(find.text('Back'));
     await _settle(tester);
-    expect(find.text('Tell me about this semester'), findsOneWidget);
-    await _next(tester);
+    expect(find.text('Your semester'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('importXmum')));
     await _settle(tester);
     expect(
       find.text("I couldn't find any classes in that file."),
       findsOneWidget,
     );
-    await _next(tester); // Skip
-    await _next(tester);
+    await tester.tap(find.byKey(const ValueKey('onboardingSkip')));
+    await _settle(tester);
     await _next(tester); // finish
     await _settle(tester);
     final settings = await data.settings.load();

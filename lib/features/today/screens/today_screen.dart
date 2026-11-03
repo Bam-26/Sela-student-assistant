@@ -14,6 +14,7 @@ import '../../../domain/engines/timeline_builder.dart';
 import '../../../domain/entities/time_types.dart';
 import '../../briefing/providers.dart';
 import '../../briefing/widgets/close_day_sheet.dart';
+import '../../input/providers.dart';
 import '../../input/widgets/smart_input_bar.dart';
 import '../../items/widgets/item_editor_sheet.dart';
 import '../../suggestions/widgets/sela_card.dart';
@@ -69,7 +70,7 @@ class TodayScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: SelaSpacing.xl),
                       if (day.value case final data?)
-                        ..._content(context, data, mood, add)
+                        ..._content(context, ref, data, mood)
                       else if (day.hasError)
                         ErrorState(onRetry: () => retryScheduleSource(ref))
                       else
@@ -89,9 +90,9 @@ class TodayScreen extends ConsumerWidget {
 
   List<Widget> _content(
     BuildContext context,
+    WidgetRef ref,
     DayTimelineData data,
     SelaMood mood,
-    VoidCallback add,
   ) {
     final l10n = AppLocalizations.of(context);
     final unscheduled = unscheduledToday(data.items, data.date);
@@ -101,14 +102,31 @@ class TodayScreen extends ConsumerWidget {
         if (!shown.contains(i.id)) i,
     ];
     if (!data.hasScheduled && due.isEmpty && unscheduled.isEmpty) {
+      final examples = [
+        l10n.emptyExample1,
+        l10n.emptyExample2,
+        l10n.emptyExample3,
+      ];
       return [
         EmptyState(
           message: l10n.emptyToday,
           mood: mood,
-          action: FilledButton.tonalIcon(
-            onPressed: add,
-            icon: const Icon(Icons.add),
-            label: Text(l10n.emptyTodayAction),
+          // Tapping an example fills the input bar: teaches "just type it".
+          action: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: SelaSpacing.sm,
+            runSpacing: SelaSpacing.sm,
+            children: [
+              for (final (i, example) in examples.indexed)
+                ActionChip(
+                  key: ValueKey('emptyExample-$i'),
+                  label: Text(example),
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  onPressed: () => ref
+                      .read(inputPrefillProvider.notifier)
+                      .request(example),
+                ),
+            ],
           ),
         ),
       ];

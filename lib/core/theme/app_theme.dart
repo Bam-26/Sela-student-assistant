@@ -36,7 +36,7 @@ abstract final class AppTheme {
     final scheme = ColorScheme(
       brightness: brightness,
       primary: t.brand,
-      onPrimary: Colors.white,
+      onPrimary: t.onBrand,
       primaryContainer: t.brandSoft,
       onPrimaryContainer: t.ink,
       secondary: t.sunny,
@@ -130,7 +130,7 @@ abstract final class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: t.brand,
-          foregroundColor: Colors.white,
+          foregroundColor: t.onBrand,
           shape: const StadiumBorder(),
           textStyle: text.labelLarge,
           padding: const EdgeInsets.symmetric(
@@ -156,7 +156,7 @@ abstract final class AppTheme {
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: t.brand,
-        foregroundColor: Colors.white,
+        foregroundColor: t.onBrand,
         elevation: 2,
         shape: const StadiumBorder(),
       ),

@@ -86,17 +86,13 @@
     }
   },
   "onbWelcomeTitle": "Hi, I'm Sela!",
-  "onbWelcomeBody": "I find the gaps in your day and help you use them well. Let's set things up — it only takes a minute.",
-  "onbStart": "Get started",
+  "onbWelcomeBody": "I find the gaps in your day and help you use them well.",
+  "onbStart": "Let's set up (1 min)",
   "onbNameTitle": "What should I call you?",
   "onbNameHint": "Your name",
-  "onbStudyDaysTitle": "Which days do you study?",
-  "onbStudyDaysBody": "Pick every day you might have classes — Saturday too.",
-  "onbHoursTitle": "When are you usually up and about?",
-  "onbHoursBody": "I only look for free time inside these hours.",
   "labelFrom": "From",
   "labelTo": "To",
-  "onbSemesterTitle": "Tell me about this semester",
+  "onbSemesterTitle": "Your semester",
   "semesterName": "Semester name",
   "semesterNameHint": "e.g. Sept 2026",
   "semesterDefaultName": "This semester",
@@ -104,11 +100,7 @@
   "semesterWeeks": "Number of weeks",
   "semesterBreaks": "Break weeks (optional)",
   "semesterBreaksHint": "e.g. 8, 15",
-  "onbTimetableTitle": "Now, your classes",
-  "onbTimetableBody": "Import the timetable from the XMUM portal, or add classes yourself.",
   "importXmum": "Import XMUM timetable (.html)",
-  "addManually": "Add classes manually",
-  "addManuallyNote": "Got it — I'll open your timetable after setup so you can add classes.",
   "importNoClasses": "I couldn't find any classes in that file.",
   "importFailed": "I couldn't open that file.",
   "importPreviewTitle": "{count, plural, =1{Found 1 class} other{Found {count} classes}}",
@@ -156,14 +148,69 @@
     }
   },
   "venueTbc": "Venue TBC",
-  "onbBriefingTitle": "When should I brief you?",
-  "onbBriefingBody": "A morning look at today, and an evening look at tomorrow.",
   "briefingMorning": "Morning briefing",
   "briefingTomorrow": "Tomorrow summary",
-  "onbCurrencyTitle": "Last one: your currency",
   "currencyOther": "Other",
   "currencyCustomHint": "Currency code",
   "onbFinish": "Let's go!",
+  "onbRestore": "Restore from backup",
+  "onbFeatureTodayTitle": "Today at a glance",
+  "onbFeatureTodayBody": "Classes with rooms, free gaps and deadlines on one timeline.",
+  "onbFeatureChangesTitle": "Knows class changes",
+  "onbFeatureChangesBody": "Cancelled, moved, new room or replacement class, just for that week.",
+  "onbFeatureTypeTitle": "Just type it",
+  "onbFeatureTypeBody": "\"submit FYP report Friday\", \"grab 8.5\": Sela files it as a task, event, note or expense.",
+  "onbFeatureFreeTitle": "Uses your free time",
+  "onbFeatureFreeBody": "Suggests what fits a gap, sends a morning briefing and tomorrow's summary.",
+  "onbReassure": "Free, works offline, your data stays on this phone.",
+  "onbAboutTitle": "A bit about you",
+  "onbNameLabel": "Your name (optional)",
+  "onbStudyDaysLabel": "Study days",
+  "onbStudyDaysHelper": "Importing a timetable adds missing days automatically.",
+  "onbHoursLabel": "Active hours",
+  "onbHoursHelper": "I only look for free time inside these hours.",
+  "onbMore": "More",
+  "onbTimetableLabel": "Timetable",
+  "onbAddLater": "Add classes later",
+  "onbAddLaterHint": "I'll open your timetable after setup.",
+  "onbSkipNow": "Skip for now",
+  "onbChange": "Change",
+  "onbCourseCount": "{count, plural, =1{1 course} other{{count} courses}}",
+  "@onbCourseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onbClassCount": "{count, plural, =1{1 class} other{{count} classes}}",
+  "@onbClassCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onbImportSummary": "{courses}, {classes}",
+  "@onbImportSummary": {
+    "placeholders": {
+      "courses": {
+        "type": "String"
+      },
+      "classes": {
+        "type": "String"
+      }
+    }
+  },
+  "onbLastTitle": "Last touches",
+  "onbBriefingLabel": "Daily briefings",
+  "onbCurrencyLabel": "Currency",
+  "onbNotifWhy": "Next, I'll ask to send notifications so reminders and briefings reach you on time. You can say no.",
+  "suggestLunch": "Lunch time?",
+  "suggestDinner": "Dinner time?",
+  "emptyExample1": "Submit report Friday",
+  "emptyExample2": "Grab 8.5",
+  "emptyExample3": "Class tomorrow at 2 in A3-204",
   "semesterSummary": "Starts {date} · {weeks} weeks",
   "@semesterSummary": {
     "placeholders": {
@@ -570,7 +617,6 @@
       }
     }
   },
-  "suggestMeal": "Time to grab a bite?",
   "suggestRest": "Take a short breather.",
   "suggestNeeds": "needs {duration} ✓",
   "@suggestNeeds": {

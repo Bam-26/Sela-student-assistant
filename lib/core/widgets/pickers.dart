@@ -26,6 +26,7 @@ class StudyDaysPicker extends StatelessWidget {
           FilterChip(
             key: ValueKey('studyDay-$day'),
             label: Text(Fmt.weekday(context, day)),
+            materialTapTargetSize: MaterialTapTargetSize.padded,
             selected: selected.contains(day),
             onSelected: (on) => onChanged(
               on ? {...selected, day} : ({...selected}..remove(day)),
@@ -61,22 +62,151 @@ class TimeOfDayTile extends StatelessWidget {
         MinutesOfDay.format(minutes),
         style: Theme.of(context).textTheme.titleMedium,
       ),
-      onTap: () async {
-        final picked = await showTimePicker(
-          context: context,
-          initialTime: TimeOfDay(
-            hour: (minutes ~/ 60) % 24,
-            minute: minutes % 60,
-          ),
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-            child: child!,
-          ),
-        );
-        if (picked != null) onChanged(picked.hour * 60 + picked.minute);
-      },
+      onTap: () => _pickTime(context, minutes, onChanged),
     );
   }
+}
+
+Future<void> _pickTime(
+  BuildContext context,
+  int minutes,
+  ValueChanged<int> onChanged,
+) async {
+  final picked = await showTimePicker(
+    context: context,
+    initialTime: TimeOfDay(hour: (minutes ~/ 60) % 24, minute: minutes % 60),
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+      child: child!,
+    ),
+  );
+  if (picked != null) onChanged(picked.hour * 60 + picked.minute);
+}
+
+/// A small outlined box: visible label on top, value below. The label may
+/// wrap, so two boxes fit side by side at 360 dp and text scale 1.3.
+class LabeledBox extends StatelessWidget {
+  const LabeledBox({
+    super.key,
+    required this.label,
+    required this.child,
+    this.onTap,
+  });
+
+  final String label;
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = SelaTokens.of(context);
+    return Material(
+      color: t.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(SelaRadii.block),
+        side: BorderSide(color: t.line),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: SelaSpacing.md,
+              vertical: SelaSpacing.sm,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  label,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelMedium?.copyWith(color: t.inkMuted),
+                ),
+                const SizedBox(height: 2),
+                child,
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A tappable [LabeledBox] announced as one button ("label, value").
+class _PickerBox extends StatelessWidget {
+  const _PickerBox({
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: '$label, $value',
+    onTap: onTap,
+    excludeSemantics: true,
+    child: LabeledBox(
+      label: label,
+      onTap: onTap,
+      child: Text(value, style: Theme.of(context).textTheme.titleMedium),
+    ),
+  );
+}
+
+/// Compact time field (`HH:mm`, 24 h picker).
+class TimeField extends StatelessWidget {
+  const TimeField({
+    super.key,
+    required this.label,
+    required this.minutes,
+    required this.onChanged,
+  });
+
+  final String label;
+  final int minutes;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) => _PickerBox(
+    label: label,
+    value: MinutesOfDay.format(minutes),
+    onTap: () => _pickTime(context, minutes, onChanged),
+  );
+}
+
+/// Compact date field.
+class DateField extends StatelessWidget {
+  const DateField({
+    super.key,
+    required this.label,
+    required this.date,
+    required this.onChanged,
+    this.selectable,
+  });
+
+  final String label;
+  final LocalDate date;
+  final ValueChanged<LocalDate> onChanged;
+
+  /// Restricts which days can be picked (e.g. Mondays only).
+  final bool Function(LocalDate)? selectable;
+
+  @override
+  Widget build(BuildContext context) => _PickerBox(
+    label: label,
+    value: Fmt.date(context, date),
+    onTap: () => _pickDate(context, date, onChanged, selectable),
+  );
 }
 
 /// A list tile showing a date; tap opens the date picker.
@@ -106,21 +236,28 @@ class DateTile extends StatelessWidget {
         Fmt.date(context, date),
         style: Theme.of(context).textTheme.titleMedium,
       ),
-      onTap: () async {
-        final initial = date.toDateTime();
-        final picked = await showDatePicker(
-          context: context,
-          initialDate: initial,
-          firstDate: DateTime(initial.year - 2),
-          lastDate: DateTime(initial.year + 3),
-          selectableDayPredicate: selectable == null
-              ? null
-              : (d) => selectable!(LocalDate.fromDateTime(d)),
-        );
-        if (picked != null) onChanged(LocalDate.fromDateTime(picked));
-      },
+      onTap: () => _pickDate(context, date, onChanged, selectable),
     );
   }
+}
+
+Future<void> _pickDate(
+  BuildContext context,
+  LocalDate date,
+  ValueChanged<LocalDate> onChanged,
+  bool Function(LocalDate)? selectable,
+) async {
+  final initial = date.toDateTime();
+  final picked = await showDatePicker(
+    context: context,
+    initialDate: initial,
+    firstDate: DateTime(initial.year - 2),
+    lastDate: DateTime(initial.year + 3),
+    selectableDayPredicate: selectable == null
+        ? null
+        : (d) => selectable(LocalDate.fromDateTime(d)),
+  );
+  if (picked != null) onChanged(LocalDate.fromDateTime(picked));
 }
 
 /// Common currencies as chips plus a free-text code (SPEC F1).
@@ -164,6 +301,7 @@ class _CurrencyPickerState extends State<CurrencyPicker> {
             for (final code in CurrencyPicker.options)
               ChoiceChip(
                 label: Text(code),
+                materialTapTargetSize: MaterialTapTargetSize.padded,
                 selected: widget.value == code,
                 onSelected: (_) {
                   _custom.clear();

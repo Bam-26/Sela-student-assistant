@@ -6,7 +6,6 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/router.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/sela_mascot.dart';
 import '../../../domain/entities/app_settings.dart';
 import '../../../domain/entities/semester.dart';
@@ -14,14 +13,18 @@ import '../../../domain/entities/time_types.dart';
 import '../../../domain/importers/timetable_import.dart';
 import '../../briefing/providers.dart';
 import '../../schedule/widgets/import_flow.dart';
-import '../../schedule/widgets/semester_form.dart';
+import '../../settings/widgets/data_settings.dart';
+import '../widgets/about_you_step.dart';
+import '../widgets/intro_step.dart';
+import '../widgets/last_touches_step.dart';
 import '../widgets/onboarding_step.dart';
+import '../widgets/semester_step.dart';
 import '../widgets/timetable_step.dart';
 
-/// First-launch setup (SPEC F1): welcome, name, study days, active hours,
-/// semester, timetable, briefing times, currency. Values are kept in a
-/// draft and saved on finish (the semester and an import are saved as soon
-/// as the timetable is imported, since classes need their semester).
+/// First-launch setup (SPEC F1) in 4 steps: what Sela does, about you, your
+/// semester + timetable, last touches. Values are kept in a draft and saved
+/// on finish (the semester and an import are saved as soon as the timetable
+/// is imported, since classes need their semester).
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -30,15 +33,14 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  static const _stepCount = 8;
-  static const _timetableStep = 5;
+  static const _stepCount = 4;
 
   final _pages = PageController();
   final _name = TextEditingController();
   int _step = 0;
   late AppSettings _settings;
   late Semester _semester;
-  int? _importedCount;
+  TimetableImportPlan? _imported;
   bool _manual = false;
   bool _busy = false;
 
@@ -72,6 +74,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   );
 
   void _go(int step) {
+    FocusScope.of(context).unfocus();
     setState(() => _step = step);
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (reduce) {
@@ -97,10 +100,33 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       );
       setState(() {
         _settings = _settings.copyWith(studyDays: days);
-        _importedCount = plan.sessions.length;
+        _imported = plan;
         _manual = false;
       });
       showImportResult(context, plan, added);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Restoring a backup replaces onboarding: go straight to Today. A restore
+  /// can trigger the router gate, which disposes this screen, so everything
+  /// after it goes through the container rather than `ref`.
+  Future<void> _restore() async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    final router = GoRouter.of(context);
+    setState(() => _busy = true);
+    try {
+      if (!await importBackupFlow(context, ref)) return;
+      final restored = await container.read(settingsProvider.future);
+      if (!restored.onboardingDone) {
+        await container
+            .read(settingsProvider.notifier)
+            .save(restored.copyWith(onboardingDone: true));
+      }
+      await container.read(notificationSchedulerProvider).requestPermission();
+      container.invalidate(notificationPermissionProvider);
+      router.go(AppRoutes.today);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -124,63 +150,148 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     router.go(_manual ? AppRoutes.timetable : AppRoutes.today);
   }
 
+  void _forward() {
+    if (_step == _stepCount - 1) {
+      _finish();
+    } else {
+      _go(_step + 1);
+    }
+  }
+
+  void _setSettings(AppSettings value) => setState(() => _settings = value);
+
+  String? _importSummary(AppLocalizations l10n) {
+    final plan = _imported;
+    if (plan == null) return null;
+    return l10n.onbImportSummary(
+      l10n.onbCourseCount(plan.courses.length),
+      l10n.onbClassCount(plan.sessions.length),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final mood = SelaMood.forTime(ref.watch(clockProvider).now());
-    final last = _step == _stepCount - 1;
-    final nextLabel = switch (_step) {
-      0 => l10n.onbStart,
-      _timetableStep when _importedCount == null && !_manual => l10n.actionSkip,
-      _ when last => l10n.onbFinish,
-      _ => l10n.actionNext,
-    };
-    return Scaffold(
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            SelaSpacing.xl,
-            0,
-            SelaSpacing.xl,
-            SelaSpacing.lg,
-          ),
-          child: Row(
+    return PopScope(
+      canPop: _step == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_busy) _go(_step - 1);
+      },
+      child: Scaffold(
+        bottomNavigationBar: _bottomBar(l10n),
+        body: SafeArea(
+          child: Column(
             children: [
-              if (_step > 0)
-                TextButton(
-                  onPressed: _busy ? null : () => _go(_step - 1),
-                  child: Text(l10n.actionBack),
+              _topBar(l10n),
+              Expanded(
+                child: PageView(
+                  controller: _pages,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: _buildSteps(l10n, mood),
                 ),
-              const Spacer(),
-              FilledButton(
-                key: const ValueKey('onboardingNext'),
-                onPressed: _busy
-                    ? null
-                    : last
-                    ? _finish
-                    : () => _go(_step + 1),
-                child: Text(nextLabel),
               ),
             ],
           ),
         ),
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            const SizedBox(height: SelaSpacing.lg),
-            ProgressDots(
+    );
+  }
+
+  Widget _topBar(AppLocalizations l10n) {
+    final t = SelaTokens.of(context);
+    final label = l10n.onboardingProgress(_step + 1, _stepCount);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        SelaSpacing.sm,
+        SelaSpacing.xs,
+        SelaSpacing.sm,
+        0,
+      ),
+      child: Column(
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(
+              children: [
+                if (_step > 0)
+                  TextButton(
+                    key: const ValueKey('onboardingBack'),
+                    onPressed: _busy ? null : () => _go(_step - 1),
+                    child: Text(l10n.actionBack),
+                  ),
+                Expanded(
+                  child: ExcludeSemantics(
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelMedium?.copyWith(color: t.inkMuted),
+                    ),
+                  ),
+                ),
+                if (_step > 0)
+                  TextButton(
+                    key: const ValueKey('onboardingSkip'),
+                    onPressed: _busy ? null : _forward,
+                    child: Text(l10n.actionSkip),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: SelaSpacing.lg),
+            child: StepProgress(
               count: _stepCount,
               index: _step,
-              label: l10n.onboardingProgress(_step + 1, _stepCount),
+              label: label,
             ),
-            Expanded(
-              child: PageView(
-                controller: _pages,
-                physics: const NeverScrollableScrollPhysics(),
-                children: _buildSteps(l10n, mood),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bottomBar(AppLocalizations l10n) {
+    final last = _step == _stepCount - 1;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          SelaSpacing.xl,
+          SelaSpacing.sm,
+          SelaSpacing.xl,
+          SelaSpacing.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FilledButton(
+              key: const ValueKey('onboardingNext'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
               ),
+              onPressed: _busy ? null : _forward,
+              child: _busy && last
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(switch (_step) {
+                      0 => l10n.onbStart,
+                      _ when last => l10n.onbFinish,
+                      _ => l10n.actionNext,
+                    }),
             ),
+            if (_step == 0) ...[
+              const SizedBox(height: SelaSpacing.xs),
+              TextButton(
+                key: const ValueKey('onbRestore'),
+                onPressed: _busy ? null : _restore,
+                child: Text(l10n.onbRestore),
+              ),
+            ],
           ],
         ),
       ),
@@ -188,105 +299,30 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   List<Widget> _buildSteps(AppLocalizations l10n, SelaMood mood) => [
-    OnboardingStep(
-      title: l10n.onbWelcomeTitle,
-      body: l10n.onbWelcomeBody,
+    IntroStep(mood: mood),
+    AboutYouStep(
       mood: mood,
-      bigMascot: true,
+      name: _name,
+      settings: _settings,
+      onChanged: _setSettings,
     ),
-    OnboardingStep(
-      title: l10n.onbNameTitle,
+    SemesterStep(
+      key: ValueKey(_semester.id),
       mood: mood,
-      child: TextField(
-        key: const ValueKey('onboardingName'),
-        controller: _name,
-        textCapitalization: TextCapitalization.words,
-        decoration: InputDecoration(hintText: l10n.onbNameHint),
+      initial: _semester,
+      onChanged: (s) => _semester = s,
+      timetable: TimetableOptions(
+        importing: _busy,
+        importSummary: _importSummary(l10n),
+        manual: _manual,
+        onImport: _import,
+        onManualChanged: (manual) => setState(() => _manual = manual),
       ),
     ),
-    OnboardingStep(
-      title: l10n.onbStudyDaysTitle,
-      body: l10n.onbStudyDaysBody,
+    LastTouchesStep(
       mood: mood,
-      child: StudyDaysPicker(
-        selected: _settings.studyDays,
-        onChanged: (days) =>
-            setState(() => _settings = _settings.copyWith(studyDays: days)),
-      ),
-    ),
-    OnboardingStep(
-      title: l10n.onbHoursTitle,
-      body: l10n.onbHoursBody,
-      mood: mood,
-      child: Column(
-        children: [
-          TimeOfDayTile(
-            label: l10n.labelFrom,
-            minutes: _settings.activeStartMinutes,
-            onChanged: (m) => setState(
-              () => _settings = _settings.copyWith(activeStartMinutes: m),
-            ),
-          ),
-          TimeOfDayTile(
-            label: l10n.labelTo,
-            minutes: _settings.activeEndMinutes,
-            onChanged: (m) => setState(
-              () => _settings = _settings.copyWith(activeEndMinutes: m),
-            ),
-          ),
-        ],
-      ),
-    ),
-    OnboardingStep(
-      title: l10n.onbSemesterTitle,
-      mood: mood,
-      child: SemesterForm(
-        key: ValueKey(_semester.id),
-        initial: _semester,
-        onChanged: (s) => _semester = s,
-      ),
-    ),
-    TimetableStep(
-      mood: mood,
-      importing: _busy,
-      importedCount: _importedCount,
-      manual: _manual,
-      onImport: _import,
-      onManual: () => setState(() => _manual = true),
-    ),
-    OnboardingStep(
-      title: l10n.onbBriefingTitle,
-      body: l10n.onbBriefingBody,
-      mood: mood,
-      child: Column(
-        children: [
-          TimeOfDayTile(
-            label: l10n.briefingMorning,
-            icon: Icons.wb_sunny_outlined,
-            minutes: _settings.morningBriefingMinutes,
-            onChanged: (m) => setState(
-              () => _settings = _settings.copyWith(morningBriefingMinutes: m),
-            ),
-          ),
-          TimeOfDayTile(
-            label: l10n.briefingTomorrow,
-            icon: Icons.nightlight_outlined,
-            minutes: _settings.tomorrowSummaryMinutes,
-            onChanged: (m) => setState(
-              () => _settings = _settings.copyWith(tomorrowSummaryMinutes: m),
-            ),
-          ),
-        ],
-      ),
-    ),
-    OnboardingStep(
-      title: l10n.onbCurrencyTitle,
-      mood: mood,
-      child: CurrencyPicker(
-        value: _settings.currency,
-        onChanged: (c) =>
-            setState(() => _settings = _settings.copyWith(currency: c)),
-      ),
+      settings: _settings,
+      onChanged: _setSettings,
     ),
   ];
 }

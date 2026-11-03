@@ -33,7 +33,9 @@ void main() {
     expect(DayPeriod.forTime(at(5)), DayPeriod.morning);
     expect(DayPeriod.forTime(at(10, 59)), DayPeriod.morning);
     expect(DayPeriod.forTime(at(11)), DayPeriod.afternoon);
-    expect(DayPeriod.forTime(at(15)), DayPeriod.evening);
-    expect(DayPeriod.forTime(at(19)), DayPeriod.night);
+    expect(DayPeriod.forTime(at(16, 59)), DayPeriod.afternoon);
+    expect(DayPeriod.forTime(at(17)), DayPeriod.evening);
+    expect(DayPeriod.forTime(at(20, 59)), DayPeriod.evening);
+    expect(DayPeriod.forTime(at(21)), DayPeriod.night);
   });
 }

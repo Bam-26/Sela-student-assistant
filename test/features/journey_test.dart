@@ -72,10 +72,8 @@ void main() {
       find.byKey(const ValueKey('onboardingName')),
       'Gartt',
     );
-    await _next(tester); // name
-    await _next(tester); // study days (Mon–Fri)
-    await _next(tester); // active hours
-    await _next(tester); // semester (week 1 = this week's Monday)
+    await _next(tester); // about you (Mon–Fri)
+    // Semester: week 1 = this week's Monday.
     await tester.tap(find.byKey(const ValueKey('importXmum')));
     await _settle(tester);
     await tester.tap(find.text('Import'));
@@ -84,8 +82,7 @@ void main() {
       find.text('Saturday classes found — added Saturday to your study days'),
       findsOneWidget,
     );
-    await _next(tester); // timetable
-    await _next(tester); // briefing times
+    await _next(tester); // semester + timetable
     await tester.tap(find.text("Let's go!"));
     await _settle(tester);
     expect(find.byType(OnboardingScreen), findsNothing);
@@ -129,8 +126,8 @@ void main() {
     expect(task.estimateMinutes, 60);
 
     expect(find.byKey(const ValueKey('selaCard')), findsOneWidget);
-    // The card keeps showing the suggestion it already had (the 15:00
-    // meal); "›" cycles to the new task in the 07:30 gap.
+    // Dinner is too far away to offer at 07:30; "›" would cycle to the new
+    // task in the 07:30 gap if another suggestion were showing.
     for (
       var i = 0;
       i < 3 && _inCard('Work on kumpul laporan?').evaluate().isEmpty;

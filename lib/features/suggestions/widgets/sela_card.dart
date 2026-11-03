@@ -173,10 +173,12 @@ class _CardBody extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          l10n.freeSlot(
-                            Fmt.timeRange(w.start, w.end),
-                            Fmt.duration(l10n, w.duration),
-                          ),
+                          s.kind == SuggestionKind.meal
+                              ? Fmt.timeRange(w.start, w.end)
+                              : l10n.freeSlot(
+                                  Fmt.timeRange(w.start, w.end),
+                                  Fmt.duration(l10n, w.duration),
+                                ),
                           key: const ValueKey('selaCardSlot'),
                           style: text.labelMedium?.copyWith(color: t.inkMuted),
                         ),
@@ -190,14 +192,16 @@ class _CardBody extends StatelessWidget {
                         Wrap(
                           spacing: SelaSpacing.sm,
                           children: [
-                            Text(
-                              _reason(l10n, s),
-                              style: text.labelSmall?.copyWith(
-                                color: s.reason == SuggestionReason.overdue
-                                    ? t.danger
-                                    : t.inkMuted,
+                            // "Dinner time?" already says why.
+                            if (s.kind != SuggestionKind.meal)
+                              Text(
+                                _reason(l10n, s),
+                                style: text.labelSmall?.copyWith(
+                                  color: s.reason == SuggestionReason.overdue
+                                      ? t.danger
+                                      : t.inkMuted,
+                                ),
                               ),
-                            ),
                             if (hasItem)
                               Text(
                                 l10n.suggestNeeds(
@@ -256,7 +260,8 @@ class _CardBody extends StatelessWidget {
       switch (s.kind) {
         SuggestionKind.doTask => l10n.suggestDoTask(s.item!.title),
         SuggestionKind.someday => l10n.suggestSomeday(s.item!.title),
-        SuggestionKind.meal => l10n.suggestMeal,
+        SuggestionKind.meal =>
+          s.meal == MealType.lunch ? l10n.suggestLunch : l10n.suggestDinner,
         SuggestionKind.rest => l10n.suggestRest,
       };
 

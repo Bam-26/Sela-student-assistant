@@ -121,10 +121,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onbWelcomeBody =>
-      'I find the gaps in your day and help you use them well. Let\'s set things up — it only takes a minute.';
+      'I find the gaps in your day and help you use them well.';
 
   @override
-  String get onbStart => 'Get started';
+  String get onbStart => 'Let\'s set up (1 min)';
 
   @override
   String get onbNameTitle => 'What should I call you?';
@@ -133,26 +133,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onbNameHint => 'Your name';
 
   @override
-  String get onbStudyDaysTitle => 'Which days do you study?';
-
-  @override
-  String get onbStudyDaysBody =>
-      'Pick every day you might have classes — Saturday too.';
-
-  @override
-  String get onbHoursTitle => 'When are you usually up and about?';
-
-  @override
-  String get onbHoursBody => 'I only look for free time inside these hours.';
-
-  @override
   String get labelFrom => 'From';
 
   @override
   String get labelTo => 'To';
 
   @override
-  String get onbSemesterTitle => 'Tell me about this semester';
+  String get onbSemesterTitle => 'Your semester';
 
   @override
   String get semesterName => 'Semester name';
@@ -176,21 +163,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get semesterBreaksHint => 'e.g. 8, 15';
 
   @override
-  String get onbTimetableTitle => 'Now, your classes';
-
-  @override
-  String get onbTimetableBody =>
-      'Import the timetable from the XMUM portal, or add classes yourself.';
-
-  @override
   String get importXmum => 'Import XMUM timetable (.html)';
-
-  @override
-  String get addManually => 'Add classes manually';
-
-  @override
-  String get addManuallyNote =>
-      'Got it — I\'ll open your timetable after setup so you can add classes.';
 
   @override
   String get importNoClasses => 'I couldn\'t find any classes in that file.';
@@ -248,20 +221,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get venueTbc => 'Venue TBC';
 
   @override
-  String get onbBriefingTitle => 'When should I brief you?';
-
-  @override
-  String get onbBriefingBody =>
-      'A morning look at today, and an evening look at tomorrow.';
-
-  @override
   String get briefingMorning => 'Morning briefing';
 
   @override
   String get briefingTomorrow => 'Tomorrow summary';
-
-  @override
-  String get onbCurrencyTitle => 'Last one: your currency';
 
   @override
   String get currencyOther => 'Other';
@@ -271,6 +234,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onbFinish => 'Let\'s go!';
+
+  @override
+  String get onbRestore => 'Restore from backup';
+
+  @override
+  String get onbFeatureTodayTitle => 'Today at a glance';
+
+  @override
+  String get onbFeatureTodayBody =>
+      'Classes with rooms, free gaps and deadlines on one timeline.';
+
+  @override
+  String get onbFeatureChangesTitle => 'Knows class changes';
+
+  @override
+  String get onbFeatureChangesBody =>
+      'Cancelled, moved, new room or replacement class, just for that week.';
+
+  @override
+  String get onbFeatureTypeTitle => 'Just type it';
+
+  @override
+  String get onbFeatureTypeBody =>
+      '\"submit FYP report Friday\", \"grab 8.5\": Sela files it as a task, event, note or expense.';
+
+  @override
+  String get onbFeatureFreeTitle => 'Uses your free time';
+
+  @override
+  String get onbFeatureFreeBody =>
+      'Suggests what fits a gap, sends a morning briefing and tomorrow\'s summary.';
+
+  @override
+  String get onbReassure =>
+      'Free, works offline, your data stays on this phone.';
+
+  @override
+  String get onbAboutTitle => 'A bit about you';
+
+  @override
+  String get onbNameLabel => 'Your name (optional)';
+
+  @override
+  String get onbStudyDaysLabel => 'Study days';
+
+  @override
+  String get onbStudyDaysHelper =>
+      'Importing a timetable adds missing days automatically.';
+
+  @override
+  String get onbHoursLabel => 'Active hours';
+
+  @override
+  String get onbHoursHelper => 'I only look for free time inside these hours.';
+
+  @override
+  String get onbMore => 'More';
+
+  @override
+  String get onbTimetableLabel => 'Timetable';
+
+  @override
+  String get onbAddLater => 'Add classes later';
+
+  @override
+  String get onbAddLaterHint => 'I\'ll open your timetable after setup.';
+
+  @override
+  String get onbSkipNow => 'Skip for now';
+
+  @override
+  String get onbChange => 'Change';
+
+  @override
+  String onbCourseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '1 course',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onbClassCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count classes',
+      one: '1 class',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onbImportSummary(String courses, String classes) {
+    return '$courses, $classes';
+  }
+
+  @override
+  String get onbLastTitle => 'Last touches';
+
+  @override
+  String get onbBriefingLabel => 'Daily briefings';
+
+  @override
+  String get onbCurrencyLabel => 'Currency';
+
+  @override
+  String get onbNotifWhy =>
+      'Next, I\'ll ask to send notifications so reminders and briefings reach you on time. You can say no.';
+
+  @override
+  String get suggestLunch => 'Lunch time?';
+
+  @override
+  String get suggestDinner => 'Dinner time?';
+
+  @override
+  String get emptyExample1 => 'Submit report Friday';
+
+  @override
+  String get emptyExample2 => 'Grab 8.5';
+
+  @override
+  String get emptyExample3 => 'Class tomorrow at 2 in A3-204';
 
   @override
   String semesterSummary(String date, int weeks) {
@@ -877,9 +967,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String suggestSomeday(String title) {
     return 'Try $title?';
   }
-
-  @override
-  String get suggestMeal => 'Time to grab a bite?';
 
   @override
   String get suggestRest => 'Take a short breather.';

@@ -299,13 +299,13 @@ abstract class AppLocalizations {
   /// No description provided for @onbWelcomeBody.
   ///
   /// In en, this message translates to:
-  /// **'I find the gaps in your day and help you use them well. Let\'s set things up — it only takes a minute.'**
+  /// **'I find the gaps in your day and help you use them well.'**
   String get onbWelcomeBody;
 
   /// No description provided for @onbStart.
   ///
   /// In en, this message translates to:
-  /// **'Get started'**
+  /// **'Let\'s set up (1 min)'**
   String get onbStart;
 
   /// No description provided for @onbNameTitle.
@@ -319,30 +319,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your name'**
   String get onbNameHint;
-
-  /// No description provided for @onbStudyDaysTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Which days do you study?'**
-  String get onbStudyDaysTitle;
-
-  /// No description provided for @onbStudyDaysBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick every day you might have classes — Saturday too.'**
-  String get onbStudyDaysBody;
-
-  /// No description provided for @onbHoursTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'When are you usually up and about?'**
-  String get onbHoursTitle;
-
-  /// No description provided for @onbHoursBody.
-  ///
-  /// In en, this message translates to:
-  /// **'I only look for free time inside these hours.'**
-  String get onbHoursBody;
 
   /// No description provided for @labelFrom.
   ///
@@ -359,7 +335,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbSemesterTitle.
   ///
   /// In en, this message translates to:
-  /// **'Tell me about this semester'**
+  /// **'Your semester'**
   String get onbSemesterTitle;
 
   /// No description provided for @semesterName.
@@ -404,35 +380,11 @@ abstract class AppLocalizations {
   /// **'e.g. 8, 15'**
   String get semesterBreaksHint;
 
-  /// No description provided for @onbTimetableTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Now, your classes'**
-  String get onbTimetableTitle;
-
-  /// No description provided for @onbTimetableBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Import the timetable from the XMUM portal, or add classes yourself.'**
-  String get onbTimetableBody;
-
   /// No description provided for @importXmum.
   ///
   /// In en, this message translates to:
   /// **'Import XMUM timetable (.html)'**
   String get importXmum;
-
-  /// No description provided for @addManually.
-  ///
-  /// In en, this message translates to:
-  /// **'Add classes manually'**
-  String get addManually;
-
-  /// No description provided for @addManuallyNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Got it — I\'ll open your timetable after setup so you can add classes.'**
-  String get addManuallyNote;
 
   /// No description provided for @importNoClasses.
   ///
@@ -488,18 +440,6 @@ abstract class AppLocalizations {
   /// **'Venue TBC'**
   String get venueTbc;
 
-  /// No description provided for @onbBriefingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'When should I brief you?'**
-  String get onbBriefingTitle;
-
-  /// No description provided for @onbBriefingBody.
-  ///
-  /// In en, this message translates to:
-  /// **'A morning look at today, and an evening look at tomorrow.'**
-  String get onbBriefingBody;
-
   /// No description provided for @briefingMorning.
   ///
   /// In en, this message translates to:
@@ -511,12 +451,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tomorrow summary'**
   String get briefingTomorrow;
-
-  /// No description provided for @onbCurrencyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Last one: your currency'**
-  String get onbCurrencyTitle;
 
   /// No description provided for @currencyOther.
   ///
@@ -535,6 +469,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Let\'s go!'**
   String get onbFinish;
+
+  /// No description provided for @onbRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from backup'**
+  String get onbRestore;
+
+  /// No description provided for @onbFeatureTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today at a glance'**
+  String get onbFeatureTodayTitle;
+
+  /// No description provided for @onbFeatureTodayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes with rooms, free gaps and deadlines on one timeline.'**
+  String get onbFeatureTodayBody;
+
+  /// No description provided for @onbFeatureChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Knows class changes'**
+  String get onbFeatureChangesTitle;
+
+  /// No description provided for @onbFeatureChangesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled, moved, new room or replacement class, just for that week.'**
+  String get onbFeatureChangesBody;
+
+  /// No description provided for @onbFeatureTypeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Just type it'**
+  String get onbFeatureTypeTitle;
+
+  /// No description provided for @onbFeatureTypeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"submit FYP report Friday\", \"grab 8.5\": Sela files it as a task, event, note or expense.'**
+  String get onbFeatureTypeBody;
+
+  /// No description provided for @onbFeatureFreeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses your free time'**
+  String get onbFeatureFreeTitle;
+
+  /// No description provided for @onbFeatureFreeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggests what fits a gap, sends a morning briefing and tomorrow\'s summary.'**
+  String get onbFeatureFreeBody;
+
+  /// No description provided for @onbReassure.
+  ///
+  /// In en, this message translates to:
+  /// **'Free, works offline, your data stays on this phone.'**
+  String get onbReassure;
+
+  /// No description provided for @onbAboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A bit about you'**
+  String get onbAboutTitle;
+
+  /// No description provided for @onbNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name (optional)'**
+  String get onbNameLabel;
+
+  /// No description provided for @onbStudyDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Study days'**
+  String get onbStudyDaysLabel;
+
+  /// No description provided for @onbStudyDaysHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing a timetable adds missing days automatically.'**
+  String get onbStudyDaysHelper;
+
+  /// No description provided for @onbHoursLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Active hours'**
+  String get onbHoursLabel;
+
+  /// No description provided for @onbHoursHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'I only look for free time inside these hours.'**
+  String get onbHoursHelper;
+
+  /// No description provided for @onbMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get onbMore;
+
+  /// No description provided for @onbTimetableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Timetable'**
+  String get onbTimetableLabel;
+
+  /// No description provided for @onbAddLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Add classes later'**
+  String get onbAddLater;
+
+  /// No description provided for @onbAddLaterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll open your timetable after setup.'**
+  String get onbAddLaterHint;
+
+  /// No description provided for @onbSkipNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get onbSkipNow;
+
+  /// No description provided for @onbChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get onbChange;
+
+  /// No description provided for @onbCourseCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 course} other{{count} courses}}'**
+  String onbCourseCount(int count);
+
+  /// No description provided for @onbClassCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 class} other{{count} classes}}'**
+  String onbClassCount(int count);
+
+  /// No description provided for @onbImportSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{courses}, {classes}'**
+  String onbImportSummary(String courses, String classes);
+
+  /// No description provided for @onbLastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last touches'**
+  String get onbLastTitle;
+
+  /// No description provided for @onbBriefingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily briefings'**
+  String get onbBriefingLabel;
+
+  /// No description provided for @onbCurrencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get onbCurrencyLabel;
+
+  /// No description provided for @onbNotifWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Next, I\'ll ask to send notifications so reminders and briefings reach you on time. You can say no.'**
+  String get onbNotifWhy;
+
+  /// No description provided for @suggestLunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunch time?'**
+  String get suggestLunch;
+
+  /// No description provided for @suggestDinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinner time?'**
+  String get suggestDinner;
+
+  /// No description provided for @emptyExample1.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit report Friday'**
+  String get emptyExample1;
+
+  /// No description provided for @emptyExample2.
+  ///
+  /// In en, this message translates to:
+  /// **'Grab 8.5'**
+  String get emptyExample2;
+
+  /// No description provided for @emptyExample3.
+  ///
+  /// In en, this message translates to:
+  /// **'Class tomorrow at 2 in A3-204'**
+  String get emptyExample3;
 
   /// No description provided for @semesterSummary.
   ///
@@ -1615,12 +1753,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try {title}?'**
   String suggestSomeday(String title);
-
-  /// No description provided for @suggestMeal.
-  ///
-  /// In en, this message translates to:
-  /// **'Time to grab a bite?'**
-  String get suggestMeal;
 
   /// No description provided for @suggestRest.
   ///

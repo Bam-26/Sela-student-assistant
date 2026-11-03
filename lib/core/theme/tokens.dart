@@ -11,6 +11,7 @@ class SelaTokens {
     required this.inkMuted,
     required this.line,
     required this.brand,
+    required this.onBrand,
     required this.brandSoft,
     required this.sunny,
     required this.success,
@@ -25,6 +26,9 @@ class SelaTokens {
   final Color inkMuted;
   final Color line;
   final Color brand;
+
+  /// Text and icons on [brand] (≥ 4.5:1 in both themes).
+  final Color onBrand;
   final Color brandSoft;
   final Color sunny;
   final Color success;
@@ -39,6 +43,7 @@ class SelaTokens {
     inkMuted: Color(0xFF6B6878),
     line: Color(0xFFE7E1D8),
     brand: Color(0xFF5B5BD6),
+    onBrand: Color(0xFFFFFFFF),
     brandSoft: Color(0xFFE9E8FB),
     sunny: Color(0xFFFFB020),
     success: Color(0xFF2BB673),
@@ -54,6 +59,7 @@ class SelaTokens {
     inkMuted: Color(0xFFA09DB0),
     line: Color(0xFF34323F),
     brand: Color(0xFF8B8BF0),
+    onBrand: Color(0xFF16151D),
     // Not specified in DESIGN.md: a deep brand tint that works on dark surfaces.
     brandSoft: Color(0xFF2E2D52),
     sunny: Color(0xFFFFB020),

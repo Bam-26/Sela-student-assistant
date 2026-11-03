@@ -32,7 +32,7 @@ class DataSettings extends ConsumerWidget {
           leading: const Icon(Icons.file_open_outlined),
           title: Text(l10n.backupImport),
           subtitle: Text(l10n.backupImportHint),
-          onTap: () => _import(context, ref),
+          onTap: () => importBackupFlow(context, ref),
         ),
         ListTile(
           key: const ValueKey('resetData'),
@@ -63,43 +63,6 @@ class DataSettings extends ConsumerWidget {
     }
   }
 
-  Future<void> _import(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final String? json;
-    try {
-      json = await ref.read(backupFileServiceProvider).pickJson();
-    } on Object catch (e) {
-      debugPrint('Backup pick failed: $e');
-      _say(messenger, l10n.backupFailed);
-      return;
-    }
-    if (json == null || !context.mounted) return;
-    final ok = await _confirm(
-      context,
-      key: 'importConfirm',
-      title: l10n.backupImportConfirmTitle,
-      body: l10n.backupImportConfirmBody,
-      action: l10n.backupImportAction,
-    );
-    if (!ok) return;
-    try {
-      await ref.read(backupServiceProvider).importJson(json);
-    } on BackupFormatException catch (e) {
-      debugPrint('$e');
-      _say(messenger, l10n.backupInvalid);
-      return;
-    } on Object catch (e) {
-      debugPrint('Backup import failed: $e');
-      _say(messenger, l10n.backupFailed);
-      return;
-    }
-    Haptics.success();
-    // Settings are loaded once; everything else is a live stream.
-    ref.invalidate(settingsProvider);
-    _say(messenger, l10n.backupImported);
-  }
-
   Future<void> _reset(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final first = await _confirm(
@@ -126,9 +89,53 @@ class DataSettings extends ConsumerWidget {
     ref.invalidate(settingsProvider);
   }
 
-  static void _say(ScaffoldMessengerState messenger, String text) => messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text)));
+  static void _say(ScaffoldMessengerState messenger, String text) =>
+      _showMessage(messenger, text);
+}
+
+void _showMessage(ScaffoldMessengerState messenger, String text) => messenger
+  ..hideCurrentSnackBar()
+  ..showSnackBar(SnackBar(content: Text(text)));
+
+/// Pick a backup file → confirm → replace all data. Returns true when the
+/// backup was restored; the user is told about every failure. Shared by
+/// Settings and onboarding.
+Future<bool> importBackupFlow(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final String? json;
+  try {
+    json = await ref.read(backupFileServiceProvider).pickJson();
+  } on Object catch (e) {
+    debugPrint('Backup pick failed: $e');
+    _showMessage(messenger, l10n.backupFailed);
+    return false;
+  }
+  if (json == null || !context.mounted) return false;
+  final ok = await _confirm(
+    context,
+    key: 'importConfirm',
+    title: l10n.backupImportConfirmTitle,
+    body: l10n.backupImportConfirmBody,
+    action: l10n.backupImportAction,
+  );
+  if (!ok) return false;
+  try {
+    await ref.read(backupServiceProvider).importJson(json);
+  } on BackupFormatException catch (e) {
+    debugPrint('$e');
+    _showMessage(messenger, l10n.backupInvalid);
+    return false;
+  } on Object catch (e) {
+    debugPrint('Backup import failed: $e');
+    _showMessage(messenger, l10n.backupFailed);
+    return false;
+  }
+  Haptics.success();
+  // Settings are loaded once; everything else is a live stream.
+  ref.invalidate(settingsProvider);
+  _showMessage(messenger, l10n.backupImported);
+  return true;
 }
 
 Future<bool> _confirm(

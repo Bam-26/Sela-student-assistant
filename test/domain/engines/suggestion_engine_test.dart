@@ -93,13 +93,17 @@ void main() {
     final s = run(
       slots: [slot(12, 14, 30)],
       rules: "If a gap is only 1 hour, don't suggest eating.",
+      now: DateTime(2026, 10, 19, 12),
     );
     expect(s.first.kind, SuggestionKind.meal);
     expect(s.first.startMinutes, t(12, 30));
   });
 
   test('meal only in lunch/dinner windows, once per window', () {
-    final s = run(slots: [slot(15, 17), slot(18, 20), slot(20, 23)]);
+    final s = run(
+      slots: [slot(15, 17), slot(18, 20), slot(20, 23)],
+      now: DateTime(2026, 10, 19, 17),
+    );
     final meals = s.where((x) => x.kind == SuggestionKind.meal).toList();
     expect(meals.single.slot, slot(18, 20));
   });

@@ -15,6 +15,20 @@ import '../../domain/repositories/rules_repository.dart';
 import '../../domain/repositories/schedule_repository.dart';
 import '../../domain/services/ai_service.dart';
 
+/// Text waiting to be placed in the input bar (e.g. a tapped example).
+final inputPrefillProvider = NotifierProvider<InputPrefill, String?>(
+  InputPrefill.new,
+);
+
+class InputPrefill extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void request(String text) => state = text;
+
+  void clear() => state = null;
+}
+
 final smartInputProvider = Provider<SmartInput>(
   (ref) => SmartInput(
     ref,
