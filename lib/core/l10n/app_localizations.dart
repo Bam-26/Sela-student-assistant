@@ -1082,6 +1082,18 @@ abstract class AppLocalizations {
   /// **'{h}h {m}m'**
   String durationHoursMinutes(int h, int m);
 
+  /// Under the date on Today: how many classes differ from the regular schedule.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change today} other{{count} changes today}}'**
+  String todayChanges(int count);
+
+  /// Second line on a class ticket stub, e.g. to 13:00.
+  ///
+  /// In en, this message translates to:
+  /// **'to {time}'**
+  String classUntil(String time);
+
   /// No description provided for @badgeCancelled.
   ///
   /// In en, this message translates to:
@@ -1457,8 +1469,62 @@ abstract class AppLocalizations {
   /// No description provided for @inputUnderstood.
   ///
   /// In en, this message translates to:
-  /// **'Got it! Here\'s what I understood:'**
+  /// **'What I understood'**
   String get inputUnderstood;
+
+  /// No description provided for @previewAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add'**
+  String get previewAdd;
+
+  /// No description provided for @previewPastToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} today has already passed'**
+  String previewPastToday(String time);
+
+  /// No description provided for @previewPastDay.
+  ///
+  /// In en, this message translates to:
+  /// **'That day has already passed'**
+  String get previewPastDay;
+
+  /// No description provided for @previewFieldDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get previewFieldDue;
+
+  /// No description provided for @previewFieldTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get previewFieldTime;
+
+  /// No description provided for @previewFieldClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get previewFieldClass;
+
+  /// No description provided for @previewFieldEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes'**
+  String get previewFieldEstimate;
+
+  /// No description provided for @previewFieldPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get previewFieldPrice;
+
+  /// No description provided for @previewFieldLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get previewFieldLink;
 
   /// No description provided for @inputNotUnderstood.
   ///
@@ -1742,6 +1808,18 @@ abstract class AppLocalizations {
   /// **'No study suggestions before {time}'**
   String ruleQuietBefore(String time);
 
+  /// No description provided for @suggestDoTaskLead.
+  ///
+  /// In en, this message translates to:
+  /// **'How about working on'**
+  String get suggestDoTaskLead;
+
+  /// No description provided for @suggestSomedayLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Feel like trying'**
+  String get suggestSomedayLead;
+
   /// No description provided for @suggestDoTask.
   ///
   /// In en, this message translates to:
@@ -1759,12 +1837,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Take a short breather.'**
   String get suggestRest;
-
-  /// No description provided for @suggestNeeds.
-  ///
-  /// In en, this message translates to:
-  /// **'needs {duration} ✓'**
-  String suggestNeeds(String duration);
 
   /// No description provided for @reasonOverdue.
   ///

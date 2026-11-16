@@ -10,7 +10,7 @@ import '../../items/providers.dart';
 import '../wish_actions.dart';
 import 'wish_editor_sheet.dart';
 
-/// One wish: kind icon, title, meta line, then star, price and the action.
+/// One wish: a square kind tile in its color, title, meta line, then star, price and the action.
 /// Title and controls sit on separate lines so nothing squeezes the title
 /// at 360 dp and text scale 1.3. Swipe left deletes, tap edits.
 class WishRow extends ConsumerWidget {
@@ -70,16 +70,15 @@ class WishRow extends ConsumerWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: CoursePalette.tint(color, background: t.surface),
-                    border: Border.all(color: color, width: 1.5),
+                    borderRadius: BorderRadius.circular(6),
+                    color: bought ? t.surfaceAlt : color,
                   ),
                   child: Icon(
                     item.isThing
                         ? Icons.shopping_bag_outlined
                         : Icons.explore_outlined,
                     size: 20,
-                    color: t.ink,
+                    color: bought ? t.inkMuted : CoursePalette.onColor(color),
                     semanticLabel: item.isThing
                         ? l10n.wishKindThing
                         : l10n.wishKindActivity,
@@ -172,9 +171,7 @@ class WishRow extends ConsumerWidget {
               key: ValueKey('wishPrice-${item.id}'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              style: SelaType.mono(15, color: t.ink, weight: FontWeight.w500),
             ),
           ),
         if (bought)

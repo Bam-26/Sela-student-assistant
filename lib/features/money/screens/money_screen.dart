@@ -6,6 +6,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/async_states.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/stempel.dart';
 import '../../briefing/providers.dart';
 import '../providers.dart';
 import '../widgets/category_bars.dart';
@@ -68,50 +69,46 @@ class _MoneyList extends StatelessWidget {
     return ListView(
       key: const ValueKey('moneyList'),
       padding: const EdgeInsets.fromLTRB(
-        SelaSpacing.lg,
+        SelaSpacing.md,
         SelaSpacing.sm,
-        SelaSpacing.lg,
+        SelaSpacing.md,
         // Room for the extended FAB.
         96,
       ),
       children: [
-        MoneyTotalsRow(totals: view.totals, currency: view.currency),
-        if (view.totals.monthIncome > 0) ...[
-          const SizedBox(height: SelaSpacing.sm),
-          Text(
-            l10n.moneyIncomeMonth(
-              Fmt.money(context, view.totals.monthIncome, view.currency),
-            ),
-            key: const ValueKey('moneyIncomeMonth'),
-            style: Theme.of(
-              context,
-            ).textTheme.labelLarge?.copyWith(color: t.success),
-          ),
-        ],
-        const SizedBox(height: SelaSpacing.lg),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              SelaSpacing.lg,
-              SelaSpacing.lg,
-              SelaSpacing.lg,
-              SelaSpacing.xs,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+        // Totals and categories printed as one till receipt.
+        ReceiptPaper(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MoneyTotalsRow(totals: view.totals, currency: view.currency),
+              if (view.totals.monthIncome > 0) ...[
+                const SizedBox(height: SelaSpacing.xs),
                 Text(
-                  l10n.moneyByCategory,
-                  style: Theme.of(context).textTheme.titleSmall
-                      ?.copyWith(color: t.ink),
-                ),
-                const SizedBox(height: SelaSpacing.md),
-                CategoryBars(
-                  categories: view.categories,
-                  currency: view.currency,
+                  l10n.moneyIncomeMonth(
+                    Fmt.money(context, view.totals.monthIncome, view.currency),
+                  ),
+                  key: const ValueKey('moneyIncomeMonth'),
+                  style: SelaType.mono(
+                    14,
+                    color: t.success,
+                    weight: FontWeight.w500,
+                  ),
                 ),
               ],
-            ),
+              const SizedBox(height: SelaSpacing.md),
+              const DashedLine(),
+              const SizedBox(height: SelaSpacing.md),
+              Text(
+                l10n.moneyByCategory,
+                style: SelaType.display(18, color: t.ink, tracking: 0.8),
+              ),
+              const SizedBox(height: SelaSpacing.md),
+              CategoryBars(
+                categories: view.categories,
+                currency: view.currency,
+              ),
+            ],
           ),
         ),
         for (final day in view.days)

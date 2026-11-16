@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Design tokens from docs/DESIGN.md. One instance per brightness.
+/// Design tokens from docs/DESIGN.md (Stempel). One instance per brightness.
 @immutable
 class SelaTokens {
   const SelaTokens({
@@ -13,6 +13,9 @@ class SelaTokens {
     required this.brand,
     required this.onBrand,
     required this.brandSoft,
+    required this.chrome,
+    required this.onChrome,
+    required this.chromeMuted,
     required this.sunny,
     required this.success,
     required this.danger,
@@ -30,40 +33,51 @@ class SelaTokens {
   /// Text and icons on [brand] (≥ 4.5:1 in both themes).
   final Color onBrand;
   final Color brandSoft;
+
+  /// The navy bar under every tab: input bar and navigation.
+  final Color chrome;
+  final Color onChrome;
+  final Color chromeMuted;
   final Color sunny;
   final Color success;
   final Color danger;
   final Color warning;
 
   static const light = SelaTokens(
-    background: Color(0xFFFFFFFF),
+    background: Color(0xFFDFE5EA),
     surface: Color(0xFFFFFFFF),
-    surfaceAlt: Color(0xFFF2F2F6),
-    ink: Color(0xFF15141F),
-    inkMuted: Color(0xFF62606E),
-    line: Color(0xFFE3E3EA),
-    brand: Color(0xFF4A47C9),
+    surfaceAlt: Color(0xFFEEF1F3),
+    ink: Color(0xFF14213D),
+    inkMuted: Color(0xFF4A566E),
+    line: Color(0xFFB7C1CD),
+    brand: Color(0xFF14213D),
     onBrand: Color(0xFFFFFFFF),
-    brandSoft: Color(0xFFECECFB),
-    sunny: Color(0xFFFFB020),
-    success: Color(0xFF2BB673),
-    danger: Color(0xFFCD2B31),
-    warning: Color(0xFFF5A524),
+    brandSoft: Color(0xFFBCCADB),
+    chrome: Color(0xFF14213D),
+    onChrome: Color(0xFFFFFFFF),
+    chromeMuted: Color(0xFFB4BED1),
+    sunny: Color(0xFFF7C548),
+    success: Color(0xFF0E7C58),
+    danger: Color(0xFFC4122F),
+    warning: Color(0xFFA84E00),
   );
 
   static const dark = SelaTokens(
-    background: Color(0xFF101016),
-    surface: Color(0xFF1A1A22),
-    surfaceAlt: Color(0xFF24242E),
-    ink: Color(0xFFF4F4F8),
-    inkMuted: Color(0xFFA3A1B0),
-    line: Color(0xFF2F2F3A),
-    brand: Color(0xFF9A99F5),
-    onBrand: Color(0xFF101016),
-    brandSoft: Color(0xFF2A2950),
-    sunny: Color(0xFFFFB020),
-    success: Color(0xFF2BB673),
-    danger: Color(0xFFE5484D),
+    background: Color(0xFF0E1730),
+    surface: Color(0xFF1A2646),
+    surfaceAlt: Color(0xFF243256),
+    ink: Color(0xFFF1F4F9),
+    inkMuted: Color(0xFFAAB6CC),
+    line: Color(0xFF384872),
+    brand: Color(0xFFF7C548),
+    onBrand: Color(0xFF14213D),
+    brandSoft: Color(0xFF34466F),
+    chrome: Color(0xFF07102A),
+    onChrome: Color(0xFFFFFFFF),
+    chromeMuted: Color(0xFFA3AFC6),
+    sunny: Color(0xFFF7C548),
+    success: Color(0xFF45D6A2),
+    danger: Color(0xFFFF7D88),
     warning: Color(0xFFF5A524),
   );
 
@@ -71,12 +85,20 @@ class SelaTokens {
       Theme.of(context).brightness == Brightness.dark ? dark : light;
 }
 
+/// Ink of a stamp. A stamp sits on its own white patch in both themes, so
+/// these do not change with brightness.
+abstract final class SelaStamp {
+  static const red = Color(0xFFC4122F);
+  static const ink = Color(0xFF14213D);
+  static const patch = Color(0xF2FFFFFF);
+}
+
 /// Corner radii and spacing.
 abstract final class SelaRadii {
-  static const double card = 16;
-  static const double block = 12;
-  static const double input = 28;
-  static const double pill = 999;
+  static const double card = 10;
+  static const double block = 8;
+  static const double input = 8;
+  static const double pill = 4;
 }
 
 abstract final class SelaSpacing {
@@ -103,4 +125,57 @@ abstract final class SelaMascotColors {
   static const sleepy = Color(0xFF6F6BD8);
 }
 
-const selaFontFamily = 'PlusJakartaSans';
+/// Reading text.
+const selaFontFamily = 'Barlow';
+
+/// Times, course codes, headings, stamps.
+const selaDisplayFamily = 'BarlowCondensed';
+
+/// Weeks and money.
+const selaMonoFamily = 'DMMono';
+
+/// Stempel's type styles that a [TextTheme] slot can't name.
+abstract final class SelaType {
+  /// All small caps from the font itself: the string stays as written, so
+  /// screen readers and localized text are untouched.
+  static const caps = [FontFeature.enable('smcp'), FontFeature.enable('c2sc')];
+
+  /// Condensed heading in caps.
+  static TextStyle display(
+    double size, {
+    Color? color,
+    FontWeight weight = FontWeight.w700,
+    double tracking = 0.4,
+    double? height,
+  }) => TextStyle(
+    fontFamily: selaDisplayFamily,
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    letterSpacing: tracking,
+    height: height,
+    fontFeatures: caps,
+  );
+
+  /// Condensed digits for a ticket's time.
+  static TextStyle time(double size, {Color? color}) => TextStyle(
+    fontFamily: selaDisplayFamily,
+    fontSize: size,
+    fontWeight: FontWeight.w700,
+    color: color,
+    height: 1.05,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+
+  /// Monospaced figures: weeks and money.
+  static TextStyle mono(
+    double size, {
+    Color? color,
+    FontWeight weight = FontWeight.w400,
+  }) => TextStyle(
+    fontFamily: selaMonoFamily,
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+  );
+}

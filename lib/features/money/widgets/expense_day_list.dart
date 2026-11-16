@@ -32,7 +32,6 @@ class ExpenseDaySection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = SelaTokens.of(context);
-    final text = Theme.of(context).textTheme;
     final label = switch (today.differenceInDays(day.date)) {
       0 => l10n.dayToday,
       1 => l10n.dayYesterday,
@@ -53,13 +52,18 @@ class ExpenseDaySection extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: text.labelLarge?.copyWith(color: t.inkMuted),
+                  style: SelaType.display(
+                    17,
+                    color: t.inkMuted,
+                    weight: FontWeight.w600,
+                    tracking: 0.8,
+                  ),
                 ),
               ),
               Text(
                 Fmt.money(context, day.totalMinor, currency),
                 key: ValueKey('dayTotal-${day.date.toIso()}'),
-                style: text.labelLarge?.copyWith(color: t.inkMuted),
+                style: SelaType.mono(13, color: t.inkMuted),
               ),
             ],
           ),
@@ -124,11 +128,16 @@ class ExpenseTile extends ConsumerWidget {
         margin: const EdgeInsets.only(bottom: SelaSpacing.sm),
         child: ListTile(
           onTap: () => showExpenseEditor(context, expense: expense),
-          leading: CircleAvatar(
-            backgroundColor: CoursePalette.tint(color, background: t.surface),
+          leading: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(6),
+            ),
             child: Icon(
               income ? Icons.savings_outlined : CategoryStyle.icon(expense.category),
-              color: color,
+              color: CoursePalette.onColor(color),
             ),
           ),
           title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -137,9 +146,10 @@ class ExpenseTile extends ConsumerWidget {
               : Text(kindLabel, style: TextStyle(color: t.inkMuted)),
           trailing: Text(
             income ? '+$amount' : amount,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: income ? t.success : null,
+            style: SelaType.mono(
+              15,
+              color: income ? t.success : t.ink,
+              weight: FontWeight.w500,
             ),
           ),
         ),

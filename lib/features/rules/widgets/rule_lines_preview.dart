@@ -75,7 +75,7 @@ String describeRule(BuildContext context, Rule rule) {
   };
 }
 
-/// A small success-tinted pill with a check mark.
+/// A small success-tinted label with a check mark, edged like a stamp.
 class UnderstoodChip extends StatelessWidget {
   const UnderstoodChip({super.key, required this.label});
 
@@ -88,6 +88,7 @@ class UnderstoodChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: t.success.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(SelaRadii.pill),
+        border: Border.all(color: t.success, width: 1.5),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(

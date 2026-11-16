@@ -60,7 +60,7 @@ class CategoryBars extends StatelessWidget {
                     const SizedBox(width: SelaSpacing.sm),
                     Text(
                       Fmt.money(context, c.amountMinor, currency),
-                      style: text.labelLarge?.copyWith(color: t.inkMuted),
+                      style: SelaType.mono(13, color: t.ink),
                     ),
                   ],
                 ),
@@ -72,7 +72,7 @@ class CategoryBars extends StatelessWidget {
                       : const Duration(milliseconds: 450),
                   curve: Curves.easeOutCubic,
                   builder: (context, grow, _) => CustomPaint(
-                    size: const Size.fromHeight(10),
+                    size: const Size.fromHeight(8),
                     painter: CategoryBarPainter(
                       fraction: max == 0 ? 0 : c.amountMinor / max * grow,
                       color: CategoryStyle.color(c.category),
@@ -88,7 +88,7 @@ class CategoryBars extends StatelessWidget {
   }
 }
 
-/// A rounded track with a rounded fill [fraction] (0..1) of its width.
+/// A flat track with a square-ended fill [fraction] (0..1) of its width.
 class CategoryBarPainter extends CustomPainter {
   const CategoryBarPainter({
     required this.fraction,
@@ -102,7 +102,7 @@ class CategoryBarPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final radius = Radius.circular(size.height / 2);
+    const radius = Radius.circular(2);
     canvas.drawRRect(
       RRect.fromRectAndRadius(Offset.zero & size, radius),
       Paint()..color = track,

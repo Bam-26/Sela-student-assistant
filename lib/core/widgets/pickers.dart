@@ -60,7 +60,7 @@ class TimeOfDayTile extends StatelessWidget {
       title: Text(label),
       trailing: Text(
         MinutesOfDay.format(minutes),
-        style: Theme.of(context).textTheme.titleMedium,
+        style: Theme.of(context).textTheme.titleSmall,
       ),
       onTap: () => _pickTime(context, minutes, onChanged),
     );
@@ -276,7 +276,7 @@ class DateTile extends StatelessWidget {
       title: Text(label),
       trailing: Text(
         Fmt.date(context, date),
-        style: Theme.of(context).textTheme.titleMedium,
+        style: Theme.of(context).textTheme.titleSmall,
       ),
       onTap: () => _pickDate(context, date, onChanged, selectable),
     );

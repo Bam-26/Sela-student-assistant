@@ -96,14 +96,14 @@ class _CourseEditorState extends State<CourseEditor> {
                 selected: i == _color,
                 label: CoursePalette.names[i],
                 child: InkWell(
-                  customBorder: const CircleBorder(),
+                  borderRadius: BorderRadius.circular(SelaRadii.block),
                   onTap: () => setState(() => _color = i),
                   child: Container(
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
                       color: CoursePalette.colors[i],
-                      shape: BoxShape.circle,
+                      borderRadius: BorderRadius.circular(SelaRadii.block),
                       border: Border.all(
                         color: i == _color ? t.ink : Colors.transparent,
                         width: 3,

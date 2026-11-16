@@ -18,7 +18,6 @@ class WeekHeaderRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = SelaTokens.of(context);
-    final text = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.only(bottom: SelaSpacing.sm),
@@ -46,24 +45,28 @@ class WeekHeaderRow extends StatelessWidget {
                     children: [
                       Text(
                         Fmt.weekday(context, d.weekday),
-                        style: text.labelSmall?.copyWith(
-                          color: d == today ? t.brand : t.inkMuted,
+                        style: SelaType.display(
+                          13,
+                          color: d == today ? t.ink : t.inkMuted,
+                          tracking: 0.8,
                         ),
                       ),
                       const SizedBox(height: SelaSpacing.xs),
                       Container(
-                        width: 32,
-                        height: 32,
+                        constraints: const BoxConstraints(
+                          minWidth: 32,
+                          minHeight: 30,
+                        ),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          shape: BoxShape.circle,
+                          borderRadius: BorderRadius.circular(SelaRadii.pill),
                           color: d == today ? t.brand : null,
                         ),
                         child: Text(
                           '${d.day}',
-                          style: text.labelLarge?.copyWith(
+                          style: SelaType.time(
+                            18,
                             color: d == today ? t.onBrand : t.ink,
-                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -92,8 +95,7 @@ class WeekHourGutter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = SelaTokens.of(context);
-    final style = Theme.of(context).textTheme.labelSmall
-        ?.copyWith(color: t.inkMuted);
+    final style = SelaType.mono(10, color: t.inkMuted);
     return SizedBox(
       width: weekGutter,
       height: (endHour - startHour) * weekHourHeight,
@@ -103,7 +105,7 @@ class WeekHourGutter extends StatelessWidget {
           for (var h = startHour; h <= endHour; h++)
             Positioned(
               top: (h - startHour) * weekHourHeight - 7,
-              right: SelaSpacing.sm,
+              right: SelaSpacing.xs,
               child: Text(MinutesOfDay.format(h * 60), style: style),
             ),
         ],

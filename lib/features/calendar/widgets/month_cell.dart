@@ -9,8 +9,8 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/engines/day_summary.dart';
 import '../../../domain/entities/time_types.dart';
 
-/// One rounded day in the month grid: day number, up to 3 dots + "+n",
-/// a deadline marker, a heat tint by busy-ness and a ring for today.
+/// One day in the month grid: day number, up to 3 square marks + "+n",
+/// a deadline corner, a heat tint by busy-ness; today is printed solid.
 /// Days outside the month are muted. Tapping opens the Day page.
 class MonthCell extends StatelessWidget {
   const MonthCell({
@@ -30,13 +30,11 @@ class MonthCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = SelaTokens.of(context);
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final heat = Color.lerp(
-      t.surfaceAlt,
+      t.surface,
       t.brandSoft,
       summary.busyness.clamp(0.0, 1.0),
     )!;
-    final radius = BorderRadius.circular(SelaRadii.block);
     void open() => context.push(AppRoutes.day(date));
     // One spoken label instead of a bare "24" plus dots.
     final label = [
@@ -45,6 +43,7 @@ class MonthCell extends StatelessWidget {
       if (summary.hasDeadline) l10n.calendarDeadline,
       l10n.a11yDayItems(summary.markers.length),
     ].join(', ');
+    final fill = isToday ? t.brand : (inMonth ? heat : Colors.transparent);
     return Semantics(
       button: true,
       label: label,
@@ -53,13 +52,8 @@ class MonthCell extends StatelessWidget {
       child: Opacity(
         opacity: inMonth ? 1 : 0.4,
         child: Material(
-          color: inMonth ? heat : Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: radius,
-            side: isToday
-                ? BorderSide(color: t.brand, width: 2)
-                : BorderSide.none,
-          ),
+          color: fill,
+          borderRadius: BorderRadius.circular(6),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             key: ValueKey('month-day-${date.toIso()}'),
@@ -70,29 +64,29 @@ class MonthCell extends StatelessWidget {
                   alignment: const Alignment(0, -0.55),
                   child: Text(
                     '${date.day}',
-                    style: text.labelLarge?.copyWith(
-                      color: isToday ? t.brand : (inMonth ? t.ink : t.inkMuted),
-                      fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
+                    style: SelaType.time(
+                      16,
+                      color: isToday
+                          ? t.onBrand
+                          : (inMonth ? t.ink : t.inkMuted),
                     ),
                   ),
                 ),
                 if (summary.hasDeadline)
                   Positioned(
-                    top: 4,
-                    right: 4,
+                    top: 0,
+                    right: 0,
                     child: Container(
                       key: ValueKey('deadline-${date.toIso()}'),
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: t.danger,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
+                      width: 8,
+                      height: 8,
+                      // Red would vanish on today's solid fill.
+                      color: isToday ? t.onBrand : t.danger,
                     ),
                   ),
                 Align(
                   alignment: const Alignment(0, 0.65),
-                  child: _Dots(summary: summary),
+                  child: _Dots(summary: summary, onToday: isToday),
                 ),
               ],
             ),
@@ -104,9 +98,10 @@ class MonthCell extends StatelessWidget {
 }
 
 class _Dots extends StatelessWidget {
-  const _Dots({required this.summary});
+  const _Dots({required this.summary, required this.onToday});
 
   final DaySummary summary;
+  final bool onToday;
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +109,9 @@ class _Dots extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     Color colorOf(DayMarker m) => switch (m.kind) {
       DayMarkerKind.course => CoursePalette.colorAt(m.colorIndex ?? 0),
-      DayMarkerKind.event => t.brand,
+      // Today is navy (light) or yellow (dark): these would vanish on it.
+      DayMarkerKind.event || DayMarkerKind.task when onToday => t.onBrand,
+      DayMarkerKind.event => t.ink,
       DayMarkerKind.task => t.sunny,
     };
     return FittedBox(
@@ -127,21 +124,17 @@ class _Dots extends StatelessWidget {
               width: 6,
               height: 6,
               margin: const EdgeInsets.symmetric(horizontal: 1),
-              decoration: BoxDecoration(
-                color: colorOf(m),
-                shape: BoxShape.circle,
-              ),
+              color: colorOf(m),
             ),
           if (summary.overflow > 0)
             Padding(
               padding: const EdgeInsets.only(left: 1),
               child: Text(
                 l10n.calendarMoreDots(summary.overflow),
-                style: TextStyle(
-                  fontSize: 9,
-                  height: 1,
-                  color: t.inkMuted,
-                  fontWeight: FontWeight.w600,
+                style: SelaType.mono(
+                  9,
+                  color: onToday ? t.onBrand : t.inkMuted,
+                  weight: FontWeight.w500,
                 ),
               ),
             ),

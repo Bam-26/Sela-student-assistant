@@ -404,6 +404,24 @@
       }
     }
   },
+  "todayChanges": "{count, plural, =1{1 change today} other{{count} changes today}}",
+  "@todayChanges": {
+    "description": "Under the date on Today: how many classes differ from the regular schedule.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "classUntil": "to {time}",
+  "@classUntil": {
+    "description": "Second line on a class ticket stub, e.g. to 13:00.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "badgeCancelled": "Cancelled",
   "badgeMoved": "Moved",
   "badgeReplacement": "Replacement",
@@ -508,7 +526,21 @@
   "calendarWeekGutter": "Wk",
   "dayNothingPlanned": "Nothing on the calendar. Enjoy the breathing room!",
   "dayDueTitle": "Due this day",
-  "inputUnderstood": "Got it! Here's what I understood:",
+  "inputUnderstood": "What I understood",
+  "previewAdd": "+ Add",
+  "previewPastToday": "{time} today has already passed",
+  "@previewPastToday": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "previewPastDay": "That day has already passed",
+  "previewFieldDue": "Due",
+  "previewFieldTime": "Time",
+  "previewFieldClass": "Class",
+  "previewFieldEstimate": "Takes",
+  "previewFieldPrice": "Price",
+  "previewFieldLink": "Link",
   "inputNotUnderstood": "I'm not quite sure what you meant, so I'll save it as a task for now.",
   "inputThinking": "Let me figure that out…",
   "inputViaAi": "AI",
@@ -611,6 +643,8 @@
       }
     }
   },
+  "suggestDoTaskLead": "How about working on",
+  "suggestSomedayLead": "Feel like trying",
   "suggestDoTask": "How about working on {title}?",
   "@suggestDoTask": {
     "placeholders": {
@@ -628,14 +662,6 @@
     }
   },
   "suggestRest": "Take a short breather.",
-  "suggestNeeds": "needs {duration} ✓",
-  "@suggestNeeds": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
   "reasonOverdue": "Overdue",
   "reasonDueToday": "Due today",
   "reasonDueTomorrow": "Due tomorrow",

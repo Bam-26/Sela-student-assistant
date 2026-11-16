@@ -49,10 +49,30 @@ flutter:
 
   assets:
     # Shown on Settings → About → Open-source licenses.
-    - assets/fonts/OFL.txt
+    - assets/fonts/OFL-Barlow.txt
+    - assets/fonts/OFL-DMMono.txt
 
   fonts:
-    - family: PlusJakartaSans
+    # Stempel type: docs/DESIGN.md.
+    - family: Barlow
       fonts:
-        # Variable font (wght 200–800); Flutter picks the weight via FontWeight.
-        - asset: assets/fonts/PlusJakartaSans.ttf
+        - asset: assets/fonts/Barlow-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Barlow-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Barlow-SemiBold.ttf
+          weight: 600
+    - family: BarlowCondensed
+      fonts:
+        - asset: assets/fonts/BarlowCondensed-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/BarlowCondensed-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/BarlowCondensed-Bold.ttf
+          weight: 700
+    - family: DMMono
+      fonts:
+        - asset: assets/fonts/DMMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/DMMono-Medium.ttf
+          weight: 500

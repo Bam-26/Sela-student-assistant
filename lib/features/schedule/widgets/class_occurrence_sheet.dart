@@ -39,9 +39,13 @@ class ClassOccurrenceSheet extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ListTile(
-            leading: CircleAvatar(
-              radius: 8,
-              backgroundColor: CoursePalette.colorAt(o.course.colorIndex),
+            leading: Container(
+              width: 16,
+              height: 16,
+              decoration: BoxDecoration(
+                color: CoursePalette.colorAt(o.course.colorIndex),
+                borderRadius: BorderRadius.circular(SelaRadii.pill),
+              ),
             ),
             title: Text(
               '${o.course.code} · ${o.course.title}',

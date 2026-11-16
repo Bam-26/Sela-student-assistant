@@ -36,8 +36,10 @@ Future<bool> _initFirebase() async {
   }
 }
 
-/// The bundled Plus Jakarta Sans font's OFL, for the licenses page.
+/// The bundled fonts' OFL texts, for the licenses page.
 Stream<LicenseEntry> _fontLicense() async* {
-  final text = await rootBundle.loadString('assets/fonts/OFL.txt');
-  yield LicenseEntryWithLineBreaks(['Plus Jakarta Sans'], text);
+  final barlow = await rootBundle.loadString('assets/fonts/OFL-Barlow.txt');
+  yield LicenseEntryWithLineBreaks(['Barlow', 'Barlow Condensed'], barlow);
+  final mono = await rootBundle.loadString('assets/fonts/OFL-DMMono.txt');
+  yield LicenseEntryWithLineBreaks(['DM Mono'], mono);
 }

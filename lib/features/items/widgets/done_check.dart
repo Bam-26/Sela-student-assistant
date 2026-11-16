@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/course_palette.dart';
 import '../../../core/theme/tokens.dart';
 
-/// A round task checkbox (44 px tap target). Turning it done plays a small
+/// A square task checkbox (44 px tap target). Turning it done plays a small
 /// dot burst (≤ 400 ms), skipped when the platform asks to reduce motion.
 class DoneCheck extends StatefulWidget {
   const DoneCheck({
@@ -67,7 +67,7 @@ class _DoneCheckState extends State<DoneCheck>
                 width: 22,
                 height: 22,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
+                  borderRadius: BorderRadius.circular(5),
                   color: widget.done ? t.success : Colors.transparent,
                   border: Border.all(
                     color: widget.done ? t.success : t.inkMuted,
@@ -75,7 +75,11 @@ class _DoneCheckState extends State<DoneCheck>
                   ),
                 ),
                 child: widget.done
-                    ? const Icon(Icons.check, size: 14, color: Colors.white)
+                    ? Icon(
+                        Icons.check,
+                        size: 14,
+                        color: CoursePalette.onColor(t.success),
+                      )
                     : null,
               ),
             ),

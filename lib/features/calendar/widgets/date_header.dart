@@ -7,7 +7,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/sela_mascot.dart';
 import '../../../domain/entities/time_types.dart';
 
-/// Today-style header for any date: a small muted line, the big date,
+/// Today-style header for any date: the year, the big date,
 /// "Week N · Mon" (or the full weekday outside teaching weeks), the mascot.
 class DateHeader extends StatelessWidget {
   const DateHeader({
@@ -29,37 +29,39 @@ class DateHeader extends StatelessWidget {
     final t = SelaTokens.of(context);
     final w = week;
     final dt = date.toDateTime();
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: SelaSpacing.sm),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  DateFormat.y(locale).format(dt),
-                  style: text.titleMedium?.copyWith(color: t.inkMuted),
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                DateFormat.y(locale).format(dt),
+                style: SelaType.mono(13, color: t.inkMuted),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                DateFormat.MMMMd(locale).format(dt),
+                key: const ValueKey('dayHeaderDate'),
+                style: text.displaySmall,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                w == null
+                    ? Fmt.weekday(context, date.weekday, short: false)
+                    : l10n.weekLabel(w, Fmt.weekday(context, date.weekday)),
+                style: SelaType.display(
+                  18,
+                  color: t.inkMuted,
+                  weight: FontWeight.w600,
+                  tracking: 1,
                 ),
-                const SizedBox(height: SelaSpacing.xs),
-                Text(
-                  DateFormat.MMMMd(locale).format(dt),
-                  key: const ValueKey('dayHeaderDate'),
-                  style: text.displaySmall,
-                ),
-                const SizedBox(height: SelaSpacing.xs),
-                Text(
-                  w == null
-                      ? Fmt.weekday(context, date.weekday, short: false)
-                      : l10n.weekLabel(w, Fmt.weekday(context, date.weekday)),
-                  style: text.labelLarge?.copyWith(color: t.brand),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-          SelaMascot(mood: mood, size: SelaMascotSize.card),
-        ],
-      ),
+        ),
+        SelaMascot(mood: mood, size: SelaMascotSize.card),
+      ],
     );
   }
 }

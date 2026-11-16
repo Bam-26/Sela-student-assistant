@@ -604,6 +604,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String todayChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes today',
+      one: '1 change today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String classUntil(String time) {
+    return 'to $time';
+  }
+
+  @override
   String get badgeCancelled => 'Cancelled';
 
   @override
@@ -803,7 +819,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dayDueTitle => 'Due this day';
 
   @override
-  String get inputUnderstood => 'Got it! Here\'s what I understood:';
+  String get inputUnderstood => 'What I understood';
+
+  @override
+  String get previewAdd => '+ Add';
+
+  @override
+  String previewPastToday(String time) {
+    return '$time today has already passed';
+  }
+
+  @override
+  String get previewPastDay => 'That day has already passed';
+
+  @override
+  String get previewFieldDue => 'Due';
+
+  @override
+  String get previewFieldTime => 'Time';
+
+  @override
+  String get previewFieldClass => 'Class';
+
+  @override
+  String get previewFieldEstimate => 'Takes';
+
+  @override
+  String get previewFieldPrice => 'Price';
+
+  @override
+  String get previewFieldLink => 'Link';
 
   @override
   String get inputNotUnderstood =>
@@ -965,6 +1010,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get suggestDoTaskLead => 'How about working on';
+
+  @override
+  String get suggestSomedayLead => 'Feel like trying';
+
+  @override
   String suggestDoTask(String title) {
     return 'How about working on $title?';
   }
@@ -976,11 +1027,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get suggestRest => 'Take a short breather.';
-
-  @override
-  String suggestNeeds(String duration) {
-    return 'needs $duration ✓';
-  }
 
   @override
   String get reasonOverdue => 'Overdue';

@@ -83,8 +83,8 @@ class _MonthPage extends ConsumerWidget {
     final today = ref.watch(todayProvider);
     final t = SelaTokens.of(context);
     final l10n = AppLocalizations.of(context);
-    final labelStyle = Theme.of(context).textTheme.labelSmall
-        ?.copyWith(color: t.inkMuted);
+    final labelStyle = SelaType.mono(10, color: t.inkMuted);
+    final weekdayStyle = SelaType.display(13, color: t.inkMuted, tracking: 0.8);
     if (source == null) {
       return sourceAsync.hasError
           ? ErrorState(onRetry: () => retryScheduleSource(ref))
@@ -129,7 +129,7 @@ class _MonthPage extends ConsumerWidget {
                   child: Text(
                     Fmt.weekday(context, d),
                     textAlign: TextAlign.center,
-                    style: labelStyle,
+                    style: weekdayStyle,
                   ),
                 ),
             ],

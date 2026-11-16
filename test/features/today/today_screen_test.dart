@@ -24,6 +24,11 @@ Future<void> settle(WidgetTester tester) async {
 Finder inTimeline(Finder f) =>
     find.descendant(of: find.byType(DayTimeline), matching: f);
 
+/// Only matches in the scrolling page, not the Sela card (which repeats
+/// the task's title).
+Finder onPage(Finder f) =>
+    find.descendant(of: find.byType(SingleChildScrollView), matching: f);
+
 void useTallScreen(WidgetTester tester) {
   tester.view.physicalSize = const Size(800, 1400);
   tester.view.devicePixelRatio = 1;
@@ -164,7 +169,7 @@ void main() {
     await settle(tester);
 
     expect(find.text('Unscheduled today'), findsOneWidget);
-    await tester.longPress(find.text('Submit form'));
+    await tester.longPress(onPage(find.text('Submit form')));
     await settle(tester);
     await tester.tap(find.text('Move to tomorrow'));
     await settle(tester);
@@ -186,7 +191,7 @@ void main() {
     await pumpSelaApp(tester, data: data);
     await settle(tester);
 
-    await tester.drag(find.text('Submit form'), const Offset(600, 0));
+    await tester.drag(onPage(find.text('Submit form')), const Offset(600, 0));
     await settle(tester);
     expect((await data.items.getById('form'))!.done, isTrue);
   });

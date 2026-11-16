@@ -8,8 +8,10 @@ import '../../../domain/engines/class_occurrence.dart';
 import '../../../domain/engines/timeline_builder.dart';
 import '../../../domain/entities/item.dart';
 
-/// A compact block in the week grid: tint fill, 4 px bar in the course (or
-/// type) color, a bold label and the time. Text clips when the block is short.
+/// A compact block in the week grid, printed solid in the course (or type)
+/// color with the code and time. A changed class gets a red edge; one that
+/// no longer happens here turns white and is struck through. Text clips when
+/// the block is short.
 class WeekBlock extends StatelessWidget {
   const WeekBlock({
     super.key,
@@ -33,7 +35,8 @@ class WeekBlock extends StatelessWidget {
       TimelineEntryKind.classOccurrence => CoursePalette.colorAt(
         o!.course.colorIndex,
       ),
-      TimelineEntryKind.event => t.brand,
+      // Navy in light, near-white in dark: apart from tasks either way.
+      TimelineEntryKind.event => t.ink,
       _ => t.sunny,
     };
     final struck =
@@ -41,13 +44,16 @@ class WeekBlock extends StatelessWidget {
             (o.status == OccurrenceStatus.cancelled ||
                 o.status == OccurrenceStatus.movedAway)) ||
         (item != null && item.type == ItemType.task && item.done);
+    final changed = o != null && o.status != OccurrenceStatus.normal;
+    final fill = struck ? t.surface : color;
+    final on = struck ? t.inkMuted : CoursePalette.onColor(fill);
     final label = o != null ? o.course.code : item?.title ?? '';
     final detail = [
       Fmt.timeRange(e.startMinutes, e.endMinutes),
       ?o?.venue,
     ].join(' · ');
     final decoration = struck ? TextDecoration.lineThrough : null;
-    // Strike-through and fading are silent, so the status is spoken too.
+    // Strike-through and color are silent, so the status is spoken too.
     final l10n = AppLocalizations.of(context);
     final status = switch (o?.status) {
       OccurrenceStatus.cancelled => l10n.badgeCancelled,
@@ -68,50 +74,45 @@ class WeekBlock extends StatelessWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       excludeSemantics: true,
-      child: Opacity(
-        opacity: struck ? 0.55 : 1,
-        child: Material(
-          color: CoursePalette.tint(color, background: t.surface),
-          borderRadius: BorderRadius.circular(10),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            onLongPress: onLongPress,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Container(width: 4, color: color),
-                Expanded(
-                  child: ClipRect(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 3, 2, 2),
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: label,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                decoration: decoration,
-                              ),
-                            ),
-                            TextSpan(
-                              text: '\n$detail',
-                              style: TextStyle(
-                                color: t.inkMuted,
-                                decoration: decoration,
-                              ),
-                            ),
-                          ],
-                        ),
-                        overflow: TextOverflow.fade,
-                        softWrap: true,
-                        style: text.labelSmall?.copyWith(color: t.ink),
+      child: Material(
+        color: fill,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(SelaRadii.pill),
+          side: changed
+              ? BorderSide(color: t.danger, width: 2)
+              : (struck ? BorderSide(color: t.line) : BorderSide.none),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          child: SizedBox.expand(
+            child: ClipRect(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, 3, 2, 2),
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: label,
+                        style: SelaType.display(
+                          14,
+                          color: on,
+                          tracking: 0.2,
+                          height: 1.1,
+                        ).copyWith(decoration: decoration),
                       ),
-                    ),
+                      TextSpan(
+                        text: '\n$detail',
+                        style: TextStyle(decoration: decoration),
+                      ),
+                    ],
                   ),
+                  overflow: TextOverflow.fade,
+                  softWrap: true,
+                  style: text.labelSmall?.copyWith(color: on),
                 ),
-              ],
+              ),
             ),
           ),
         ),

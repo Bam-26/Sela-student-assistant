@@ -131,14 +131,17 @@ class _DayColumn extends ConsumerWidget {
               key: ValueKey('week-empty-${date.toIso()}'),
               behavior: HitTestBehavior.opaque,
               onTapUp: (d) => _addAt(context, d.localPosition.dy),
+              // The grid is drawn over the column's paper.
               child: CustomPaint(
-                painter: WeekGridPainter(
+                foregroundPainter: WeekGridPainter(
                   line: t.line,
                   hourHeight: weekHourHeight,
                 ),
-                child: isToday
-                    ? ColoredBox(color: t.brandSoft.withValues(alpha: 0.4))
-                    : const SizedBox.expand(),
+                child: ColoredBox(
+                  color: isToday
+                      ? t.brandSoft.withValues(alpha: 0.55)
+                      : t.surface.withValues(alpha: 0.4),
+                ),
               ),
             ),
           ),
@@ -154,14 +157,7 @@ class _DayColumn extends ConsumerWidget {
                 child: Row(
                   key: const ValueKey('weekNowLine'),
                   children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: t.danger,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
+                    Container(width: 8, height: 8, color: t.danger),
                     Expanded(child: Container(height: 2, color: t.danger)),
                   ],
                 ),

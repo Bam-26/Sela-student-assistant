@@ -46,8 +46,12 @@ class SettingsScreen extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(0, SelaSpacing.xl, 0, SelaSpacing.sm),
       child: Text(
         title,
-        style: Theme.of(context).textTheme.labelLarge
-            ?.copyWith(color: t.inkMuted),
+        style: SelaType.display(
+          18,
+          color: t.inkMuted,
+          weight: FontWeight.w600,
+          tracking: 0.8,
+        ),
       ),
     );
 

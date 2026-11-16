@@ -82,8 +82,10 @@ void main() {
 
     expect(find.byKey(const ValueKey('selaCard')), findsOneWidget);
     expect(cardText('Free 09:00–11:00 · 2h'), findsOneWidget);
-    expect(cardText('How about working on FYP paper?'), findsOneWidget);
-    expect(cardText('needs 1h ✓'), findsOneWidget);
+    expect(cardText('How about working on'), findsOneWidget);
+    expect(cardText('FYP paper'), findsOneWidget);
+    // The "needs 1h" line was dropped on 2026-11-06.
+    expect(find.byKey(const ValueKey('selaCardNeeds')), findsNothing);
     expect(cardText('Due tomorrow'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('selaCardPut')));
@@ -96,7 +98,7 @@ void main() {
     expect(fb.single.action, SuggestionAction.accepted);
     expect(fb.single.itemId, 'p');
     // The card advances to the next suggestion in the remaining gap.
-    expect(cardText('How about working on Email lecturer?'), findsOneWidget);
+    expect(cardText('Email lecturer'), findsOneWidget);
     expect(cardText('Free 10:00–11:00 · 1h'), findsOneWidget);
   });
 
@@ -110,14 +112,14 @@ void main() {
     await pumpSelaApp(tester, clock: clock, data: d);
     await settle(tester);
 
-    expect(cardText('How about working on Email lecturer?'), findsOneWidget);
+    expect(cardText('Email lecturer'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('selaCardNext')));
     await settle(tester);
-    expect(cardText('How about working on Read notes?'), findsOneWidget);
+    expect(cardText('Read notes'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('selaCardDismiss')));
     await settle(tester);
-    expect(cardText('How about working on Read notes?'), findsNothing);
+    expect(cardText('Read notes'), findsNothing);
     expect(
       (await d.feedback.getForDate(monday)).single.action,
       SuggestionAction.dismissed,
@@ -142,9 +144,8 @@ void main() {
     await d.items.save(item('p', 'Term paper', estimate: 30));
     await pumpSelaApp(tester, clock: clock, data: d);
     await settle(tester);
-    // 09:00–11:00 fits; with Put it here it needs the whole 2h.
-    expect(cardText('How about working on Term paper?'), findsOneWidget);
-    expect(cardText('needs 2h ✓'), findsOneWidget);
+    // 09:00–11:00 fits.
+    expect(cardText('Term paper'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('selaCardLater')));
     await settle(tester);
     // Only 22:00–23:00 is left: too short for the rule → nothing to suggest.

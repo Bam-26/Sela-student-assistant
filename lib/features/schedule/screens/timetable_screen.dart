@@ -10,6 +10,7 @@ import '../../../core/theme/course_palette.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/editor_sheet.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/stempel.dart';
 import '../../../domain/engines/week_list.dart';
 import '../../../domain/entities/course.dart';
 import '../../../domain/entities/semester.dart';
@@ -75,29 +76,44 @@ class TimetableScreen extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: SelaSpacing.sm),
-            Card(
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                children: [
-                  for (final c in courses)
-                    ListTile(
-                      leading: CircleAvatar(
-                        radius: 8,
-                        backgroundColor: CoursePalette.colorAt(c.colorIndex),
-                      ),
-                      minLeadingWidth: 16,
-                      title: Text('${c.code} · ${c.title}'),
-                      subtitle: Text(
-                        l10n.courseSessionsCount(
-                          sessions.where((s) => s.courseId == c.id).length,
+            for (final c in courses)
+              Padding(
+                padding: const EdgeInsets.only(bottom: SelaSpacing.sm),
+                child: Ticket(
+                  fill: SelaTokens.of(context).surface,
+                  stubColor: CoursePalette.colorAt(c.colorIndex),
+                  stubWidth: 20,
+                  stub: const SizedBox.shrink(),
+                  onTap: () => context.push(AppRoutes.course(c.id)),
+                  body: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${c.code} · ${c.title}',
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
+                            Text(
+                              l10n.courseSessionsCount(
+                                sessions
+                                    .where((s) => s.courseId == c.id)
+                                    .length,
+                              ),
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
                         ),
                       ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push(AppRoutes.course(c.id)),
-                    ),
-                ],
+                      Icon(
+                        Icons.chevron_right,
+                        color: SelaTokens.of(context).inkMuted,
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
           ],
         ],
       ),

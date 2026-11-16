@@ -597,6 +597,16 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String todayChanges(int count) {
+    return '$count perubahan hari ini';
+  }
+
+  @override
+  String classUntil(String time) {
+    return 's/d $time';
+  }
+
+  @override
   String get badgeCancelled => 'Batal';
 
   @override
@@ -795,7 +805,36 @@ class AppLocalizationsId extends AppLocalizations {
   String get dayDueTitle => 'Tenggat hari ini';
 
   @override
-  String get inputUnderstood => 'Sela menangkap:';
+  String get inputUnderstood => 'Yang Sela tangkap';
+
+  @override
+  String get previewAdd => '+ Tambah';
+
+  @override
+  String previewPastToday(String time) {
+    return '$time hari ini sudah lewat';
+  }
+
+  @override
+  String get previewPastDay => 'Hari itu sudah lewat';
+
+  @override
+  String get previewFieldDue => 'Tenggat';
+
+  @override
+  String get previewFieldTime => 'Jam';
+
+  @override
+  String get previewFieldClass => 'Kelas';
+
+  @override
+  String get previewFieldEstimate => 'Butuh';
+
+  @override
+  String get previewFieldPrice => 'Harga';
+
+  @override
+  String get previewFieldLink => 'Tautan';
 
   @override
   String get inputNotUnderstood =>
@@ -956,6 +995,12 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get suggestDoTaskLead => 'Gimana kalau cicil';
+
+  @override
+  String get suggestSomedayLead => 'Mau coba';
+
+  @override
   String suggestDoTask(String title) {
     return 'Cicil $title?';
   }
@@ -967,11 +1012,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get suggestRest => 'Tarik napas sebentar.';
-
-  @override
-  String suggestNeeds(String duration) {
-    return 'butuh $duration ✓';
-  }
 
   @override
   String get reasonOverdue => 'Lewat tenggat';

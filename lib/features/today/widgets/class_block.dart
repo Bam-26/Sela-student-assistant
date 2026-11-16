@@ -2,109 +2,167 @@ import 'package:flutter/material.dart';
 
 import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/course_palette.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/stempel.dart';
 import '../../../domain/engines/class_occurrence.dart';
 import '../../../domain/entities/time_types.dart';
 import 'timeline_blocks.dart';
 
-/// A class occurrence: code · title, time · venue, and a badge for
-/// cancelled / moved / room-changed / replacement classes. Its course color
-/// is on the route line beside it.
+/// A class occurrence as a ticket in its course color: times on the stub,
+/// code · title and venue on the body, and a stamp when the class is
+/// cancelled, moved, in another room or a replacement. A class that no longer
+/// happens here turns grey and is struck through. [big] marks the next class.
 class ClassBlock extends StatelessWidget {
-  const ClassBlock({super.key, required this.occurrence, this.onTap});
+  const ClassBlock({
+    super.key,
+    required this.occurrence,
+    this.onTap,
+    this.big = false,
+  });
 
   final ClassOccurrence occurrence;
   final VoidCallback? onTap;
+  final bool big;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = SelaTokens.of(context);
-    final text = Theme.of(context).textTheme;
     final o = occurrence;
     final struck =
         o.status == OccurrenceStatus.cancelled ||
         o.status == OccurrenceStatus.movedAway;
+    final fill = struck
+        ? t.surfaceAlt
+        : CoursePalette.colorAt(o.course.colorIndex);
+    final on = struck ? t.inkMuted : CoursePalette.onColor(fill);
     final badge = classStatusBadge(l10n, t, o);
-    final detail = classStatusDetail(context, l10n, o);
-    return RouteStop(
+    // A room change shows the old room struck out before the new one.
+    final oldVenue = o.status == OccurrenceStatus.venueChanged
+        ? o.originalVenue
+        : null;
+    final detail = oldVenue != null
+        ? null
+        : classStatusDetail(context, l10n, o);
+    final small = TextStyle(
+      fontSize: big ? 15 : 13,
+      fontWeight: FontWeight.w500,
+      color: on,
+      height: 1.2,
+    );
+    return Ticket(
       key: ValueKey(
         'class-${o.course.code}-${o.startMinutes}-${o.status.name}',
       ),
+      fill: fill,
+      tearColor: on.withValues(alpha: 0.55),
+      stubWidth: big ? 78 : 68,
+      minHeight: big ? 116 : 68,
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      stub: TicketTime(
+        time: MinutesOfDay.format(o.startMinutes),
+        detail: l10n.classUntil(MinutesOfDay.format(o.endMinutes)),
+        color: on,
+        size: big ? 28 : 22,
+        struck: struck,
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          // One Text, so "SWE403 · Data Mining" still reads as written: the
+          // code printed big, the title small after it.
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: o.course.code,
+                  style: SelaType.display(
+                    big ? 32 : 23,
+                    color: on,
+                    height: 1.05,
+                  ),
+                ),
+                TextSpan(text: ' · ${o.course.title}'),
+              ],
+            ),
+            maxLines: big ? 3 : 2,
+            overflow: TextOverflow.ellipsis,
+            style: struckStyle(small, struck, on),
+          ),
+          SizedBox(height: big ? SelaSpacing.sm : 2),
+          // Venue on the left, the stamp thumped into the corner.
           Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Expanded(
-                child: Text(
-                  '${o.course.code} · ${o.course.title}',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      if (oldVenue != null)
+                        TextSpan(
+                          text: '$oldVenue  ',
+                          style: small.copyWith(
+                            decoration: TextDecoration.lineThrough,
+                            color: on.withValues(alpha: 0.75),
+                          ),
+                        ),
+                      TextSpan(text: o.venue ?? l10n.venueTbc),
+                    ],
+                  ),
                   style: struckStyle(
-                    text.titleSmall?.copyWith(
-                      color: t.ink,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    big
+                        ? SelaType.time(24, color: on)
+                        : TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: on,
+                          ),
                     struck,
-                    t.inkMuted,
+                    on,
                   ),
                 ),
               ),
               if (badge != null) ...[
-                const SizedBox(width: SelaSpacing.sm),
+                const SizedBox(width: SelaSpacing.xs),
                 badge,
               ],
             ],
           ),
-          const SizedBox(height: 2),
-          Text(
-            '${Fmt.timeRange(o.startMinutes, o.endMinutes)} · '
-            '${o.venue ?? l10n.venueTbc}',
-            style: struckStyle(
-              text.bodySmall?.copyWith(color: t.inkMuted),
-              struck,
-              t.inkMuted,
-            ),
-          ),
           if (detail != null)
-            Text(
-              detail,
-              style: text.bodySmall?.copyWith(
-                color: t.ink,
-                fontWeight: FontWeight.w600,
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                detail,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: on,
+                ),
               ),
             ),
         ],
       ),
     );
   }
-
 }
 
-/// The badge of a cancelled / moved / room-changed / replacement class.
+/// The stamp of a cancelled / moved / room-changed / replacement class.
 Widget? classStatusBadge(
   AppLocalizations l10n,
   SelaTokens t,
   ClassOccurrence occurrence,
 ) => switch (occurrence.status) {
   OccurrenceStatus.normal => null,
-  OccurrenceStatus.cancelled => StatusBadge(
-    label: l10n.badgeCancelled,
-    color: t.danger,
-  ),
-  OccurrenceStatus.movedAway || OccurrenceStatus.movedHere => StatusBadge(
-    label: l10n.badgeMoved,
-    color: t.warning,
-  ),
-  OccurrenceStatus.venueChanged => StatusBadge(
-    label: l10n.badgeRoomChanged,
-    color: t.warning,
-  ),
+  OccurrenceStatus.cancelled => StatusBadge(label: l10n.badgeCancelled),
+  OccurrenceStatus.movedAway ||
+  OccurrenceStatus.movedHere => StatusBadge(label: l10n.badgeMoved),
+  OccurrenceStatus.venueChanged => StatusBadge(label: l10n.badgeRoomChanged),
   OccurrenceStatus.extra => StatusBadge(
     label: l10n.badgeReplacement,
-    color: t.brand,
+    color: SelaStamp.ink,
+    angle: 0.05,
   ),
 };
 

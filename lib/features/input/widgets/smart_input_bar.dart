@@ -236,24 +236,19 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar>
     final r = _result;
     final itemType = r == null ? null : _itemTypeOf(r.type);
     final screen = MediaQuery.sizeOf(context).height;
-    final keyboard = View.of(context).viewInsets.bottom /
-        View.of(context).devicePixelRatio;
+    final keyboard =
+        View.of(context).viewInsets.bottom / View.of(context).devicePixelRatio;
     // The bar's own taps (send, chips, Save) keep the keyboard open.
     return TextFieldTapRegion(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          SelaSpacing.lg,
-          SelaSpacing.sm,
-          SelaSpacing.lg,
-          SelaSpacing.md,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (r != null) ...[
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (r != null)
+            Padding(
+              padding: const EdgeInsets.all(SelaSpacing.sm),
               // Scrolls instead of overflowing when the keyboard leaves
               // little room.
-              ConstrainedBox(
+              child: ConstrainedBox(
                 constraints: BoxConstraints(
                   maxHeight: math.max(120, (screen - keyboard) * 0.5),
                 ),
@@ -266,6 +261,7 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar>
                     mood: _busy || _saving ? SelaMood.thinking : widget.mood,
                     busy: _busy || _saving,
                     currency: currency,
+                    now: ref.read(clockProvider).now(),
                     problem: _problem,
                     notUnderstood:
                         isNotUnderstood(r) && (_submitted || !aiUsable),
@@ -283,27 +279,44 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar>
                   ),
                 ),
               ),
-              const SizedBox(height: SelaSpacing.sm),
-            ],
-            Row(
-              children: [
-                Expanded(child: _field(t, l10n)),
-                const SizedBox(width: SelaSpacing.sm),
-                IconButton.filled(
-                  key: const ValueKey('addButton'),
-                  tooltip: l10n.actionAdd,
-                  iconSize: 28,
-                  constraints: const BoxConstraints.tightFor(
-                    width: 56,
-                    height: 56,
-                  ),
-                  onPressed: widget.onManualAdd,
-                  icon: const Icon(Icons.add),
-                ),
-              ],
             ),
-          ],
-        ),
+          // Flush with the navigation bar: one navy block under the page.
+          ColoredBox(
+            color: t.chrome,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                SelaSpacing.md,
+                SelaSpacing.sm,
+                SelaSpacing.md,
+                SelaSpacing.xs,
+              ),
+              child: Row(
+                children: [
+                  Expanded(child: _field(t, l10n)),
+                  const SizedBox(width: SelaSpacing.sm),
+                  IconButton.filled(
+                    key: const ValueKey('addButton'),
+                    tooltip: l10n.actionAdd,
+                    iconSize: 26,
+                    style: IconButton.styleFrom(
+                      backgroundColor: t.sunny,
+                      foregroundColor: t.chrome,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(SelaRadii.input),
+                      ),
+                    ),
+                    constraints: const BoxConstraints.tightFor(
+                      width: 52,
+                      height: 52,
+                    ),
+                    onPressed: widget.onManualAdd,
+                    icon: const Icon(Icons.add),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -316,14 +329,16 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar>
 
   Widget _field(SelaTokens t, AppLocalizations l10n) => Material(
     key: const ValueKey('inputBar'),
-    color: t.background,
-    shape: StadiumBorder(side: BorderSide(color: t.ink, width: 1.5)),
+    color: t.onChrome.withValues(alpha: 0.1),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(SelaRadii.input),
+    ),
     clipBehavior: Clip.antiAlias,
     child: SizedBox(
-      height: 56,
+      height: 52,
       child: Row(
         children: [
-          const SizedBox(width: SelaSpacing.md),
+          const SizedBox(width: SelaSpacing.sm),
           SelaMascot(
             mood: _fieldMood,
             size: SelaMascotSize.inline,
@@ -339,9 +354,11 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar>
               textCapitalization: TextCapitalization.sentences,
               onChanged: _onChanged,
               onSubmitted: (_) => _submit(),
+              style: TextStyle(color: t.onChrome, fontSize: 15),
+              cursorColor: t.sunny,
               decoration: InputDecoration(
                 hintText: l10n.inputHint,
-                hintStyle: TextStyle(color: t.inkMuted),
+                hintStyle: TextStyle(color: t.chromeMuted, fontSize: 15),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
@@ -354,9 +371,8 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar>
             key: const ValueKey('inputSend'),
             tooltip: l10n.inputSend,
             onPressed: _busy || _saving ? null : _submit,
-            icon: Icon(Icons.arrow_upward_rounded, color: t.brand),
+            icon: Icon(Icons.arrow_upward, color: t.sunny),
           ),
-          const SizedBox(width: SelaSpacing.xs),
         ],
       ),
     ),

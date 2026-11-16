@@ -1,61 +1,80 @@
-# Sela — Design direction
+# Sela — Design direction: Stempel
 
-Vibe the user asked for: **minimal, playful, colorful**. Calm layout, joyful accents.
-Not a stock Material demo, not Google Calendar. It should feel like a friendly paper planner
-that came alive.
+Chosen by the user on 2026-11-06 (Design D, branch `design/d-21st`). Sela looks like
+**transit paperwork**: tear-off tickets for each class, rubber stamps for changes, a navy bar at
+the bottom, and a till receipt for money. Bold and specific, never a stock Material demo.
 
 ## Principles
-1. **Quiet canvas, loud accents.** Warm off-white background, generous whitespace, one strong
-   color per thing (each course has its own color). Color carries meaning, never decoration only.
-2. **Rounded and soft.** Cards radius 20, chips fully rounded, timeline blocks radius 14.
-   Soft 1px borders instead of heavy shadows (one subtle shadow level allowed for floating card/input).
-3. **Type does the hierarchy.** Big friendly date header, small muted metadata.
-4. **Motion with purpose.** Items slide into the timeline when saved; suggestion card springs up;
-   checkbox done → quick confetti-ish dots burst (subtle, ≤ 400 ms). Respect reduced-motion.
-5. **Sela is present but small.** Mascot in header and on the suggestion card; never blocks content.
+1. **One ticket per thing.** A class, task, event or free gap is a ticket: a stub (start time),
+   a dashed tear line with punched notches, then the body. Classes are printed solid in their
+   course color, the code big and the title small, "to 13:00" under the start time. Tickets
+   stack in time order; the next class is printed bigger.
+2. **Changes are stamped.** Cancelled, moved, room changed and replacement get a rubber stamp:
+   the word in a thick box on a white patch, slightly askew, thumped on in 170 ms. The stamp is
+   straight at large text and has no thump with reduced motion. A class that no longer happens
+   turns grey and is struck through. A room change shows the old room struck before the new one. Today says "N changes today" in stamp red under the date.
+3. **Capitals come from the font.** Headings, times, stamps and labels use small caps from the
+   font (`SelaType.caps`, OpenType `smcp` + `c2sc`). Strings are never uppercased in code, so
+   text, tests and screen readers keep the words as written. Sela's own sentences (the
+   suggestion headline) stay in normal case.
+4. **Square-ish, flat.** Radius 10 for tickets and cards, 8 for buttons and fields, 4 for stamps
+   and chips. No shadows; dashed lines and solid fills carry the structure.
+5. **Motion with purpose.** Stamp thump, done-check burst (≤ 400 ms), sliding nav cut-out
+   (180 ms), suggestion card spring. All respect reduced motion.
+6. **Sela stays as she is.** The mascot's approved shape and faces do not change with the theme.
 
-## Tokens (light)
-- background `#FBF8F3` (warm paper), surface `#FFFFFF`, surfaceAlt `#F3EEE6`
-- ink `#1F1D2B`, inkMuted `#6B6878`, line `#E7E1D8`
-- brand (Sela) `#5B5BD6` (indigo-violet), brandSoft `#E9E8FB`
-- accent sunny `#FFB020`, success `#2BB673`, danger `#CD2B31`, warning `#F5A524`
-Dark: background `#16151D`, surface `#201F29`, surfaceAlt `#2A2934`, ink `#F2F0F7`,
-inkMuted `#A09DB0`, line `#34323F`, brand `#8B8BF0`, danger `#E5484D`.
+## Tokens
+Light: background `#DFE5EA` (cool grey-blue paper), surface `#FFFFFF`, surfaceAlt `#EEF1F3`,
+ink / brand / chrome `#14213D` (navy), inkMuted `#4A566E`, line `#B7C1CD`, brandSoft `#BCCADB`,
+sunny `#F7C548`, success `#0E7C58`, danger `#C4122F`, warning `#A84E00`.
+Dark: background `#0E1730`, surface `#1A2646`, surfaceAlt `#243256`, ink `#F1F4F9`,
+inkMuted `#AAB6CC`, line `#384872`, brand `#F7C548` with onBrand `#14213D`, brandSoft `#34466F`,
+chrome `#07102A`, success `#45D6A2`, danger `#FF7D88`, warning `#F5A524`.
+Stamps (`SelaStamp`) do not change with brightness: red `#C4122F`, ink `#14213D` on a white patch.
 
-## Course palette (8, cycle; pick text color for contrast)
+## Course palette (8, cycle)
 coral `#FF6B5B`, tangerine `#FF9F1C`, sunflower `#F7C548`, mint `#2EC4B6`,
 sky `#3A86FF`, grape `#8338EC`, bubblegum `#FF5DA2`, lime `#8AC926`.
-Blocks use a 14% tint of the color as fill + a 4px left bar in the full color + dark-ink text.
+Tickets and week blocks use the full color as fill, with text from `CoursePalette.onColor`.
 
 ## Typography
-Bundle **Plus Jakarta Sans** (OFL, by an Indonesian type foundry — a nice story for the portfolio)
-in `assets/fonts/` (Regular 400, Medium 500, SemiBold 600, Bold 700). Source:
-`https://github.com/google/fonts/tree/main/ofl/plusjakartasans` (variable TTF is fine).
-If the download fails, use the platform default font and log it in DECISIONS.
-Scale: display 32/700 (date header), title 20/600, body 15/400, label 13/500, caption 12/400.
+Bundled, OFL (`assets/fonts/`, licenses registered in `main.dart`):
+- **Barlow Condensed** 500/600/700 — dates, headings, times, course codes, stamps, buttons, nav.
+- **Barlow** 400/500/600 — reading text.
+- **DM Mono** 400/500 — week numbers, the hour gutter, money.
+Scale: displaySmall 46 (date), headlineMedium 40, headlineSmall 34, titleLarge 29,
+titleMedium 22 (all condensed caps), titleSmall 15/600, body 15–16, label 12–14.
+
+## Shared pieces (`lib/core/widgets/stempel.dart`)
+`Ticket`, `TicketBorder`, `TicketTime`, `StampLabel`, `PerforationPainter`, `DashedLine`,
+`ReceiptPaper`. The stub width grows with the text scale. Do not put a `LayoutBuilder` inside a
+`Ticket` (it measures its height with `IntrinsicHeight`).
 
 ## Sela the mascot
-Drawn in code (`CustomPainter`), no image assets: a soft rounded "blob" (squircle) with two oval
-eyes and a small smile, slight idle bob animation (2 s loop, 2 px). Moods by time:
-- morning (05–11): sunny `#FFB020`, eyes open wide
-- day (11–17): brand indigo, normal
-- focus (when a suggestion is shown): mint `#2EC4B6`, determined eyebrows
-- night (17–05): grape `#8338EC`, sleepy half-closed eyes
+Unchanged and drawn in code: a soft squircle with a highlight, two eyes and a mouth, an idle bob.
+Moods: morning, day, focus, night, cheerful, surprised, thinking, wink, shy, sad, sleepy.
 Sizes: 28 (inline), 44 (card), 96 (onboarding).
 
 ## Voice (Sela speaks)
-Short, warm, slightly playful, never cringe, never guilt-tripping. Uses the user's name sometimes.
-EN examples: "Morning, Gartt! 3 classes today — one moved to B2." / "You've got 2 free hours. FYP report?"
-ID examples: "Pagi, Gartt! Hari ini 3 kelas — satu pindah ke B2." / "Ada 2 jam kosong nih. Cicil laporan FYP?"
+Short, warm, slightly playful, never guilt-tripping. Uses the user's name sometimes. The app's
+copy is English (see DECISIONS 2026-11-03).
+Examples: "Morning, Gartt! 3 classes today — one moved to B2." / "You've got 2 free hours. FYP report?"
 Empty states have a mascot + one line + one action.
 
-## Key screens (layout notes)
-- **Today**: header (date big, "Week 6 · Mon", mascot right) → timeline (left: times in a narrow
-  column; right: blocks) → "Due soon" chips row → floating Sela card → input bar (pill, 56 px,
-  mascot icon on left, send arrow on right).
-- **Week view**: sticky day header row with circular date badges (today filled brand), time
-  gutter 44 px, 15-min snapping grid lines very faint, blocks with course tint.
-- **Month view**: rounded day cells, dots for items, heat tint = surfaceAlt→brandSoft by busy hours,
-  today ring, week numbers in a muted left column.
-- **Bottom nav**: 5 tabs (Today, Calendar, Wishlist, Money, More) with outline icons, active tab gets
-  a brandSoft pill behind the icon.
+## Key screens
+- **Today**: greeting, big date, "Week 6 · Mon" in condensed caps, the changes line, then the
+  ticket stack with a red dashed now-line. Free gaps are dashed, unprinted tickets. The Sela card
+  has its stub on top: mascot, "How about working on" and a reason stamp, a
+  tear line across, then the task title big at full width and the free slot (no "needs 30m"). The parse preview ("What I understood")
+  is a boarding pass: navy header, a straight type stamp over the big title, fields in rows of three
+  (label + value, "+ Add" when empty, each opens its picker), "!" warning lines, a notched tear line,
+  then a grey stub with Edit | Save at equal width. The typed text is not repeated (it is in the input). The input bar sits on a navy strip flush with the nav.
+- **Week view**: condensed weekday names, today's date in a solid navy (dark: yellow) box, a
+  DM Mono hour gutter, solid course blocks; changed classes get a red edge.
+- **Month view**: square-ish cells with a heat tint (surface → brandSoft), today printed solid,
+  a deadline corner mark, square item marks, week numbers in DM Mono.
+- **Money**: a till receipt with a torn edge: today's total big in DM Mono, week and month as
+  receipt lines, income, then spending by category with flat bars. Day lists below.
+- **More / Timetable**: entries and courses as tickets with a colored stub.
+- **Bottom nav**: navy bar, 5 tabs (Today, Calendar, Wishlist, Money, More). The active tab is
+  cut out of the bar in the page's own color and slides between tabs.

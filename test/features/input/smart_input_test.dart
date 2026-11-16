@@ -59,19 +59,12 @@ void main() {
 
     await type(tester, 'meeting 10-12 sabtu @library');
     expect(card, findsOneWidget);
-    expect(find.text("Got it! Here's what I understood:"), findsOneWidget);
+    expect(find.text('What I understood'), findsOneWidget);
     expect(find.byKey(const ValueKey('chip-type')), findsOneWidget);
     expect(find.text('Event'), findsWidgets);
     expect(find.text('10:00–12:00'), findsOneWidget);
     expect(find.text('library'), findsOneWidget);
     expect(find.text('Sat, Oct 24'), findsOneWidget);
-    // The recognised words are highlighted.
-    final text = tester.widget<Text>(find.byKey(const ValueKey('previewText')));
-    final highlighted = [
-      for (final s in (text.textSpan! as TextSpan).children!.cast<TextSpan>())
-        if (s.style?.backgroundColor != null) s.text,
-    ];
-    expect(highlighted, ['10-12', 'sabtu', 'library']);
 
     await tester.tap(find.byKey(const ValueKey('previewSave')));
     await settle(tester);
@@ -84,6 +77,18 @@ void main() {
     expect(saved.source, ItemSource.parser);
     expect(card, findsNothing);
     expect(find.text('Saved · Event'), findsOneWidget);
+  });
+
+  testWidgets('a time that already passed today is flagged', (tester) async {
+    useTallScreen(tester);
+    final data = FakeData(settings: const AppSettings(onboardingDone: true));
+    await pumpSelaApp(tester, data: data, clock: clock());
+    await settle(tester);
+
+    await type(tester, 'rapat hima hari ini 08:00');
+    expect(find.text('08:00 today has already passed'), findsOneWidget);
+    await type(tester, 'rapat hima hari ini 15:00');
+    expect(find.byKey(const ValueKey('previewPast')), findsNothing);
   });
 
   testWidgets('an expense goes to the money repository', (tester) async {

@@ -19,7 +19,7 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: SelaSpacing.xl, bottom: SelaSpacing.sm),
+    padding: const EdgeInsets.only(top: SelaSpacing.lg, bottom: SelaSpacing.sm),
     child: Text(text, style: Theme.of(context).textTheme.titleMedium),
   );
 }
@@ -57,8 +57,13 @@ class DueSoonRow extends ConsumerWidget {
           final color = overdue ? t.danger : t.brand;
           return Material(
             key: ValueKey('due-${item.id}'),
-            color: overdue ? t.danger.withValues(alpha: 0.12) : t.surfaceAlt,
-            shape: const StadiumBorder(),
+            color: t.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(SelaRadii.block),
+              side: overdue
+                  ? BorderSide(color: t.danger, width: 2)
+                  : BorderSide.none,
+            ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: () => showItemEditor(context, item: item),

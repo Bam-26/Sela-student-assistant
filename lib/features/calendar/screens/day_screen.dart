@@ -43,9 +43,9 @@ class DayScreen extends ConsumerWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
-          SelaSpacing.lg,
+          SelaSpacing.md,
           SelaSpacing.sm,
-          SelaSpacing.lg,
+          SelaSpacing.md,
           96,
         ),
         children: [

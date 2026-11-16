@@ -9,12 +9,11 @@ abstract final class AppTheme {
   static ThemeData dark() => _build(SelaTokens.dark, Brightness.dark);
 
   static TextTheme _textTheme(SelaTokens t) {
-    TextStyle s(
+    TextStyle body(
       double size,
       FontWeight w,
       Color c, {
       double? height,
-      double? tracking,
       List<FontFeature>? features,
     }) => TextStyle(
       fontFamily: selaFontFamily,
@@ -22,33 +21,27 @@ abstract final class AppTheme {
       fontWeight: w,
       color: c,
       height: height,
-      letterSpacing: tracking,
       fontFeatures: features,
     );
     return TextTheme(
-      displaySmall: s(
-        36,
-        FontWeight.w700,
-        t.ink,
-        height: 1.1,
-        tracking: -0.8,
-      ),
-      headlineSmall: s(24, FontWeight.w700, t.ink),
-      titleLarge: s(20, FontWeight.w600, t.ink),
-      titleMedium: s(17, FontWeight.w600, t.ink),
-      titleSmall: s(15, FontWeight.w600, t.ink),
-      bodyLarge: s(16, FontWeight.w400, t.ink, height: 1.4),
-      bodyMedium: s(15, FontWeight.w400, t.ink, height: 1.4),
-      bodySmall: s(12, FontWeight.w400, t.inkMuted),
-      labelLarge: s(14, FontWeight.w600, t.ink),
-      // Timeline times line up digit for digit.
-      labelMedium: s(
+      displaySmall: SelaType.display(46, color: t.ink, height: 1),
+      headlineMedium: SelaType.display(40, color: t.ink, height: 1.05),
+      headlineSmall: SelaType.display(34, color: t.ink, height: 1.05),
+      titleLarge: SelaType.display(29, color: t.ink, height: 1.1),
+      titleMedium: SelaType.display(22, color: t.ink, height: 1.15),
+      titleSmall: body(15, FontWeight.w600, t.ink),
+      bodyLarge: body(16, FontWeight.w400, t.ink, height: 1.4),
+      bodyMedium: body(15, FontWeight.w400, t.ink, height: 1.4),
+      bodySmall: body(13, FontWeight.w400, t.inkMuted),
+      labelLarge: body(14, FontWeight.w600, t.ink),
+      // Times line up digit for digit.
+      labelMedium: body(
         13,
         FontWeight.w500,
         t.ink,
         features: const [FontFeature.tabularFigures()],
       ),
-      labelSmall: s(12, FontWeight.w500, t.inkMuted),
+      labelSmall: body(12, FontWeight.w500, t.inkMuted),
     );
   }
 
@@ -60,11 +53,13 @@ abstract final class AppTheme {
       primaryContainer: t.brandSoft,
       onPrimaryContainer: t.ink,
       secondary: t.sunny,
-      onSecondary: const Color(0xFF1F1D2B),
+      onSecondary: SelaStamp.ink,
+      secondaryContainer: t.brandSoft,
+      onSecondaryContainer: t.ink,
       tertiary: SelaMascotColors.focus,
-      onTertiary: const Color(0xFF1F1D2B),
+      onTertiary: SelaStamp.ink,
       error: t.danger,
-      onError: Colors.white,
+      onError: t.onBrand,
       surface: t.surface,
       onSurface: t.ink,
       onSurfaceVariant: t.inkMuted,
@@ -77,10 +72,14 @@ abstract final class AppTheme {
       outlineVariant: t.line,
     );
     final text = _textTheme(t);
-    final cardShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(SelaRadii.card),
-      side: BorderSide(color: t.line),
-    );
+    final buttonText = SelaType.display(17, tracking: 0.6);
+    final corner = BorderRadius.circular(SelaRadii.block);
+    final buttonShape = RoundedRectangleBorder(borderRadius: corner);
+    OutlineInputBorder field(Color color, [double width = 1.2]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(SelaRadii.input),
+          borderSide: BorderSide(color: color, width: width),
+        );
 
     return ThemeData(
       useMaterial3: true,
@@ -89,6 +88,7 @@ abstract final class AppTheme {
       fontFamily: selaFontFamily,
       textTheme: text,
       scaffoldBackgroundColor: t.background,
+      canvasColor: t.surface,
       dividerColor: t.line,
       dividerTheme: DividerThemeData(color: t.line, thickness: 1, space: 1),
       appBarTheme: AppBarTheme(
@@ -104,12 +104,12 @@ abstract final class AppTheme {
         color: t.surface,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: cardShape,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(SelaRadii.card),
+        ),
       ),
       listTileTheme: ListTileThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(SelaRadii.block),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: corner),
         iconColor: t.inkMuted,
         titleTextStyle: text.bodyLarge,
         subtitleTextStyle: text.bodySmall,
@@ -119,95 +119,126 @@ abstract final class AppTheme {
         fillColor: t.surface,
         hintStyle: text.bodyMedium?.copyWith(color: t.inkMuted),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: SelaSpacing.xl,
-          vertical: SelaSpacing.lg,
+          horizontal: SelaSpacing.lg,
+          vertical: SelaSpacing.md,
         ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(SelaRadii.input),
-          borderSide: BorderSide(color: t.line),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(SelaRadii.input),
-          borderSide: BorderSide(color: t.line),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(SelaRadii.input),
-          borderSide: BorderSide(color: t.brand, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(SelaRadii.input),
-          borderSide: BorderSide(color: t.danger),
-        ),
+        border: field(t.line),
+        enabledBorder: field(t.line),
+        focusedBorder: field(t.brand, 2),
+        errorBorder: field(t.danger),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: t.background,
+        backgroundColor: t.surface,
         selectedColor: t.brandSoft,
         side: BorderSide(color: t.line),
-        shape: const StadiumBorder(),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(SelaRadii.pill + 2),
+        ),
         labelStyle: text.labelMedium,
-        padding: const EdgeInsets.symmetric(horizontal: SelaSpacing.sm),
+        padding: const EdgeInsets.symmetric(horizontal: SelaSpacing.xs),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: t.brand,
           foregroundColor: t.onBrand,
-          shape: const StadiumBorder(),
-          textStyle: text.labelLarge,
+          shape: buttonShape,
+          textStyle: buttonText,
           padding: const EdgeInsets.symmetric(
-            horizontal: SelaSpacing.xl,
-            vertical: SelaSpacing.md,
+            horizontal: SelaSpacing.lg,
+            vertical: SelaSpacing.sm,
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: t.ink,
-          side: BorderSide(color: t.line),
-          shape: const StadiumBorder(),
-          textStyle: text.labelLarge,
+          side: BorderSide(color: t.ink, width: 1.5),
+          shape: buttonShape,
+          textStyle: buttonText,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: t.brand,
-          shape: const StadiumBorder(),
-          textStyle: text.labelLarge,
+          foregroundColor: t.ink,
+          shape: buttonShape,
+          textStyle: buttonText,
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          shape: WidgetStatePropertyAll(buttonShape),
+          side: WidgetStatePropertyAll(BorderSide(color: t.ink, width: 1.5)),
+          textStyle: WidgetStatePropertyAll(buttonText),
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? t.brand : Colors.transparent,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? t.onBrand : t.ink,
+          ),
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: t.brand,
         foregroundColor: t.onBrand,
-        elevation: 2,
-        shape: const StadiumBorder(),
+        elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
+        shape: buttonShape,
+        extendedTextStyle: buttonText,
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: t.surface,
         surfaceTintColor: Colors.transparent,
+        dragHandleColor: t.line,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(SelaRadii.card),
+            top: Radius.circular(SelaRadii.card + 4),
           ),
         ),
       ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: t.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(SelaRadii.card),
+        ),
+        titleTextStyle: text.titleLarge,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: t.chrome,
+        contentTextStyle: text.bodyMedium?.copyWith(color: t.onChrome),
+        actionTextColor: t.sunny,
+        behavior: SnackBarBehavior.floating,
+        shape: buttonShape,
+      ),
+      // The shell paints the bar and its cut-out tab behind this.
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: t.background,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        height: 64,
-        indicatorColor: t.surfaceAlt,
-        indicatorShape: const StadiumBorder(),
+        height: 62,
+        indicatorColor: Colors.transparent,
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
-            color: states.contains(WidgetState.selected) ? t.ink : t.inkMuted,
+            size: 21,
+            color: states.contains(WidgetState.selected)
+                ? t.ink
+                : t.chromeMuted,
           ),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => text.labelSmall?.copyWith(
-            color: states.contains(WidgetState.selected) ? t.ink : t.inkMuted,
-            fontWeight: states.contains(WidgetState.selected)
-                ? FontWeight.w600
-                : FontWeight.w500,
+          (states) => TextStyle(
+            fontFamily: selaDisplayFamily,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.3,
+            fontFeatures: SelaType.caps,
+            color: states.contains(WidgetState.selected)
+                ? t.ink
+                : t.chromeMuted,
           ),
         ),
       ),

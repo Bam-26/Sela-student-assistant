@@ -82,17 +82,16 @@ class _FeatureRow extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Ink icon on a tint with a full-color ring: the palette color
-            // stays visible and the icon keeps its contrast on all 8 colors.
+            // A solid tile in the palette color; onColor keeps the icon's
+            // contrast on all 8 colors.
             Container(
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: CoursePalette.tint(color, background: t.surface),
-                border: Border.all(color: color, width: 1.5),
+                borderRadius: BorderRadius.circular(6),
+                color: color,
               ),
-              child: Icon(icon, size: 20, color: t.ink),
+              child: Icon(icon, size: 20, color: CoursePalette.onColor(color)),
             ),
             const SizedBox(width: SelaSpacing.md),
             Expanded(

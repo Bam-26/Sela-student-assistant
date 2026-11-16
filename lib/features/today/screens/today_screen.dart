@@ -20,6 +20,7 @@ import '../../input/widgets/smart_input_bar.dart';
 import '../../inspiration/widgets/inspiration_line.dart';
 import '../../items/widgets/item_editor_sheet.dart';
 import '../../suggestions/widgets/sela_card.dart';
+import '../day_changes.dart';
 import '../header_mood.dart';
 import '../providers.dart';
 import '../widgets/day_timeline.dart';
@@ -59,10 +60,10 @@ class TodayScreen extends ConsumerWidget {
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(
+                    SelaSpacing.md,
                     SelaSpacing.lg,
-                    SelaSpacing.xl,
+                    SelaSpacing.md,
                     SelaSpacing.lg,
-                    SelaSpacing.xl,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -72,7 +73,9 @@ class TodayScreen extends ConsumerWidget {
                         mood: mood,
                         week: day.value?.academicWeek,
                       ),
-                      const SizedBox(height: SelaSpacing.xl),
+                      if (day.value case final data?)
+                        _ChangesLine(count: dayChangeCount(data.entries)),
+                      const SizedBox(height: SelaSpacing.md),
                       if (day.value case final data?)
                         ..._content(context, ref, data)
                       else if (day.hasError)
@@ -151,6 +154,26 @@ class TodayScreen extends ConsumerWidget {
 /// From this hour on, Today offers "Close the day".
 const closeDayFromHour = 18;
 
+/// "2 changes today" in stamp red, the first thing under the date.
+class _ChangesLine extends StatelessWidget {
+  const _ChangesLine({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    if (count == 0) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: SelaSpacing.sm),
+      child: Text(
+        AppLocalizations.of(context).todayChanges(count),
+        key: const ValueKey('todayChanges'),
+        style: SelaType.display(21, color: SelaTokens.of(context).danger),
+      ),
+    );
+  }
+}
+
 class _Header extends ConsumerWidget {
   const _Header({required this.now, required this.mood, this.week});
 
@@ -177,18 +200,23 @@ class _Header extends ConsumerWidget {
                 greetingFor(l10n, now, name: name),
                 style: text.labelLarge?.copyWith(color: t.inkMuted),
               ),
-              const SizedBox(height: SelaSpacing.xs),
+              const SizedBox(height: 2),
               Text(
                 DateFormat.MMMMd(locale).format(now),
                 style: text.displaySmall,
               ),
-              const SizedBox(height: SelaSpacing.xs),
+              const SizedBox(height: 2),
               Text(
                 w == null
                     ? Fmt.weekday(context, now.weekday, short: false)
                     : l10n.weekLabel(w, Fmt.weekday(context, now.weekday)),
                 key: const ValueKey('weekLabel'),
-                style: text.labelLarge?.copyWith(color: t.inkMuted),
+                style: SelaType.display(
+                  18,
+                  color: t.inkMuted,
+                  weight: FontWeight.w600,
+                  tracking: 1,
+                ),
               ),
               const InspirationLine(),
             ],

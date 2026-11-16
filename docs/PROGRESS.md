@@ -1,12 +1,24 @@
 # Progress
 
-Last updated: 2026-11-03. Project overview: `docs/SELA-RANGKUMAN.md` and `docs/SPEC.md`.
+Last updated: 2026-11-06. Project overview: `docs/SELA-RANGKUMAN.md` and `docs/SPEC.md`.
 
 ## Current state
+- Design D (`design/d-21st`), 2026-11-06: the "Stempel" restyle covers the shell, Today, Day, Calendar
+  (week and month), Money, Wishlist, More, Timetable, Notes, Rules, Settings sections, Onboarding tiles,
+  Close the day and the input bar, in light and dark mode. Presentation only; no route or domain logic
+  changed. New: `lib/core/widgets/stempel.dart`, `lib/features/today/day_changes.dart`, the
+  `todayChanges` string, two test files.
+  - Checked: read-through review of every changed file (imports, constructors, test keys and exact
+    texts, dark-mode contrast). `flutter pub get` and `flutter gen-l10n` ran.
+  - Not checked: `flutter analyze` and `flutter test` were not run (the user runs them). The new tests
+    are unproven. 360 dp at text scale 1.3 was reasoned about, not run. Not tried on a phone.
+  - Nothing committed.
 - Confirmed by the user on 2026-11-03: analyze found no issues and all 642 tests pass. The app hasn't been checked on a phone. Nothing from this pass is committed.
 - Details: `docs/build-log/coding-pass-2026-11-03.md`.
 
 ## Next steps
+0. Design D: run `flutter analyze` and `flutter test`, then look at Today, Calendar and Money on a
+   phone in light and dark mode. Commit when they pass.
 1. Try the app on a phone: keyboard, mascot moods, income, the daily line.
 2. Commit a checkpoint before the redesign (the user's call).
 3. Deploy `vercel/` and add `NLT_API_KEY` there.
@@ -22,3 +34,11 @@ Last updated: 2026-11-03. Project overview: `docs/SELA-RANGKUMAN.md` and `docs/S
 - Repeated mistakes: `docs/COMMON-MISTAKES.md`
 - Security: `docs/SECURITY.md`
 - Later ideas: `docs/IMPROVEMENTS.md`
+
+## Next (decided 2026-11-06, design/d-21st, not built yet)
+- Nav: Notes tab at the far right instead of More; Today gets a three-line menu (Timetable, My Rules, Settings).
+- Wishlist Bought: delete immediately + Undo, expense logged when there is a price; drop the confirm dialog and Bought section.
+- Remove estimates (suggestion engine, `estimateMinutes` use, preview "Takes" field).
+- "Asking AI" state on the Sela card and the parse preview.
+- Open questions: Unscheduled = undated to-dos?; delete-by-typing yes/no.
+- Not now: Calendar Day mode, collapsed empty hours row. Do not merge 119eb54.

@@ -115,9 +115,13 @@ class ImportPreviewList extends StatelessWidget {
         for (final s in result.sessions)
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: CircleAvatar(
-              radius: 6,
-              backgroundColor: CoursePalette.colorAt(codes.indexOf(s.code)),
+            leading: Container(
+              width: 12,
+              height: 12,
+              decoration: BoxDecoration(
+                color: CoursePalette.colorAt(codes.indexOf(s.code)),
+                borderRadius: BorderRadius.circular(SelaRadii.pill),
+              ),
             ),
             minLeadingWidth: 12,
             title: Text('${s.code} · ${s.title}'),

@@ -15,11 +15,12 @@ import '../../today/widgets/timeline_blocks.dart';
 const closeDayTomorrowRows = 6;
 
 /// Section titles in the sheet.
-TextStyle? closeDaySectionStyle(BuildContext context) =>
-    Theme.of(context).textTheme.titleSmall?.copyWith(
-      color: SelaTokens.of(context).inkMuted,
-      fontWeight: FontWeight.w600,
-    );
+TextStyle? closeDaySectionStyle(BuildContext context) => SelaType.display(
+  18,
+  color: SelaTokens.of(context).inkMuted,
+  weight: FontWeight.w600,
+  tracking: 0.8,
+);
 
 /// Tomorrow as a list: time, then a block in the timeline's style.
 class CloseDayTomorrow extends StatelessWidget {
@@ -146,7 +147,8 @@ class _TomorrowLine extends StatelessWidget {
                           label: overdue
                               ? l10n.dueOverdue
                               : l10n.reasonDueTomorrow,
-                          color: overdue ? t.danger : t.inkMuted,
+                          // Stamps sit on a white patch in both themes.
+                          color: overdue ? SelaStamp.red : SelaStamp.ink,
                         ),
                 ),
               },

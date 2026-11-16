@@ -157,7 +157,7 @@ class _NoteCard extends StatelessWidget {
             if (note.tags.isNotEmpty)
               Text(
                 note.tags.map((tag) => '#$tag').join(' '),
-                style: TextStyle(color: t.brand),
+                style: SelaType.mono(12, color: t.ink),
               ),
           ],
         ),

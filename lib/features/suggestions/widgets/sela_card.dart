@@ -5,6 +5,8 @@ import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/sela_mascot.dart';
+import '../../../core/widgets/stempel.dart';
+import '../../../core/widgets/tear_line.dart';
 import '../../../domain/engines/suggestion_engine.dart';
 import '../../../domain/entities/time_types.dart';
 import '../providers.dart';
@@ -101,6 +103,8 @@ class _SelaCardState extends ConsumerState<SelaCard> {
   }
 }
 
+/// Design D: a stub on top (Sela, the question, the stamp), a tear line
+/// across, then the title at full width so long titles have room.
 class _CardBody extends StatelessWidget {
   const _CardBody({
     super.key,
@@ -125,129 +129,168 @@ class _CardBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = SelaTokens.of(context);
-    final text = Theme.of(context).textTheme;
     final s = suggestion;
     final w = s.window;
-    final hasItem = s.item != null;
+    final item = s.item;
+    final (lead, title) = switch (s.kind) {
+      SuggestionKind.doTask => (l10n.suggestDoTaskLead, item!.title),
+      SuggestionKind.someday => (l10n.suggestSomedayLead, item!.title),
+      SuggestionKind.meal => (l10n.reasonMealTime, _headline(l10n, s)),
+      SuggestionKind.rest => (l10n.reasonBreather, _headline(l10n, s)),
+    };
+    final urgent =
+        s.reason == SuggestionReason.overdue ||
+        s.reason == SuggestionReason.dueToday;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        SelaSpacing.lg,
+        SelaSpacing.md,
         SelaSpacing.sm,
-        SelaSpacing.lg,
-        0,
+        SelaSpacing.md,
+        SelaSpacing.sm,
       ),
-      child: DecoratedBox(
+      child: Material(
         key: const ValueKey('selaCard'),
-        decoration: BoxDecoration(
-          color: t.surfaceAlt,
-          borderRadius: BorderRadius.circular(SelaRadii.card),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            SelaSpacing.md,
-            SelaSpacing.md,
-            SelaSpacing.xs,
-            SelaSpacing.xs,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SelaMascot(
-                    mood: SelaMood.focus,
-                    size: SelaMascotSize.card,
-                  ),
-                  const SizedBox(width: SelaSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          s.kind == SuggestionKind.meal
-                              ? Fmt.timeRange(w.start, w.end)
-                              : l10n.freeSlot(
-                                  Fmt.timeRange(w.start, w.end),
-                                  Fmt.duration(l10n, w.duration),
-                                ),
-                          key: const ValueKey('selaCardSlot'),
-                          style: text.labelMedium?.copyWith(color: t.inkMuted),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          _headline(l10n, s),
-                          key: const ValueKey('selaCardText'),
-                          style: text.titleMedium,
-                        ),
-                        const SizedBox(height: SelaSpacing.xs),
-                        Wrap(
-                          spacing: SelaSpacing.sm,
-                          children: [
-                            // "Dinner time?" already says why.
-                            if (s.kind != SuggestionKind.meal)
-                              Text(
-                                _reason(l10n, s),
-                                style: text.labelSmall?.copyWith(
-                                  color: s.reason == SuggestionReason.overdue
-                                      ? t.danger
-                                      : t.inkMuted,
-                                ),
-                              ),
-                            if (hasItem)
-                              Text(
-                                l10n.suggestNeeds(
-                                  Fmt.duration(l10n, s.needsMinutes),
-                                ),
-                                key: const ValueKey('selaCardNeeds'),
-                                style: text.labelSmall?.copyWith(
-                                  color: t.inkMuted,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
+        color: t.surface,
+        borderRadius: BorderRadius.circular(SelaRadii.card),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ColoredBox(
+              color: t.brandSoft,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  SelaSpacing.md,
+                  SelaSpacing.sm,
+                  hasNext ? 0 : SelaSpacing.md,
+                  SelaSpacing.sm,
+                ),
+                child: Row(
+                  children: [
+                    const SelaMascot(
+                      mood: SelaMood.focus,
+                      size: SelaMascotSize.inline,
                     ),
-                  ),
-                  if (hasNext)
-                    IconButton(
-                      key: const ValueKey('selaCardNext'),
-                      tooltip: l10n.suggestNext,
-                      onPressed: onNext,
-                      icon: const Icon(Icons.chevron_right),
+                    const SizedBox(width: SelaSpacing.sm),
+                    // The stamp sits after the question and drops under it
+                    // when there is no room (long words, large text).
+                    Expanded(
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: SelaSpacing.sm,
+                        runSpacing: SelaSpacing.xs,
+                        children: [
+                          // The title below speaks the whole sentence.
+                          ExcludeSemantics(
+                            child: Text(
+                              lead,
+                              key: const ValueKey('selaCardLead'),
+                              style: SelaType.display(16, color: t.ink),
+                            ),
+                          ),
+                          if (item != null)
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: StampLabel(
+                                label: _reason(l10n, s),
+                                color: urgent ? SelaStamp.red : SelaStamp.ink,
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                ],
+                    if (hasNext)
+                      IconButton(
+                        key: const ValueKey('selaCardNext'),
+                        tooltip: l10n.suggestNext,
+                        visualDensity: VisualDensity.compact,
+                        onPressed: onNext,
+                        icon: const Icon(Icons.chevron_right),
+                      ),
+                  ],
+                ),
               ),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: SelaSpacing.xs,
+            ),
+            const TearLine(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                SelaSpacing.md,
+                SelaSpacing.sm,
+                SelaSpacing.xs,
+                SelaSpacing.xs,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TextButton(
-                    key: const ValueKey('selaCardDismiss'),
-                    onPressed: busy ? null : onDismiss,
-                    child: Text(l10n.suggestDismiss),
-                  ),
-                  TextButton(
-                    key: const ValueKey('selaCardLater'),
-                    onPressed: busy ? null : onLater,
-                    child: Text(l10n.suggestLater),
-                  ),
-                  FilledButton(
-                    key: const ValueKey('selaCardPut'),
-                    onPressed: busy ? null : onPutHere,
+                  Semantics(
+                    label: _headline(l10n, s),
+                    excludeSemantics: true,
                     child: Text(
-                      hasItem ? l10n.suggestPutHere : l10n.suggestGotIt,
+                      title,
+                      key: const ValueKey('selaCardText'),
+                      // The card is pinned above the input bar: keep it short.
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: SelaType.display(22, color: t.ink, height: 1.05),
                     ),
+                  ),
+                  const SizedBox(height: SelaSpacing.xs),
+                  Text(
+                    s.kind == SuggestionKind.meal
+                        ? Fmt.timeRange(w.start, w.end)
+                        : l10n.freeSlot(
+                            Fmt.timeRange(w.start, w.end),
+                            Fmt.duration(l10n, w.duration),
+                          ),
+                    key: const ValueKey('selaCardSlot'),
+                    style: SelaType.mono(13, color: t.inkMuted),
+                  ),
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    children: [
+                      TextButton(
+                        key: const ValueKey('selaCardDismiss'),
+                        style: _tight,
+                        onPressed: busy ? null : onDismiss,
+                        child: Text(l10n.suggestDismiss),
+                      ),
+                      TextButton(
+                        key: const ValueKey('selaCardLater'),
+                        style: _tight,
+                        onPressed: busy ? null : onLater,
+                        child: Text(l10n.suggestLater),
+                      ),
+                      FilledButton(
+                        key: const ValueKey('selaCardPut'),
+                        style: _tight,
+                        onPressed: busy ? null : onPutHere,
+                        child: Text(
+                          item != null
+                              ? l10n.suggestPutHere
+                              : l10n.suggestGotIt,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
+  /// Narrower buttons so all three fit on one row of a small phone.
+  static const _tight = ButtonStyle(
+    padding: WidgetStatePropertyAll(
+      EdgeInsets.symmetric(horizontal: SelaSpacing.sm),
+    ),
+    visualDensity: VisualDensity.compact,
+  );
+
+  /// The whole sentence, for screen readers and meal/rest titles.
   static String _headline(AppLocalizations l10n, Suggestion s) =>
       switch (s.kind) {
         SuggestionKind.doTask => l10n.suggestDoTask(s.item!.title),

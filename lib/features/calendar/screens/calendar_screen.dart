@@ -74,10 +74,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                SelaSpacing.lg,
-                SelaSpacing.sm,
-                SelaSpacing.lg,
                 SelaSpacing.md,
+                SelaSpacing.sm,
+                SelaSpacing.md,
+                SelaSpacing.sm,
               ),
               child: Wrap(
                 alignment: WrapAlignment.spaceBetween,
@@ -165,9 +165,9 @@ class _Header extends ConsumerWidget {
     }
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        SelaSpacing.xl,
-        SelaSpacing.xl,
-        SelaSpacing.xl,
+        SelaSpacing.lg,
+        SelaSpacing.lg,
+        SelaSpacing.md,
         0,
       ),
       child: Row(
@@ -179,15 +179,17 @@ class _Header extends ConsumerWidget {
                 Text(
                   DateFormat.yMMMM(locale).format(monthDate.toDateTime()),
                   key: const ValueKey('calendarTitle'),
-                  style: text.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: text.headlineSmall,
                 ),
                 if (weekText != null)
                   Text(
                     weekText,
                     key: const ValueKey('calendarWeekLabel'),
-                    style: text.labelLarge?.copyWith(color: t.brand),
+                    style: SelaType.mono(
+                      13,
+                      color: t.ink,
+                      weight: FontWeight.w500,
+                    ),
                   ),
               ],
             ),
@@ -198,7 +200,6 @@ class _Header extends ConsumerWidget {
             label: Text(l10n.calendarToday),
             backgroundColor: t.brandSoft,
             side: BorderSide.none,
-            shape: const StadiumBorder(),
             onPressed: onToday,
           ),
         ],

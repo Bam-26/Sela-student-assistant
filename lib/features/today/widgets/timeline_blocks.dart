@@ -3,44 +3,13 @@ import 'package:flutter/material.dart';
 import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/stempel.dart';
 import '../../../domain/engines/free_slot_finder.dart';
 import '../../../domain/entities/item.dart';
+import '../../../domain/entities/time_types.dart';
 import '../../items/widgets/done_check.dart';
 
-/// One tappable stop beside the route line: no box, the rail carries the color.
-class RouteStop extends StatelessWidget {
-  const RouteStop({
-    super.key,
-    required this.child,
-    this.onTap,
-    this.onLongPress,
-  });
-
-  final Widget child;
-  final VoidCallback? onTap;
-  final VoidCallback? onLongPress;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    borderRadius: BorderRadius.circular(SelaRadii.block),
-    onTap: onTap,
-    onLongPress: onLongPress,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          SelaSpacing.sm,
-          SelaSpacing.sm,
-          SelaSpacing.xs,
-          SelaSpacing.lg,
-        ),
-        child: child,
-      ),
-    ),
-  );
-}
-
-/// A row with a short colored route mark on its left (Close the day).
+/// A row with a short colored edge on its left (Close the day).
 class TintedBlock extends StatelessWidget {
   const TintedBlock({
     super.key,
@@ -73,14 +42,7 @@ class TintedBlock extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                width: 6,
-                margin: const EdgeInsets.symmetric(vertical: SelaSpacing.xs),
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(SelaRadii.pill),
-                ),
-              ),
+              Container(width: 8, color: color),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -100,48 +62,22 @@ class TintedBlock extends StatelessWidget {
   }
 }
 
-/// Small rounded label ("Cancelled", "Moved", …).
+/// A stamped label ("Cancelled", "Moved", …).
 class StatusBadge extends StatelessWidget {
-  const StatusBadge({super.key, required this.label, required this.color});
+  const StatusBadge({
+    super.key,
+    required this.label,
+    this.color = SelaStamp.red,
+    this.angle = -0.08,
+  });
 
   final String label;
   final Color color;
+  final double angle;
 
   @override
-  Widget build(BuildContext context) {
-    final t = SelaTokens.of(context);
-    return Semantics(
-      label: label,
-      excludeSemantics: true,
-      // The hue goes on a dot: amber text on a tint fails contrast.
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: SelaSpacing.sm,
-          vertical: 2,
-        ),
-        decoration: BoxDecoration(
-          color: t.surfaceAlt,
-          borderRadius: BorderRadius.circular(SelaRadii.pill),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            ),
-            const SizedBox(width: SelaSpacing.xs),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.labelSmall
-                  ?.copyWith(color: t.ink, fontWeight: FontWeight.w600),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      StampLabel(label: label, color: color, angle: angle);
 }
 
 /// [style] struck through and muted when [struck].
@@ -149,7 +85,8 @@ TextStyle? struckStyle(TextStyle? style, bool struck, Color muted) => struck
     ? style?.copyWith(decoration: TextDecoration.lineThrough, color: muted)
     : style;
 
-/// A scheduled task (with a done check) or an event.
+/// A scheduled task (paper ticket with a done check) or an event (ink
+/// ticket: navy in light mode, near-white in dark).
 class ItemBlock extends StatelessWidget {
   const ItemBlock({
     super.key,
@@ -173,35 +110,47 @@ class ItemBlock extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final isTask = item.type == ItemType.task;
     final struck = isTask && item.done;
+    final fill = isTask ? (struck ? t.surfaceAlt : t.surface) : t.ink;
+    final on = isTask ? (struck ? t.inkMuted : t.ink) : t.surface;
     final meta = [
       Fmt.timeRange(range.start, range.end),
       if (item.location case final loc? when loc.isNotEmpty) loc,
     ].join(' · ');
-    return RouteStop(
+    return Ticket(
       key: ValueKey('item-${item.id}'),
+      fill: fill,
+      tearColor: on.withValues(alpha: 0.45),
       onTap: onTap,
       onLongPress: onLongPress,
-      child: Row(
+      stub: TicketTime(
+        time: MinutesOfDay.format(range.start),
+        color: on,
+        struck: struck,
+      ),
+      body: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   item.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: struckStyle(
-                    text.titleSmall?.copyWith(
-                      color: t.ink,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    text.titleSmall?.copyWith(color: on),
                     struck,
                     t.inkMuted,
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(meta, style: text.bodySmall?.copyWith(color: t.inkMuted)),
+                Text(
+                  meta,
+                  style: text.bodySmall?.copyWith(
+                    color: on.withValues(alpha: 0.85),
+                  ),
+                ),
               ],
             ),
           ),
@@ -217,8 +166,8 @@ class ItemBlock extends StatelessWidget {
   }
 }
 
-/// A free gap, "Free 13:00–15:00 · 2h", in brand ink beside the dotted line;
-/// longer gaps take more room. Tap to fill it.
+/// A free gap, "Free 13:00–15:00 · 2h": a ticket not printed yet, drawn in
+/// dashes on the page. Longer gaps take more room. Tap to fill it.
 class FreeSlotBlock extends StatelessWidget {
   const FreeSlotBlock({super.key, required this.range, this.onTap});
 
@@ -230,33 +179,20 @@ class FreeSlotBlock extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final t = SelaTokens.of(context);
     final minutes = range.end - range.start;
-    return InkWell(
-      borderRadius: BorderRadius.circular(SelaRadii.block),
+    return Ticket(
+      fill: Colors.transparent,
+      outline: t.inkMuted,
+      minHeight: (minutes * 0.5).clamp(56.0, 92.0),
       onTap: onTap,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: (minutes * 0.6).clamp(48.0, 96.0),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: SelaSpacing.sm,
-            vertical: SelaSpacing.sm,
+      stub: Icon(Icons.add, size: 22, color: t.inkMuted),
+      body: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          l10n.freeSlot(
+            Fmt.timeRange(range.start, range.end),
+            Fmt.duration(l10n, minutes),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.freeSlot(
-                    Fmt.timeRange(range.start, range.end),
-                    Fmt.duration(l10n, minutes),
-                  ),
-                  style: Theme.of(context).textTheme.labelLarge
-                      ?.copyWith(color: t.brand),
-                ),
-              ),
-              Icon(Icons.add, size: 18, color: t.brand),
-            ],
-          ),
+          style: Theme.of(context).textTheme.labelLarge,
         ),
       ),
     );

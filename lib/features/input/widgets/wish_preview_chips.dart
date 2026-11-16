@@ -5,15 +5,16 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../domain/entities/item.dart' show WishKind;
 import '../../../domain/parsing/parse_result.dart';
 import 'chip_editors.dart';
+import 'preview_fields.dart';
 
-/// The preview's wish chips, so it reads "Wishlist · Thing · RM350" or
-/// "Wishlist · Activity · Cafe Y" (the place is the shared venue chip).
+/// The preview's wish fields: kind, price and link (the place is the shared
+/// venue field).
 List<Widget> wishPreviewChips(
   BuildContext context, {
   required ParseResult result,
   required String currency,
   required ValueChanged<ParseResult> onChanged,
-  required Widget Function(String, IconData, String, VoidCallback) chip,
+  required PreviewField field,
 }) {
   final l10n = AppLocalizations.of(context);
   final r = result;
@@ -22,19 +23,19 @@ List<Widget> wishPreviewChips(
   final code = r.wishPriceCurrency ?? currency;
   final host = r.link == null ? null : Uri.tryParse(r.link!)?.host;
   return [
-    chip(
+    field(
       'wishKind',
-      isThing ? Icons.shopping_bag_outlined : Icons.explore_outlined,
+      l10n.labelType,
       isThing ? l10n.wishKindThing : l10n.wishKindActivity,
       () => onChanged(
         r.copyWith(wishKind: isThing ? WishKind.activity : WishKind.thing),
       ),
     ),
     if (isThing)
-      chip(
+      field(
         'wishPrice',
-        Icons.payments_outlined,
-        price == null ? l10n.chipAddAmount : Fmt.money(context, price, code),
+        l10n.previewFieldPrice,
+        price == null ? null : Fmt.money(context, price, code),
         () async {
           final text = await askText(
             context,
@@ -55,11 +56,6 @@ List<Widget> wishPreviewChips(
           }
         },
       ),
-    if (host != null)
-      Chip(
-        key: const ValueKey('chip-wishLink'),
-        avatar: const Icon(Icons.link, size: 18),
-        label: Text(host),
-      ),
+    if (host != null) field('wishLink', l10n.previewFieldLink, host, null),
   ];
 }
