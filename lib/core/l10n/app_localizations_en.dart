@@ -955,10 +955,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAiToggle => 'Ask AI when Sela isn\'t sure';
 
   @override
-  String get aiStatusNotConfigured => 'AI not configured yet — see README';
+  String get aiStatusNotConfigured => 'No AI yet — add a key in AI & Voice';
 
   @override
-  String get aiStatusReady => 'Ready — Gemini helps with tricky lines';
+  String get aiStatusReady => 'Ready — AI helps with tricky lines';
 
   @override
   String get aiStatusOff => 'Off — Sela only uses the offline parser';
@@ -1490,5 +1490,242 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String moneyIncomeMonth(String amount) {
     return 'Income this month: $amount';
+  }
+
+  @override
+  String get settingsAiVoice => 'AI & Voice';
+
+  @override
+  String get settingsAiVoiceSub =>
+      'Use your own Gemini, OpenAI or ElevenLabs keys';
+
+  @override
+  String get aiVoiceTitle => 'AI & Voice';
+
+  @override
+  String get aiVoiceIntro =>
+      'Sela works without these. Add your own keys to make her smarter. Keys stay on this phone.';
+
+  @override
+  String get aiVoiceRightNow => 'Right now';
+
+  @override
+  String get aiVoiceTyping => 'Typing';
+
+  @override
+  String aiVoiceTypingWith(String name) {
+    return 'Sela + $name when unsure';
+  }
+
+  @override
+  String get aiVoiceTypingLocal => 'Sela reads it herself';
+
+  @override
+  String get aiVoiceOfflineSelaAlone => 'Offline: Sela alone';
+
+  @override
+  String get aiVoiceWorksOffline => 'Works offline';
+
+  @override
+  String get aiVoiceVoice => 'Voice';
+
+  @override
+  String get aiVoicePhone => 'Your phone\'s speech';
+
+  @override
+  String get aiVoicePhoneBackup => 'Phone speech as backup';
+
+  @override
+  String get aiVoicePhoneOffline => 'Works offline with a language pack';
+
+  @override
+  String get aiVoiceSmarter => 'Make her smarter';
+
+  @override
+  String get aiVoiceTextAi => 'Text AI';
+
+  @override
+  String get aiVoiceVoiceAi => 'Voice AI';
+
+  @override
+  String get aiVoiceNotSet => 'Not set';
+
+  @override
+  String get aiVoiceTextHint => 'Gemini, OpenAI, Claude or your own';
+
+  @override
+  String get aiVoiceVoiceHint => 'ElevenLabs, OpenAI, Groq or your own';
+
+  @override
+  String get aiVoiceAdd => 'Add';
+
+  @override
+  String get aiVoiceFix => 'Fix';
+
+  @override
+  String get aiVoiceChange => 'Change';
+
+  @override
+  String get aiStampNeedsKey => 'Needs a key';
+
+  @override
+  String get aiStampActive => 'Active';
+
+  @override
+  String get aiVoiceFooter =>
+      'Verses and quotes come from Sela, no key needed.';
+
+  @override
+  String get aiPickTextSub =>
+      'One at a time. If it fails, Sela reads it herself.';
+
+  @override
+  String get aiPickSelaOnly => 'Sela only';
+
+  @override
+  String get aiPickVoiceTitle => 'Voice engine';
+
+  @override
+  String get aiPickVoiceSub =>
+      'One at a time. If it fails, Sela uses your phone.';
+
+  @override
+  String get aiGroupNoKey => 'No key needed';
+
+  @override
+  String get aiGroupYourKey => 'Your key';
+
+  @override
+  String get aiTagKeySet => 'Key set';
+
+  @override
+  String get aiTagNoKey => 'No key';
+
+  @override
+  String get aiProvGemini => 'Free key from Google AI Studio';
+
+  @override
+  String get aiProvOpenAi => 'GPT models';
+
+  @override
+  String get aiProvClaude => 'Anthropic Claude';
+
+  @override
+  String get aiProvOpenRouter => 'One key, many models';
+
+  @override
+  String get aiProvCustom => 'Any OpenAI-compatible address';
+
+  @override
+  String get aiProvElevenLabs => 'Best for mixed Indonesian and English';
+
+  @override
+  String get aiProvOpenAiVoice => 'Whisper and GPT transcription';
+
+  @override
+  String get aiProvGroq => 'Very fast Whisper';
+
+  @override
+  String get aiProvGeminiAudio => 'Uses your Gemini key';
+
+  @override
+  String aiKeyTitle(String name) {
+    return '$name key';
+  }
+
+  @override
+  String get aiKeyCustomTitle => 'Custom engine';
+
+  @override
+  String aiKeyGet(String name) {
+    return 'Get a $name key';
+  }
+
+  @override
+  String get aiKeyStartFrom => 'Start from';
+
+  @override
+  String get aiKeyBaseUrl => 'Base URL';
+
+  @override
+  String get aiKeyModel => 'Model';
+
+  @override
+  String get aiKeyField => 'API key';
+
+  @override
+  String get aiKeyFieldOptional => 'API key (optional)';
+
+  @override
+  String get aiKeySavedHint => 'A key is saved. Paste a new one to replace it.';
+
+  @override
+  String get aiKeyShow => 'Show key';
+
+  @override
+  String get aiKeyHide => 'Hide key';
+
+  @override
+  String aiKeyPrivacyText(String name) {
+    return 'Lines Sela can\'t read go to $name under your account. The key is saved encrypted on this phone, never in backups.';
+  }
+
+  @override
+  String aiKeyPrivacyVoice(String name) {
+    return 'Your voice goes to $name under your account. The key is saved encrypted on this phone, never in backups.';
+  }
+
+  @override
+  String get aiKeyRemove => 'Remove key';
+
+  @override
+  String get aiKeyNeedsKey => 'Paste your key first.';
+
+  @override
+  String get aiKeyNeedsUrl =>
+      'Enter an address that starts with http:// or https://.';
+
+  @override
+  String get aiKeyNotSaved => 'The key couldn\'t be saved on this phone.';
+
+  @override
+  String get aiKeyTest => 'Test';
+
+  @override
+  String get aiKeyTesting => 'Testing…';
+
+  @override
+  String get aiKeyTestOk => 'Key works';
+
+  @override
+  String get aiKeyTestInvalid => 'Key was rejected';
+
+  @override
+  String get aiKeyTestUsedUp => 'Quota used up';
+
+  @override
+  String aiKeyTestFailed(String name) {
+    return 'Couldn\'t reach $name';
+  }
+
+  @override
+  String get aiStampKeyInvalid => 'Key invalid';
+
+  @override
+  String get aiStampUsedUp => 'Used up';
+
+  @override
+  String aiUsageToday(int count) {
+    return 'Today · $count requests';
+  }
+
+  @override
+  String aiNowKeyRejected(String name) {
+    return '$name key was rejected';
+  }
+
+  @override
+  String aiNowUsedUp(String name) {
+    return '$name is used up for now';
   }
 }

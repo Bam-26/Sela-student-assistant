@@ -112,7 +112,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('importConfirm-ok')));
     await _settle(tester);
 
-    expect(find.text("This file doesn't look like a Sela backup."), findsOneWidget);
+    expect(
+      find.text("This file doesn't look like a Sela backup."),
+      findsOneWidget,
+    );
     expect(await data.items.getAll(), hasLength(1));
     expect((await data.settings.load()).name, 'Bea');
   });

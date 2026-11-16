@@ -44,9 +44,8 @@ class InspirationPicker extends StatelessWidget {
         const SizedBox(height: SelaSpacing.xs),
         Text(
           l10n.inspirationHelp,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: t.inkMuted),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: t.inkMuted),
         ),
       ],
     );

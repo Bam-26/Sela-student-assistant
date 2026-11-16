@@ -136,7 +136,9 @@ class ExpenseTile extends ConsumerWidget {
               borderRadius: BorderRadius.circular(6),
             ),
             child: Icon(
-              income ? Icons.savings_outlined : CategoryStyle.icon(expense.category),
+              income
+                  ? Icons.savings_outlined
+                  : CategoryStyle.icon(expense.category),
               color: CoursePalette.onColor(color),
             ),
           ),

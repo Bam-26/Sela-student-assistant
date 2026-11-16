@@ -86,7 +86,10 @@ void main() {
 
     await tester.enterText(find.byKey(const ValueKey('notesSearch')), 'zzz');
     await tester.pump();
-    expect(find.text('Hmm, no matching notes. Try another search?'), findsOneWidget);
+    expect(
+      find.text('Hmm, no matching notes. Try another search?'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('existing note opens in preview; toggle to edit', (tester) async {

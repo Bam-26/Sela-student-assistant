@@ -164,7 +164,10 @@ class Ticket extends StatelessWidget {
               children: [
                 ColoredBox(
                   color: stubColor ?? Colors.transparent,
-                  child: SizedBox(width: width - 1, child: Center(child: stub)),
+                  child: SizedBox(
+                    width: width - 1,
+                    child: Center(child: stub),
+                  ),
                 ),
                 SizedBox(
                   width: 2,
@@ -175,7 +178,9 @@ class Ticket extends StatelessWidget {
                     ),
                   ),
                 ),
-                Expanded(child: Padding(padding: bodyPadding, child: body)),
+                Expanded(
+                  child: Padding(padding: bodyPadding, child: body),
+                ),
               ],
             ),
           ),

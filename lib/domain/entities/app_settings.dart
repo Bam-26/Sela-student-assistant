@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import 'ai_engine.dart';
 import 'json_helpers.dart';
 
 /// Theme preference (domain mirror of Flutter's ThemeMode).
@@ -24,6 +25,8 @@ class AppSettings extends Equatable {
     this.themeMode = AppThemeMode.system,
     this.onboardingDone = false,
     this.inspiration = InspirationMode.quote,
+    this.textAi,
+    this.voiceAi,
   });
 
   /// Missing keys fall back to defaults, so older backups/settings still load.
@@ -59,6 +62,8 @@ class AppSettings extends Equatable {
         json['inspiration'],
         d.inspiration,
       ),
+      textAi: EngineChoice.fromJson(json['textAi'], TextAiProvider.values),
+      voiceAi: EngineChoice.fromJson(json['voiceAi'], VoiceAiProvider.values),
     );
   }
 
@@ -98,6 +103,12 @@ class AppSettings extends Equatable {
   final bool onboardingDone;
   final InspirationMode inspiration;
 
+  /// The user's text AI (null = Sela's own parser only). Keys are not here.
+  final EngineChoice<TextAiProvider>? textAi;
+
+  /// The user's voice AI (null = the phone's speech recognizer).
+  final EngineChoice<VoiceAiProvider>? voiceAi;
+
   AppSettings copyWith({
     String? name,
     Object? locale = unset,
@@ -112,6 +123,8 @@ class AppSettings extends Equatable {
     AppThemeMode? themeMode,
     bool? onboardingDone,
     InspirationMode? inspiration,
+    Object? textAi = unset,
+    Object? voiceAi = unset,
   }) {
     return AppSettings(
       name: name ?? this.name,
@@ -129,6 +142,12 @@ class AppSettings extends Equatable {
       themeMode: themeMode ?? this.themeMode,
       onboardingDone: onboardingDone ?? this.onboardingDone,
       inspiration: inspiration ?? this.inspiration,
+      textAi: textAi == unset
+          ? this.textAi
+          : textAi as EngineChoice<TextAiProvider>?,
+      voiceAi: voiceAi == unset
+          ? this.voiceAi
+          : voiceAi as EngineChoice<VoiceAiProvider>?,
     );
   }
 
@@ -146,6 +165,8 @@ class AppSettings extends Equatable {
     'themeMode': themeMode.name,
     'onboardingDone': onboardingDone,
     'inspiration': inspiration.name,
+    'textAi': textAi?.toJson(),
+    'voiceAi': voiceAi?.toJson(),
   };
 
   @override
@@ -163,5 +184,7 @@ class AppSettings extends Equatable {
     themeMode,
     onboardingDone,
     inspiration,
+    textAi,
+    voiceAi,
   ];
 }

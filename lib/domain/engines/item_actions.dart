@@ -87,11 +87,11 @@ Item promoteToEvent(Item item, LocalDate date, int start, DateTime now) {
 /// Turns a wishlist activity into a task due at the end of [due].
 Item promoteToTask(Item item, LocalDate due, DateTime now) =>
     clearWishFields(item).copyWith(
-  type: ItemType.task,
-  dueAt: due.toDateTime(endOfDayMinutes),
-  startAt: null,
-  endAt: null,
-  done: false,
-  doneAt: null,
-  updatedAt: now,
-);
+      type: ItemType.task,
+      dueAt: due.toDateTime(endOfDayMinutes),
+      startAt: null,
+      endAt: null,
+      done: false,
+      doneAt: null,
+      updatedAt: now,
+    );

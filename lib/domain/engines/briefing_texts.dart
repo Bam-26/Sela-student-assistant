@@ -116,8 +116,7 @@ class EnBriefingTexts extends BriefingTexts {
   };
 
   @override
-  String spentToday(String? amount) =>
-      amount == null
+  String spentToday(String? amount) => amount == null
       ? 'No spending recorded today.'
       : "Today's spending: $amount.";
 

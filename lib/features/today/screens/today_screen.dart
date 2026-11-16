@@ -128,9 +128,8 @@ class TodayScreen extends ConsumerWidget {
                   key: ValueKey('emptyExample-$i'),
                   label: Text(example),
                   materialTapTargetSize: MaterialTapTargetSize.padded,
-                  onPressed: () => ref
-                      .read(inputPrefillProvider.notifier)
-                      .request(example),
+                  onPressed: () =>
+                      ref.read(inputPrefillProvider.notifier).request(example),
                 ),
             ],
           ),

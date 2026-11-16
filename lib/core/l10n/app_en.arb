@@ -588,8 +588,8 @@
   "problemNoClass": "Hmm, I couldn't find that class on this day.",
   "settingsSectionAi": "AI",
   "settingsAiToggle": "Ask AI when Sela isn't sure",
-  "aiStatusNotConfigured": "AI not configured yet — see README",
-  "aiStatusReady": "Ready — Gemini helps with tricky lines",
+  "aiStatusNotConfigured": "No AI yet — add a key in AI & Voice",
+  "aiStatusReady": "Ready — AI helps with tricky lines",
   "aiStatusOff": "Off — Sela only uses the offline parser",
   "rulesIntro": "Write one habit per line. A ✓ shows what Sela understood.",
   "rulesPrefill": "- Paper/report writing needs at least 2 hours, otherwise focus breaks.\n- If a gap is only 1 hour, don't suggest eating.\n- No study suggestions after 22:00.\n",
@@ -902,6 +902,122 @@
       "amount": {
         "type": "String"
       }
+    }
+  },
+  "settingsAiVoice": "AI & Voice",
+  "settingsAiVoiceSub": "Use your own Gemini, OpenAI or ElevenLabs keys",
+  "aiVoiceTitle": "AI & Voice",
+  "aiVoiceIntro": "Sela works without these. Add your own keys to make her smarter. Keys stay on this phone.",
+  "aiVoiceRightNow": "Right now",
+  "aiVoiceTyping": "Typing",
+  "aiVoiceTypingWith": "Sela + {name} when unsure",
+  "@aiVoiceTypingWith": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "aiVoiceTypingLocal": "Sela reads it herself",
+  "aiVoiceOfflineSelaAlone": "Offline: Sela alone",
+  "aiVoiceWorksOffline": "Works offline",
+  "aiVoiceVoice": "Voice",
+  "aiVoicePhone": "Your phone's speech",
+  "aiVoicePhoneBackup": "Phone speech as backup",
+  "aiVoicePhoneOffline": "Works offline with a language pack",
+  "aiVoiceSmarter": "Make her smarter",
+  "aiVoiceTextAi": "Text AI",
+  "aiVoiceVoiceAi": "Voice AI",
+  "aiVoiceNotSet": "Not set",
+  "aiVoiceTextHint": "Gemini, OpenAI, Claude or your own",
+  "aiVoiceVoiceHint": "ElevenLabs, OpenAI, Groq or your own",
+  "aiVoiceAdd": "Add",
+  "aiVoiceFix": "Fix",
+  "aiVoiceChange": "Change",
+  "aiStampNeedsKey": "Needs a key",
+  "aiStampActive": "Active",
+  "aiVoiceFooter": "Verses and quotes come from Sela, no key needed.",
+  "aiPickTextSub": "One at a time. If it fails, Sela reads it herself.",
+  "aiPickSelaOnly": "Sela only",
+  "aiPickVoiceTitle": "Voice engine",
+  "aiPickVoiceSub": "One at a time. If it fails, Sela uses your phone.",
+  "aiGroupNoKey": "No key needed",
+  "aiGroupYourKey": "Your key",
+  "aiTagKeySet": "Key set",
+  "aiTagNoKey": "No key",
+  "aiProvGemini": "Free key from Google AI Studio",
+  "aiProvOpenAi": "GPT models",
+  "aiProvClaude": "Anthropic Claude",
+  "aiProvOpenRouter": "One key, many models",
+  "aiProvCustom": "Any OpenAI-compatible address",
+  "aiProvElevenLabs": "Best for mixed Indonesian and English",
+  "aiProvOpenAiVoice": "Whisper and GPT transcription",
+  "aiProvGroq": "Very fast Whisper",
+  "aiProvGeminiAudio": "Uses your Gemini key",
+  "aiKeyTitle": "{name} key",
+  "@aiKeyTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "aiKeyCustomTitle": "Custom engine",
+  "aiKeyGet": "Get a {name} key",
+  "@aiKeyGet": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "aiKeyStartFrom": "Start from",
+  "aiKeyBaseUrl": "Base URL",
+  "aiKeyModel": "Model",
+  "aiKeyField": "API key",
+  "aiKeyFieldOptional": "API key (optional)",
+  "aiKeySavedHint": "A key is saved. Paste a new one to replace it.",
+  "aiKeyShow": "Show key",
+  "aiKeyHide": "Hide key",
+  "aiKeyPrivacyText": "Lines Sela can't read go to {name} under your account. The key is saved encrypted on this phone, never in backups.",
+  "@aiKeyPrivacyText": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "aiKeyPrivacyVoice": "Your voice goes to {name} under your account. The key is saved encrypted on this phone, never in backups.",
+  "@aiKeyPrivacyVoice": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "aiKeyRemove": "Remove key",
+  "aiKeyNeedsKey": "Paste your key first.",
+  "aiKeyNeedsUrl": "Enter an address that starts with http:// or https://.",
+  "aiKeyNotSaved": "The key couldn't be saved on this phone.",
+  "aiKeyTest": "Test",
+  "aiKeyTesting": "Testing…",
+  "aiKeyTestOk": "Key works",
+  "aiKeyTestInvalid": "Key was rejected",
+  "aiKeyTestUsedUp": "Quota used up",
+  "aiKeyTestFailed": "Couldn't reach {name}",
+  "@aiKeyTestFailed": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "aiStampKeyInvalid": "Key invalid",
+  "aiStampUsedUp": "Used up",
+  "aiUsageToday": "Today · {count} requests",
+  "@aiUsageToday": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "aiNowKeyRejected": "{name} key was rejected",
+  "@aiNowKeyRejected": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "aiNowUsedUp": "{name} is used up for now",
+  "@aiNowUsedUp": {
+    "placeholders": {
+      "name": {"type": "String"}
     }
   }
 }

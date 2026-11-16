@@ -941,10 +941,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsAiToggle => 'Tanya AI kalau Sela ragu';
 
   @override
-  String get aiStatusNotConfigured => 'AI belum diatur — lihat README';
+  String get aiStatusNotConfigured =>
+      'Belum ada AI — tambahkan key di AI & Suara';
 
   @override
-  String get aiStatusReady => 'Siap — Gemini bantu kalimat yang rumit';
+  String get aiStatusReady => 'Siap — AI bantu kalimat yang rumit';
 
   @override
   String get aiStatusOff => 'Mati — Sela hanya pakai parser offline';
@@ -1474,5 +1475,241 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String moneyIncomeMonth(String amount) {
     return 'Pemasukan bulan ini: $amount';
+  }
+
+  @override
+  String get settingsAiVoice => 'AI & Suara';
+
+  @override
+  String get settingsAiVoiceSub =>
+      'Pakai key Gemini, OpenAI, atau ElevenLabs milikmu';
+
+  @override
+  String get aiVoiceTitle => 'AI & Suara';
+
+  @override
+  String get aiVoiceIntro =>
+      'Sela tetap jalan tanpa ini. Tambahkan key milikmu sendiri biar Sela makin pintar. Key tetap di HP ini.';
+
+  @override
+  String get aiVoiceRightNow => 'Saat ini';
+
+  @override
+  String get aiVoiceTyping => 'Ketik';
+
+  @override
+  String aiVoiceTypingWith(String name) {
+    return 'Sela + $name kalau ragu';
+  }
+
+  @override
+  String get aiVoiceTypingLocal => 'Sela baca sendiri';
+
+  @override
+  String get aiVoiceOfflineSelaAlone => 'Offline: Sela sendiri';
+
+  @override
+  String get aiVoiceWorksOffline => 'Bisa offline';
+
+  @override
+  String get aiVoiceVoice => 'Suara';
+
+  @override
+  String get aiVoicePhone => 'Suara bawaan HP';
+
+  @override
+  String get aiVoicePhoneBackup => 'Suara HP sebagai cadangan';
+
+  @override
+  String get aiVoicePhoneOffline => 'Bisa offline dengan paket bahasa';
+
+  @override
+  String get aiVoiceSmarter => 'Bikin Sela makin pintar';
+
+  @override
+  String get aiVoiceTextAi => 'AI teks';
+
+  @override
+  String get aiVoiceVoiceAi => 'AI suara';
+
+  @override
+  String get aiVoiceNotSet => 'Belum diatur';
+
+  @override
+  String get aiVoiceTextHint => 'Gemini, OpenAI, Claude, atau punyamu sendiri';
+
+  @override
+  String get aiVoiceVoiceHint =>
+      'ElevenLabs, OpenAI, Groq, atau punyamu sendiri';
+
+  @override
+  String get aiVoiceAdd => 'Tambah';
+
+  @override
+  String get aiVoiceFix => 'Perbaiki';
+
+  @override
+  String get aiVoiceChange => 'Ganti';
+
+  @override
+  String get aiStampNeedsKey => 'Butuh key';
+
+  @override
+  String get aiStampActive => 'Aktif';
+
+  @override
+  String get aiVoiceFooter => 'Ayat dan quote dari Sela, tanpa key.';
+
+  @override
+  String get aiPickTextSub => 'Satu saja. Kalau gagal, Sela baca sendiri.';
+
+  @override
+  String get aiPickSelaOnly => 'Sela saja';
+
+  @override
+  String get aiPickVoiceTitle => 'Mesin suara';
+
+  @override
+  String get aiPickVoiceSub => 'Satu saja. Kalau gagal, Sela pakai suara HP.';
+
+  @override
+  String get aiGroupNoKey => 'Tanpa key';
+
+  @override
+  String get aiGroupYourKey => 'Key milikmu';
+
+  @override
+  String get aiTagKeySet => 'Ada key';
+
+  @override
+  String get aiTagNoKey => 'Belum ada';
+
+  @override
+  String get aiProvGemini => 'Key gratis dari Google AI Studio';
+
+  @override
+  String get aiProvOpenAi => 'Model GPT';
+
+  @override
+  String get aiProvClaude => 'Anthropic Claude';
+
+  @override
+  String get aiProvOpenRouter => 'Satu key, banyak model';
+
+  @override
+  String get aiProvCustom => 'Alamat apa pun yang kompatibel dengan OpenAI';
+
+  @override
+  String get aiProvElevenLabs =>
+      'Paling pas untuk campuran Indonesia dan Inggris';
+
+  @override
+  String get aiProvOpenAiVoice => 'Transkripsi Whisper dan GPT';
+
+  @override
+  String get aiProvGroq => 'Whisper yang sangat cepat';
+
+  @override
+  String get aiProvGeminiAudio => 'Pakai key Gemini-mu';
+
+  @override
+  String aiKeyTitle(String name) {
+    return 'Key $name';
+  }
+
+  @override
+  String get aiKeyCustomTitle => 'Mesin custom';
+
+  @override
+  String aiKeyGet(String name) {
+    return 'Buat key $name';
+  }
+
+  @override
+  String get aiKeyStartFrom => 'Mulai dari';
+
+  @override
+  String get aiKeyBaseUrl => 'Base URL';
+
+  @override
+  String get aiKeyModel => 'Model';
+
+  @override
+  String get aiKeyField => 'API key';
+
+  @override
+  String get aiKeyFieldOptional => 'API key (opsional)';
+
+  @override
+  String get aiKeySavedHint =>
+      'Key sudah tersimpan. Tempel key baru untuk menggantinya.';
+
+  @override
+  String get aiKeyShow => 'Tampilkan key';
+
+  @override
+  String get aiKeyHide => 'Sembunyikan key';
+
+  @override
+  String aiKeyPrivacyText(String name) {
+    return 'Kalimat yang tidak Sela pahami dikirim ke $name lewat akunmu. Key disimpan terenkripsi di HP ini, tidak pernah ikut backup.';
+  }
+
+  @override
+  String aiKeyPrivacyVoice(String name) {
+    return 'Suaramu dikirim ke $name lewat akunmu. Key disimpan terenkripsi di HP ini, tidak pernah ikut backup.';
+  }
+
+  @override
+  String get aiKeyRemove => 'Hapus key';
+
+  @override
+  String get aiKeyNeedsKey => 'Tempel key-mu dulu.';
+
+  @override
+  String get aiKeyNeedsUrl => 'Isi alamat yang diawali http:// atau https://.';
+
+  @override
+  String get aiKeyNotSaved => 'Key tidak bisa disimpan di HP ini.';
+
+  @override
+  String get aiKeyTest => 'Tes';
+
+  @override
+  String get aiKeyTesting => 'Mengetes…';
+
+  @override
+  String get aiKeyTestOk => 'Key berfungsi';
+
+  @override
+  String get aiKeyTestInvalid => 'Key ditolak';
+
+  @override
+  String get aiKeyTestUsedUp => 'Kuota habis';
+
+  @override
+  String aiKeyTestFailed(String name) {
+    return 'Tidak bisa menghubungi $name';
+  }
+
+  @override
+  String get aiStampKeyInvalid => 'Key salah';
+
+  @override
+  String get aiStampUsedUp => 'Habis';
+
+  @override
+  String aiUsageToday(int count) {
+    return 'Hari ini · $count permintaan';
+  }
+
+  @override
+  String aiNowKeyRejected(String name) {
+    return 'Key $name ditolak';
+  }
+
+  @override
+  String aiNowUsedUp(String name) {
+    return 'Kuota $name sedang habis';
   }
 }

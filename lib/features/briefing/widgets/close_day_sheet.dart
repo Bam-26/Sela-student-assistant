@@ -150,11 +150,7 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
 
   Widget _header(AppLocalizations l10n, TextTheme text, SelaMood mood) => Row(
     children: [
-      SelaMascot(
-        mood: mood,
-        size: SelaMascotSize.card,
-        animate: false,
-      ),
+      SelaMascot(mood: mood, size: SelaMascotSize.card, animate: false),
       const SizedBox(width: SelaSpacing.md),
       Expanded(
         child: Column(

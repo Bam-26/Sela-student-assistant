@@ -87,7 +87,11 @@ class _SemesterStepState extends State<SemesterStep> {
         if (constraints.maxWidth / scale < _rowMinWidth) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [date, const SizedBox(height: SelaSpacing.md), weeks],
+            children: [
+              date,
+              const SizedBox(height: SelaSpacing.md),
+              weeks,
+            ],
           );
         }
         return FieldPair(first: date, second: weeks);

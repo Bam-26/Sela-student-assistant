@@ -5,11 +5,7 @@ import 'sela_mascot.dart';
 
 /// Mascot + one line (+ optional action), centered. Used by empty screens.
 class EmptyState extends StatelessWidget {
-  const EmptyState({
-    super.key,
-    required this.message,
-    this.action,
-  });
+  const EmptyState({super.key, required this.message, this.action});
 
   final String message;
   final Widget? action;

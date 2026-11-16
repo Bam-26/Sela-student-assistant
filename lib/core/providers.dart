@@ -11,12 +11,15 @@ import '../data/repositories/drift_rules_repository.dart';
 import '../data/repositories/drift_schedule_repository.dart';
 import '../data/repositories/drift_settings_repository.dart';
 import '../data/repositories/drift_suggestion_feedback_repository.dart';
+import '../data/services/byok_text_ai.dart';
 import '../data/services/disabled_ai_service.dart';
 import '../data/services/gemini_ai_service.dart';
 import '../data/services/json_backup_service.dart';
 import '../data/services/local_notification_scheduler.dart';
 import '../data/services/platform_backup_file_service.dart';
 import '../data/services/platform_timetable_file_picker.dart';
+import '../data/services/secure_ai_key_store.dart';
+import '../domain/entities/ai_engine.dart';
 import '../domain/entities/app_settings.dart';
 import '../domain/entities/time_types.dart';
 import '../domain/repositories/expense_repository.dart';
@@ -25,12 +28,14 @@ import '../domain/repositories/rules_repository.dart';
 import '../domain/repositories/schedule_repository.dart';
 import '../domain/repositories/settings_repository.dart';
 import '../domain/repositories/suggestion_feedback_repository.dart';
+import '../domain/services/ai_key_store.dart';
 import '../domain/services/ai_service.dart';
 import '../domain/services/backup_file_service.dart';
 import '../domain/services/backup_service.dart';
 import '../domain/services/notification_scheduler.dart';
 import '../domain/services/timetable_file_picker.dart';
 
+import 'ai_providers.dart';
 import 'clock.dart';
 
 /// The app-wide clock. Override in tests with a `FakeClock`.
@@ -184,12 +189,29 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
 /// overrides it). False until the user runs `flutterfire configure`.
 final firebaseReadyProvider = Provider<bool>((ref) => false);
 
-/// Gemini when Firebase is ready, otherwise a service that never answers.
-/// Tests override it with a fake.
-final aiServiceProvider = Provider<AiService>(
-  (ref) => ref.watch(firebaseReadyProvider)
+/// The user's own text AI when one is chosen (Settings → AI & Voice),
+/// else Gemini through Firebase when that is set up, else a service that
+/// never answers. Tests override it with a fake.
+final aiServiceProvider = Provider<AiService>((ref) {
+  final choice = ref.watch(settingsProvider.select((s) => s.value?.textAi));
+  if (choice != null) {
+    final keys = ref.watch(aiKeySlotsProvider).value ?? const <String>{};
+    return ByokTextAi(
+      choice: choice,
+      keys: ref.watch(aiKeyStoreProvider),
+      transport: ref.watch(aiTransportProvider),
+      ready: textEngineStatus(choice, keys) == EngineStatus.ready,
+      onReport: ref.read(aiUsageProvider.notifier).record,
+    );
+  }
+  return ref.watch(firebaseReadyProvider)
       ? GeminiAiService()
-      : const DisabledAiService(),
+      : const DisabledAiService();
+});
+
+/// The user's own AI keys (encrypted on the phone). Tests override it.
+final aiKeyStoreProvider = Provider<AiKeyStore>(
+  (ref) => const SecureAiKeyStore(),
 );
 
 /// Not configured / ready / switched off (Settings shows it).

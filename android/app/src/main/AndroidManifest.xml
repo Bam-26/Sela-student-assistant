@@ -5,7 +5,11 @@
          scheduling only: no SCHEDULE_EXACT_ALARM (see docs/DECISIONS.md). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- No Android auto backup: AI keys in flutter_secure_storage cannot be
+         restored on another device (their Keystore key stays behind). Sela's
+         own JSON backup covers the data. See docs/DECISIONS.md. -->
     <application
+        android:allowBackup="false"
         android:label="Sela"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

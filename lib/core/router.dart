@@ -13,6 +13,7 @@ import '../features/onboarding/screens/onboarding_screen.dart';
 import '../features/rules/screens/rules_screen.dart';
 import '../features/schedule/screens/course_screen.dart';
 import '../features/schedule/screens/timetable_screen.dart';
+import '../features/settings/screens/ai_voice_screen.dart';
 import '../features/settings/screens/settings_screen.dart';
 import '../features/today/screens/today_screen.dart';
 import '../features/wishlist/screens/wishlist_screen.dart';
@@ -31,6 +32,7 @@ abstract final class AppRoutes {
   static const rules = '/more/rules';
   static const timetable = '/more/timetable';
   static const settings = '/more/settings';
+  static const aiVoice = '/more/settings/ai';
   static const onboarding = '/onboarding';
 
   /// Shown while settings load, before the onboarding gate can decide.
@@ -148,6 +150,12 @@ GoRouter createRouter({
                 GoRoute(
                   path: 'settings',
                   builder: (context, state) => const SettingsScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'ai',
+                      builder: (context, state) => const AiVoiceScreen(),
+                    ),
+                  ],
                 ),
               ]),
             ],

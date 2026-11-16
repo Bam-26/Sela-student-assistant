@@ -27,12 +27,8 @@ void main() {
     source: ItemSource.manual,
   );
 
-  DayTimelineData day(List<Item> items) => DayTimelineData(
-    date: today,
-    entries: const [],
-    items: items,
-    now: now,
-  );
+  DayTimelineData day(List<Item> items) =>
+      DayTimelineData(date: today, entries: const [], items: items, now: now);
 
   group('headerMood', () {
     test('no data or nothing special: the time of day', () {

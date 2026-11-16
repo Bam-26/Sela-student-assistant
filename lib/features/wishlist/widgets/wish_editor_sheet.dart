@@ -145,9 +145,7 @@ class _WishEditorState extends ConsumerState<WishEditorSheet> {
           key: const ValueKey('wishKind'),
           showSelectedIcon: false,
           expandedInsets: EdgeInsets.zero,
-          style: const ButtonStyle(
-            tapTargetSize: MaterialTapTargetSize.padded,
-          ),
+          style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.padded),
           segments: [
             ButtonSegment(
               value: WishKind.thing,

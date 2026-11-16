@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:sela/domain/entities/planned_notification.dart';
 import 'package:sela/domain/parsing/parse_context.dart';
 import 'package:sela/domain/parsing/parse_result.dart';
+import 'package:sela/domain/services/ai_key_store.dart';
 import 'package:sela/domain/services/ai_service.dart';
 import 'package:sela/domain/services/backup_file_service.dart';
 import 'package:sela/domain/services/notification_scheduler.dart';
@@ -23,6 +24,24 @@ class FakeTimetableFilePicker implements TimetableFilePicker {
 }
 
 /// An [AiService] whose answer the test sets (or makes throw).
+/// [AiKeyStore] in memory.
+class FakeAiKeyStore implements AiKeyStore {
+  final keys = <String, String>{};
+
+  @override
+  Future<String?> read(String slot) async => keys[slot];
+
+  @override
+  Future<bool> write(String slot, String key) async {
+    final v = key.trim();
+    v.isEmpty ? keys.remove(slot) : keys[slot] = v;
+    return true;
+  }
+
+  @override
+  Future<void> delete(String slot) async => keys.remove(slot);
+}
+
 class FakeAiService implements AiService {
   FakeAiService({this.result, this.error, this.available = true});
 

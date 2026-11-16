@@ -225,9 +225,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     child: Text(
                       label,
                       textAlign: TextAlign.center,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.labelMedium?.copyWith(color: t.inkMuted),
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(color: t.inkMuted),
                     ),
                   ),
                 ),
@@ -242,11 +241,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: SelaSpacing.lg),
-            child: StepProgress(
-              count: _stepCount,
-              index: _step,
-              label: label,
-            ),
+            child: StepProgress(count: _stepCount, index: _step, label: label),
           ),
         ],
       ),
@@ -319,10 +314,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         onManualChanged: (manual) => setState(() => _manual = manual),
       ),
     ),
-    LastTouchesStep(
-      mood: mood,
-      settings: _settings,
-      onChanged: _setSettings,
-    ),
+    LastTouchesStep(mood: mood, settings: _settings, onChanged: _setSettings),
   ];
 }

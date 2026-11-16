@@ -147,7 +147,10 @@ class _ExpenseEditorState extends ConsumerState<ExpenseEditorSheet> {
               value: MoneyKind.expense,
               label: Text(l10n.typeExpense),
             ),
-            ButtonSegment(value: MoneyKind.income, label: Text(l10n.typeIncome)),
+            ButtonSegment(
+              value: MoneyKind.income,
+              label: Text(l10n.typeIncome),
+            ),
           ],
           selected: {_kind},
           onSelectionChanged: (s) => setState(() => _kind = s.first),

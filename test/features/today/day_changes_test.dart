@@ -87,7 +87,10 @@ void main() {
     });
 
     test('null when no class is left', () {
-      expect(nextClassIndex([_class(480, OccurrenceStatus.normal)], 540), isNull);
+      expect(
+        nextClassIndex([_class(480, OccurrenceStatus.normal)], 540),
+        isNull,
+      );
     });
   });
 }

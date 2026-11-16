@@ -170,7 +170,8 @@ abstract final class AppTheme {
           side: WidgetStatePropertyAll(BorderSide(color: t.ink, width: 1.5)),
           textStyle: WidgetStatePropertyAll(buttonText),
           backgroundColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? t.brand : Colors.transparent,
+            (s) =>
+                s.contains(WidgetState.selected) ? t.brand : Colors.transparent,
           ),
           foregroundColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.selected) ? t.onBrand : t.ink,

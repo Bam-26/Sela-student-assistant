@@ -137,6 +137,15 @@ class SettingsScreen extends ConsumerWidget {
             onChanged: (c) => edit((s) => s.copyWith(currency: c)),
           ),
           section(l10n.settingsSectionAi),
+          ListTile(
+            key: const ValueKey('settingsAiVoice'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.key_outlined),
+            title: Text(l10n.settingsAiVoice),
+            subtitle: Text(l10n.settingsAiVoiceSub),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(AppRoutes.aiVoice),
+          ),
           SwitchListTile(
             key: const ValueKey('settingsAi'),
             contentPadding: EdgeInsets.zero,

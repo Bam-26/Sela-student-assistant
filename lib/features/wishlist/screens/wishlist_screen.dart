@@ -115,9 +115,8 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
                 Fmt.money(context, view.thingsTotalMinor, currency),
               ),
               key: const ValueKey('wishTotal'),
-              style: Theme.of(
-                context,
-              ).textTheme.labelLarge?.copyWith(color: t.inkMuted),
+              style: Theme.of(context).textTheme.labelLarge
+                  ?.copyWith(color: t.inkMuted),
             ),
           ),
         const SizedBox(height: SelaSpacing.md),

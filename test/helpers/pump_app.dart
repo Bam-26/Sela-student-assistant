@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sela/app.dart';
+import 'package:sela/core/ai_providers.dart';
 import 'package:sela/core/clock.dart';
 import 'package:sela/core/l10n/app_localizations.dart';
 import 'package:sela/core/providers.dart';
 import 'package:sela/core/router.dart';
+import 'package:sela/data/services/ai_http.dart';
 import 'package:sela/domain/entities/app_settings.dart';
 import 'package:sela/features/inspiration/providers.dart';
 
@@ -26,6 +28,8 @@ Future<void> pumpSelaApp(
   List<Override> overrides = const [],
   FakeNotificationScheduler? notifications,
   FakeBackupFileService? backupFiles,
+  FakeAiKeyStore? aiKeys,
+  AiTransport? aiTransport,
 }) async {
   var n = 0;
   await tester.pumpWidget(
@@ -34,6 +38,12 @@ Future<void> pumpSelaApp(
         ...(data ?? FakeData(settings: const AppSettings(onboardingDone: true)))
             .overrides,
         idGeneratorProvider.overrideWithValue(() => 'id-${n++}'),
+        aiKeyStoreProvider.overrideWithValue(aiKeys ?? FakeAiKeyStore()),
+        // Tests never reach a real AI: pass [aiTransport] to answer.
+        aiTransportProvider.overrideWithValue(
+          aiTransport ??
+              (_, _, _) => throw StateError('Tests must fake the AI transport'),
+        ),
         notificationSchedulerProvider.overrideWithValue(
           notifications ?? FakeNotificationScheduler(),
         ),

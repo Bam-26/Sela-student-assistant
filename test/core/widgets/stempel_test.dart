@@ -14,7 +14,11 @@ void main() {
     const border = TicketBorder(stubWidth: 60);
     final path = border.getOuterPath(const Rect.fromLTWH(0, 0, 200, 80));
     expect(path.contains(const Offset(60, 2)), isFalse, reason: 'top notch');
-    expect(path.contains(const Offset(60, 78)), isFalse, reason: 'bottom notch');
+    expect(
+      path.contains(const Offset(60, 78)),
+      isFalse,
+      reason: 'bottom notch',
+    );
     expect(path.contains(const Offset(60, 40)), isTrue, reason: 'tear line');
     expect(path.contains(const Offset(100, 2)), isTrue, reason: 'body');
   });
@@ -44,10 +48,12 @@ void main() {
     expect(find.text('Cancelled'), findsOneWidget);
     Matrix4 matrix() => tester
         .widget<Transform>(
-          find.descendant(
-            of: find.byType(StampLabel),
-            matching: find.byType(Transform),
-          ).last,
+          find
+              .descendant(
+                of: find.byType(StampLabel),
+                matching: find.byType(Transform),
+              )
+              .last,
         )
         .transform;
     expect(matrix().isIdentity(), isFalse);

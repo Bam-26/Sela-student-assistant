@@ -1727,13 +1727,13 @@ abstract class AppLocalizations {
   /// No description provided for @aiStatusNotConfigured.
   ///
   /// In en, this message translates to:
-  /// **'AI not configured yet — see README'**
+  /// **'No AI yet — add a key in AI & Voice'**
   String get aiStatusNotConfigured;
 
   /// No description provided for @aiStatusReady.
   ///
   /// In en, this message translates to:
-  /// **'Ready — Gemini helps with tricky lines'**
+  /// **'Ready — AI helps with tricky lines'**
   String get aiStatusReady;
 
   /// No description provided for @aiStatusOff.
@@ -2665,6 +2665,432 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Income this month: {amount}'**
   String moneyIncomeMonth(String amount);
+
+  /// No description provided for @settingsAiVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'AI & Voice'**
+  String get settingsAiVoice;
+
+  /// No description provided for @settingsAiVoiceSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your own Gemini, OpenAI or ElevenLabs keys'**
+  String get settingsAiVoiceSub;
+
+  /// No description provided for @aiVoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI & Voice'**
+  String get aiVoiceTitle;
+
+  /// No description provided for @aiVoiceIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Sela works without these. Add your own keys to make her smarter. Keys stay on this phone.'**
+  String get aiVoiceIntro;
+
+  /// No description provided for @aiVoiceRightNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Right now'**
+  String get aiVoiceRightNow;
+
+  /// No description provided for @aiVoiceTyping.
+  ///
+  /// In en, this message translates to:
+  /// **'Typing'**
+  String get aiVoiceTyping;
+
+  /// No description provided for @aiVoiceTypingWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Sela + {name} when unsure'**
+  String aiVoiceTypingWith(String name);
+
+  /// No description provided for @aiVoiceTypingLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Sela reads it herself'**
+  String get aiVoiceTypingLocal;
+
+  /// No description provided for @aiVoiceOfflineSelaAlone.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline: Sela alone'**
+  String get aiVoiceOfflineSelaAlone;
+
+  /// No description provided for @aiVoiceWorksOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Works offline'**
+  String get aiVoiceWorksOffline;
+
+  /// No description provided for @aiVoiceVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get aiVoiceVoice;
+
+  /// No description provided for @aiVoicePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone\'s speech'**
+  String get aiVoicePhone;
+
+  /// No description provided for @aiVoicePhoneBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone speech as backup'**
+  String get aiVoicePhoneBackup;
+
+  /// No description provided for @aiVoicePhoneOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Works offline with a language pack'**
+  String get aiVoicePhoneOffline;
+
+  /// No description provided for @aiVoiceSmarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Make her smarter'**
+  String get aiVoiceSmarter;
+
+  /// No description provided for @aiVoiceTextAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Text AI'**
+  String get aiVoiceTextAi;
+
+  /// No description provided for @aiVoiceVoiceAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice AI'**
+  String get aiVoiceVoiceAi;
+
+  /// No description provided for @aiVoiceNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get aiVoiceNotSet;
+
+  /// No description provided for @aiVoiceTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini, OpenAI, Claude or your own'**
+  String get aiVoiceTextHint;
+
+  /// No description provided for @aiVoiceVoiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'ElevenLabs, OpenAI, Groq or your own'**
+  String get aiVoiceVoiceHint;
+
+  /// No description provided for @aiVoiceAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get aiVoiceAdd;
+
+  /// No description provided for @aiVoiceFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get aiVoiceFix;
+
+  /// No description provided for @aiVoiceChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get aiVoiceChange;
+
+  /// No description provided for @aiStampNeedsKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a key'**
+  String get aiStampNeedsKey;
+
+  /// No description provided for @aiStampActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get aiStampActive;
+
+  /// No description provided for @aiVoiceFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Verses and quotes come from Sela, no key needed.'**
+  String get aiVoiceFooter;
+
+  /// No description provided for @aiPickTextSub.
+  ///
+  /// In en, this message translates to:
+  /// **'One at a time. If it fails, Sela reads it herself.'**
+  String get aiPickTextSub;
+
+  /// No description provided for @aiPickSelaOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Sela only'**
+  String get aiPickSelaOnly;
+
+  /// No description provided for @aiPickVoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice engine'**
+  String get aiPickVoiceTitle;
+
+  /// No description provided for @aiPickVoiceSub.
+  ///
+  /// In en, this message translates to:
+  /// **'One at a time. If it fails, Sela uses your phone.'**
+  String get aiPickVoiceSub;
+
+  /// No description provided for @aiGroupNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **'No key needed'**
+  String get aiGroupNoKey;
+
+  /// No description provided for @aiGroupYourKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Your key'**
+  String get aiGroupYourKey;
+
+  /// No description provided for @aiTagKeySet.
+  ///
+  /// In en, this message translates to:
+  /// **'Key set'**
+  String get aiTagKeySet;
+
+  /// No description provided for @aiTagNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **'No key'**
+  String get aiTagNoKey;
+
+  /// No description provided for @aiProvGemini.
+  ///
+  /// In en, this message translates to:
+  /// **'Free key from Google AI Studio'**
+  String get aiProvGemini;
+
+  /// No description provided for @aiProvOpenAi.
+  ///
+  /// In en, this message translates to:
+  /// **'GPT models'**
+  String get aiProvOpenAi;
+
+  /// No description provided for @aiProvClaude.
+  ///
+  /// In en, this message translates to:
+  /// **'Anthropic Claude'**
+  String get aiProvClaude;
+
+  /// No description provided for @aiProvOpenRouter.
+  ///
+  /// In en, this message translates to:
+  /// **'One key, many models'**
+  String get aiProvOpenRouter;
+
+  /// No description provided for @aiProvCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Any OpenAI-compatible address'**
+  String get aiProvCustom;
+
+  /// No description provided for @aiProvElevenLabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Best for mixed Indonesian and English'**
+  String get aiProvElevenLabs;
+
+  /// No description provided for @aiProvOpenAiVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Whisper and GPT transcription'**
+  String get aiProvOpenAiVoice;
+
+  /// No description provided for @aiProvGroq.
+  ///
+  /// In en, this message translates to:
+  /// **'Very fast Whisper'**
+  String get aiProvGroq;
+
+  /// No description provided for @aiProvGeminiAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses your Gemini key'**
+  String get aiProvGeminiAudio;
+
+  /// No description provided for @aiKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} key'**
+  String aiKeyTitle(String name);
+
+  /// No description provided for @aiKeyCustomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom engine'**
+  String get aiKeyCustomTitle;
+
+  /// No description provided for @aiKeyGet.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a {name} key'**
+  String aiKeyGet(String name);
+
+  /// No description provided for @aiKeyStartFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from'**
+  String get aiKeyStartFrom;
+
+  /// No description provided for @aiKeyBaseUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Base URL'**
+  String get aiKeyBaseUrl;
+
+  /// No description provided for @aiKeyModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get aiKeyModel;
+
+  /// No description provided for @aiKeyField.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get aiKeyField;
+
+  /// No description provided for @aiKeyFieldOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'API key (optional)'**
+  String get aiKeyFieldOptional;
+
+  /// No description provided for @aiKeySavedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A key is saved. Paste a new one to replace it.'**
+  String get aiKeySavedHint;
+
+  /// No description provided for @aiKeyShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show key'**
+  String get aiKeyShow;
+
+  /// No description provided for @aiKeyHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide key'**
+  String get aiKeyHide;
+
+  /// No description provided for @aiKeyPrivacyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines Sela can\'t read go to {name} under your account. The key is saved encrypted on this phone, never in backups.'**
+  String aiKeyPrivacyText(String name);
+
+  /// No description provided for @aiKeyPrivacyVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your voice goes to {name} under your account. The key is saved encrypted on this phone, never in backups.'**
+  String aiKeyPrivacyVoice(String name);
+
+  /// No description provided for @aiKeyRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove key'**
+  String get aiKeyRemove;
+
+  /// No description provided for @aiKeyNeedsKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste your key first.'**
+  String get aiKeyNeedsKey;
+
+  /// No description provided for @aiKeyNeedsUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an address that starts with http:// or https://.'**
+  String get aiKeyNeedsUrl;
+
+  /// No description provided for @aiKeyNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The key couldn\'t be saved on this phone.'**
+  String get aiKeyNotSaved;
+
+  /// No description provided for @aiKeyTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get aiKeyTest;
+
+  /// No description provided for @aiKeyTesting.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing…'**
+  String get aiKeyTesting;
+
+  /// No description provided for @aiKeyTestOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Key works'**
+  String get aiKeyTestOk;
+
+  /// No description provided for @aiKeyTestInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Key was rejected'**
+  String get aiKeyTestInvalid;
+
+  /// No description provided for @aiKeyTestUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Quota used up'**
+  String get aiKeyTestUsedUp;
+
+  /// No description provided for @aiKeyTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach {name}'**
+  String aiKeyTestFailed(String name);
+
+  /// No description provided for @aiStampKeyInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Key invalid'**
+  String get aiStampKeyInvalid;
+
+  /// No description provided for @aiStampUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Used up'**
+  String get aiStampUsedUp;
+
+  /// No description provided for @aiUsageToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today · {count} requests'**
+  String aiUsageToday(int count);
+
+  /// No description provided for @aiNowKeyRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} key was rejected'**
+  String aiNowKeyRejected(String name);
+
+  /// No description provided for @aiNowUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is used up for now'**
+  String aiNowUsedUp(String name);
 }
 
 class _AppLocalizationsDelegate

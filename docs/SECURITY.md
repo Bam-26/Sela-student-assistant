@@ -13,3 +13,5 @@ Reviewed by reading the code on 2026-11-03. Nothing here was tested against a li
 | API protection and sensitive data | Partial | HTTPS on all addresses. The function serves 62 fixed references with a 24-hour CDN cache, which limits API use. There is no per-user rate limit. The local database isn't encrypted. | Confirm the cache works after deploying (`docs/PROGRESS.md`). Database encryption is not needed for now; see DECISIONS. |
 
 For each review, record the file, the evidence, the risk, and how to verify the fix.
+
+2026-11-16: user AI keys (bring your own key) are stored only in `flutter_secure_storage`, never in settings, backups or logs; Android auto backup is off so the encrypted store is not copied. Stage 2: keys are sent only in request headers to the chosen provider over HTTPS (a custom address may be http, e.g. a local server; the user types it), never in URLs, logs or error messages. Not tested against live providers.

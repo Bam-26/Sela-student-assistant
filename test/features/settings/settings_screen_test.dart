@@ -16,7 +16,9 @@ Future<void> _settle(WidgetTester tester) async {
 final _list = find.byType(Scrollable).first;
 
 void main() {
-  testWidgets('edits name, study days and theme; no language choice', (tester) async {
+  testWidgets('edits name, study days and theme; no language choice', (
+    tester,
+  ) async {
     final data = FakeData(
       settings: const AppSettings(name: 'Bea', onboardingDone: true),
     );
@@ -77,11 +79,11 @@ void main() {
     // Firebase is not configured in tests (DisabledAiService).
     await pumpSelaApp(tester, data: data);
     await openAiSetting(tester);
-    expect(find.text('AI not configured yet — see README'), findsOneWidget);
+    expect(find.text('No AI yet — add a key in AI & Voice'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('settingsAi')));
     await _settle(tester);
     expect((await data.settings.load()).aiEnabled, isFalse);
-    expect(find.text('AI not configured yet — see README'), findsOneWidget);
+    expect(find.text('No AI yet — add a key in AI & Voice'), findsOneWidget);
   });
 
   testWidgets('AI configured: ready ↔ off', (tester) async {
@@ -92,7 +94,7 @@ void main() {
       overrides: [aiServiceProvider.overrideWithValue(FakeAiService())],
     );
     await openAiSetting(tester);
-    expect(find.text('Ready — Gemini helps with tricky lines'), findsOneWidget);
+    expect(find.text('Ready — AI helps with tricky lines'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('settingsAi')));
     await _settle(tester);
     expect(

@@ -62,9 +62,8 @@ class CloseDayTomorrow extends StatelessWidget {
               Expanded(
                 child: Text(
                   l10n.closeDayFreeTomorrow,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: t.inkMuted),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: t.inkMuted),
                 ),
               ),
             ],
@@ -115,9 +114,8 @@ class _TomorrowLine extends StatelessWidget {
                   minutes == null
                       ? l10n.closeDayAllDay
                       : MinutesOfDay.format(minutes),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelMedium?.copyWith(color: t.inkMuted),
+                  style: Theme.of(context).textTheme.labelMedium
+                      ?.copyWith(color: t.inkMuted),
                 ),
               ),
             ),

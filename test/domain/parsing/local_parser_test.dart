@@ -126,11 +126,7 @@ final cases = <Case>[
     amount: 450,
     category: ExpenseCategory.food,
   ),
-  Case(
-    'mau coba cafe Y nanti',
-    type: ParseType.someday,
-    title: 'cafe Y',
-  ),
+  Case('mau coba cafe Y nanti', type: ParseType.someday, title: 'cafe Y'),
   Case(
     'Data Mining batal rabu',
     type: ParseType.classCancel,

@@ -105,9 +105,7 @@ class SmartInput {
     // Money without a currency (type switched in the preview) is in the
     // settings currency.
     final result = parsed.type.isMoney && parsed.currency == null
-        ? parsed.copyWith(
-            currency: parsed.priceCurrency ?? _settings.currency,
-          )
+        ? parsed.copyWith(currency: parsed.priceCurrency ?? _settings.currency)
         : parsed;
     final now = _ref.read(clockProvider).now();
     final needsSchedule =

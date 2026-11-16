@@ -164,9 +164,8 @@ class LabeledBox extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelMedium?.copyWith(color: t.inkMuted),
+                  style: Theme.of(context).textTheme.labelMedium
+                      ?.copyWith(color: t.inkMuted),
                 ),
                 const SizedBox(height: 2),
                 child,

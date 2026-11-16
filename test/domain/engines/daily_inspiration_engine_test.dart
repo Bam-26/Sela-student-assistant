@@ -118,7 +118,9 @@ void main() {
     final bundled = DailyInspirationEngine(
       source: source,
       store: store,
-      bundledVerses: {for (final r in verseRefs) r.apiReference: 'Bundled NLT.'},
+      bundledVerses: {
+        for (final r in verseRefs) r.apiReference: 'Bundled NLT.',
+      },
     );
     final verse = await bundled.today(monday, InspirationMode.verse);
     expect(verse!.text, 'Bundled NLT.');

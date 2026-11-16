@@ -26,9 +26,8 @@ class LastTouchesStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = SelaTokens.of(context);
-    final help = Theme.of(
-      context,
-    ).textTheme.bodySmall?.copyWith(color: t.inkMuted);
+    final help = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: t.inkMuted);
     return OnboardingStep(
       title: l10n.onbLastTitle,
       mood: mood,
@@ -85,9 +84,8 @@ class LastTouchesStep extends StatelessWidget {
               Expanded(
                 child: Text(
                   l10n.onbNotifWhy,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: t.inkMuted),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: t.inkMuted),
                 ),
               ),
             ],

@@ -42,3 +42,10 @@ Last updated: 2026-11-06. Project overview: `docs/SELA-RANGKUMAN.md` and `docs/S
 - "Asking AI" state on the Sela card and the parse preview.
 - Open questions: Unscheduled = undated to-dos?; delete-by-typing yes/no.
 - Not now: Calendar Day mode, collapsed empty hours row. Do not merge 119eb54.
+
+## BYOK (bring your own key) — 2026-11-16
+- Stage 1 done (not verified on a phone): key store, provider choice in settings, AI & Voice screen with pickers and key/custom sheets.
+- Next: stage 3 phone voice (mic button, permission, listening state), stage 4 voice AI (ElevenLabs + meter, OpenAI/Groq/custom, fallback), stage 5 number words + privacy text in Terms.
+- Stage 2 done (not verified with real keys): text AI calls for Gemini, OpenAI, OpenRouter, Claude and custom; Test button; KEY INVALID / USED UP; requests-today count (in memory).
+- Voice AI choice still changes Settings only (stages 3-4).
+- To verify by hand: add a real key, tap Test, then type a line Sela does not understand.
