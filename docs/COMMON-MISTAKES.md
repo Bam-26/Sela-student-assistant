@@ -24,4 +24,5 @@ Mistakes already made on Sela. Read this at the start of a session, and add to i
 
 ## Tests
 - **Update tests when copy changes.** Many tests look for exact UI text, so search `test/` for the old string.
+- **`tester.pageBack()` only works in English.** It finds the back button by its "Back" tooltip, which is "Kembali" in Indonesian. In tests that run in both languages, tap `find.byType(BackButton)`.
 - **Tests written without running them are unproven.** Check them against the real classes and say they haven't been run.

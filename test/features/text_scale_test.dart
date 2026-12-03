@@ -167,7 +167,8 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('moneyAllTransactions')));
         await settle(tester);
         expect(tester.takeException(), isNull, reason: 'transactions');
-        await tester.pageBack();
+        // Not pageBack(): it looks for the English "Back" tooltip.
+        await tester.tap(find.byType(BackButton));
         await settle(tester);
         await tester.tap(find.byKey(const ValueKey('moneyAdd')));
         await settle(tester);
