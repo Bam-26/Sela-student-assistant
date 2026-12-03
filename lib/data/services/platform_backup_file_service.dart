@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../domain/services/backup_file_service.dart';
+import 'backup_validation.dart';
 
 /// [BackupFileService] with share_plus (export) and file_picker (import).
 class PlatformBackupFileService implements BackupFileService {
@@ -31,7 +32,13 @@ class PlatformBackupFileService implements BackupFileService {
       allowedExtensions: const ['json'],
     );
     if (file == null) return null;
+    if (await file.xFile.length() > maxBackupBytes) {
+      throw const FormatException('Backup too large');
+    }
     final bytes = await file.xFile.readAsBytes();
-    return utf8.decode(bytes, allowMalformed: true);
+    if (bytes.length > maxBackupBytes) {
+      throw const FormatException('Backup too large');
+    }
+    return utf8.decode(bytes);
   }
 }

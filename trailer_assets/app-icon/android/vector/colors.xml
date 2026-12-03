@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- DESIGN.md tokens: warm paper background, Sela brand indigo. -->
+    <color name="ic_launcher_background">#FBF8F3</color>
+    <color name="sela_brand">#5B5BD6</color>
+</resources>

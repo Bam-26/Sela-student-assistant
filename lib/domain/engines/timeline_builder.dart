@@ -2,7 +2,9 @@ import 'package:equatable/equatable.dart';
 
 import '../entities/item.dart';
 import '../entities/time_types.dart';
+import '../entities/work_session.dart';
 import 'class_occurrence.dart';
+import 'event_recurrence.dart';
 import 'free_slot_finder.dart';
 
 /// What a timeline row shows. The order is also the tie-break when two
@@ -12,7 +14,7 @@ enum TimelineEntryKind { classOccurrence, event, task, freeSlot }
 /// Duration assumed for an event with a start but no end.
 const int defaultEventMinutes = 60;
 
-/// Duration assumed for a scheduled task with no end and no estimate.
+/// Duration assumed for a scheduled task with no explicit end.
 const int defaultTaskMinutes = 30;
 
 /// One row of a day's timeline (minutes of day, clipped to that day).
@@ -24,6 +26,7 @@ class TimelineEntry extends Equatable {
     required this.isBusy,
     this.occurrence,
     this.item,
+    this.session,
   });
 
   factory TimelineEntry.occurrence(ClassOccurrence o) => TimelineEntry._(
@@ -34,14 +37,20 @@ class TimelineEntry extends Equatable {
     occurrence: o,
   );
 
-  factory TimelineEntry.item(Item item, MinuteRange range) => TimelineEntry._(
+  factory TimelineEntry.item(
+    Item item,
+    MinuteRange range, {
+    WorkSession? session,
+  }) => TimelineEntry._(
     kind: item.type == ItemType.event
         ? TimelineEntryKind.event
         : TimelineEntryKind.task,
     startMinutes: range.start,
     endMinutes: range.end,
     // A finished task no longer blocks the time it was planned for.
-    isBusy: !(item.type == ItemType.task && item.done),
+    isBusy:
+        !(item.type == ItemType.task && (item.done || session?.done == true)),
+    session: session,
     item: item,
   );
 
@@ -60,6 +69,7 @@ class TimelineEntry extends Equatable {
   final bool isBusy;
   final ClassOccurrence? occurrence;
   final Item? item;
+  final WorkSession? session;
 
   MinuteRange get range => MinuteRange(startMinutes, endMinutes);
   int get durationMinutes => endMinutes - startMinutes;
@@ -72,18 +82,30 @@ class TimelineEntry extends Equatable {
     isBusy,
     occurrence,
     item,
+    session,
   ];
 }
 
 /// The part of [item]'s scheduled time that falls on [date], or null when it
 /// is unscheduled, not an event/task, or on another day.
 MinuteRange? itemRangeOn(Item item, LocalDate date) {
+  if (item.type == ItemType.event && item.repeat != null) {
+    final ranges = [
+      for (final occurrence in eventInstances(item, date, date.addDays(1)))
+        ?itemRangeOn(occurrence.copyWith(repeat: null), date),
+    ];
+    if (ranges.isEmpty) return null;
+    return MinuteRange(
+      ranges.map((r) => r.start).reduce((a, b) => a < b ? a : b),
+      ranges.map((r) => r.end).reduce((a, b) => a > b ? a : b),
+    );
+  }
   final start = item.startAt;
   if (start == null) return null;
   if (item.type != ItemType.event && item.type != ItemType.task) return null;
   final fallback = item.type == ItemType.event
       ? defaultEventMinutes
-      : (item.estimateMinutes ?? defaultTaskMinutes);
+      : defaultTaskMinutes;
   var end = item.endAt ?? start.add(Duration(minutes: fallback));
   if (!end.isAfter(start)) end = start.add(const Duration(minutes: 1));
   final dayStart = date.toDateTime();
@@ -103,9 +125,23 @@ List<TimelineEntry> scheduledEntries({
 }) => [
   for (final o in occurrences)
     if (o.date == date) TimelineEntry.occurrence(o),
-  for (final item in items)
-    if (itemRangeOn(item, date) case final range?)
-      TimelineEntry.item(item, range),
+  for (final task in items.where((i) => i.type == ItemType.task))
+    for (final session in task.sessions)
+      if (itemRangeOn(
+            task.copyWith(
+              type: ItemType.event,
+              repeat: null,
+              startAt: session.startAt,
+              endAt: session.endAt,
+            ),
+            date,
+          )
+          case final range?)
+        TimelineEntry.item(task, range, session: session),
+  for (final original in items.where((i) => i.type != ItemType.task))
+    for (final item in eventInstances(original, date, date.addDays(1)))
+      if (itemRangeOn(item.copyWith(repeat: null), date) case final range?)
+        TimelineEntry.item(item, range),
 ];
 
 /// The busy ranges on [date]: non-cancelled, non-moved-away classes, events
@@ -205,7 +241,9 @@ List<Item> unscheduledToday(Iterable<Item> items, LocalDate date) => [
   for (final item in items)
     if (item.type == ItemType.task &&
         !item.done &&
-        item.startAt == null &&
+        !item.sessions.any(
+          (s) => !s.done && LocalDate.fromDateTime(s.startAt) == date,
+        ) &&
         item.dueAt != null &&
         LocalDate.fromDateTime(item.dueAt!) == date)
       item,

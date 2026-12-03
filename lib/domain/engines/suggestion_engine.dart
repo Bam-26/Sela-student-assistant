@@ -22,13 +22,36 @@ enum SuggestionReason {
   breather,
 }
 
-/// Estimate assumed for a task or idea without one.
+/// Default task allocation and fallback duration for a wishlist activity.
 const int defaultSuggestionMinutes = 30;
 
 /// Tasks due later than this many days ahead are not suggested.
 const int suggestionHorizonDays = 7;
 
 enum MealType { lunch, dinner }
+
+/// Identifies meals created by Got it, including the original minute-based
+/// ids. The scheduled date is authoritative after editing/moving an event.
+MealType? scheduledMealType(Item item, LocalDate date) {
+  if (item.type != ItemType.event ||
+      item.startAt == null ||
+      LocalDate.fromDateTime(item.startAt!) != date) {
+    return null;
+  }
+  final match = RegExp(r'^sela-\d{4}-\d{2}-\d{2}-meal-(.+)$')
+      .firstMatch(item.id);
+  if (match == null) return null;
+  final suffix = match.group(1)!;
+  for (final meal in MealType.values) {
+    if (suffix == meal.name || suffix.startsWith('${meal.name}-')) return meal;
+  }
+  final minutes = int.tryParse(suffix);
+  if (minutes == null) return null;
+  return mealWindows
+      .where((w) => minutes >= w.range.start && minutes < w.range.end)
+      .firstOrNull
+      ?.type;
+}
 
 /// When a meal may be suggested, and when it ideally starts.
 class MealWindow {
@@ -134,6 +157,7 @@ List<Suggestion> suggest({
   List<Item> someday = const [],
   ExtractedRules rules = ExtractedRules.empty,
   List<SuggestionFeedback> feedback = const [],
+  Set<MealType> scheduledMeals = const {},
 }) {
   final today = LocalDate.fromDateTime(now);
   if (date.isBefore(today)) return const [];
@@ -154,7 +178,7 @@ List<Suggestion> suggest({
     for (final t in tasks)
       if (t.type == ItemType.task &&
           !t.done &&
-          t.startAt == null &&
+          !t.isScheduled &&
           _withinHorizon(t, date))
         t,
   ];
@@ -163,7 +187,7 @@ List<Suggestion> suggest({
       if (s.type == ItemType.someday && !s.done && !s.isThing) s,
   ];
   final used = <String>{};
-  final mealsUsed = <MealType>{};
+  final mealsUsed = <MealType>{...scheduledMeals};
   final out = <Suggestion>[];
 
   for (final slot in [...slots]..sort((a, b) => a.start.compareTo(b.start))) {
@@ -219,11 +243,22 @@ List<Suggestion> suggest({
     Suggestion? fit(Item item, SuggestionKind kind) {
       if (used.contains(item.id) || skipped(slot, item.id)) return null;
       final minBlock = rules.minBlockFor(item.title, item.tags);
-      final estimate = item.estimateMinutes ?? defaultSuggestionMinutes;
+      final estimate = item.type == ItemType.someday
+          ? item.estimateMinutes ?? defaultSuggestionMinutes
+          : defaultSuggestionMinutes;
       final needs = minBlock != null && minBlock > estimate
           ? minBlock
           : estimate;
       if (room < needs || needs <= 0) return null;
+      // Never propose work that ends after a deadline still ahead. Overdue
+      // tasks are offered anyway: the card says they are overdue.
+      final due = item.dueAt;
+      if (kind == SuggestionKind.doTask &&
+          due != null &&
+          !due.isBefore(now) &&
+          date.toDateTime(studyStart + needs).isAfter(due)) {
+        return null;
+      }
       final (reason, days) = kind == SuggestionKind.someday
           ? (SuggestionReason.somedayIdea, null)
           : _urgency(item, date, now);

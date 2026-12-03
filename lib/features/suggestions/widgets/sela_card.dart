@@ -5,10 +5,15 @@ import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/sela_mascot.dart';
+import '../../../core/widgets/sela_snack_bar.dart';
 import '../../../core/widgets/stempel.dart';
 import '../../../core/widgets/tear_line.dart';
 import '../../../domain/engines/suggestion_engine.dart';
+import '../../../domain/entities/item.dart';
+import '../../../domain/entities/item_change.dart';
 import '../../../domain/entities/time_types.dart';
+import '../../items/providers.dart';
+import '../../items/widgets/item_feedback.dart';
 import '../providers.dart';
 
 /// The floating Sela card on Today (SPEC F7, DESIGN): one suggestion at a
@@ -46,16 +51,30 @@ class _SelaCardState extends ConsumerState<SelaCard> {
   Future<void> _putHere(Suggestion s) => _run(() async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final moved = await ref.read(suggestionActionsProvider).putHere(s);
-    if (moved != null) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            l10n.suggestMoved(moved.title, MinutesOfDay.format(s.startMinutes)),
-          ),
-        ),
-      );
+    final ({Item item, ItemChange? change}) result;
+    try {
+      result = await ref.read(suggestionActionsProvider).putHereChange(s);
+    } on Object {
+      messenger.showSnackBar(selaSnackBar(content: Text(l10n.itemSaveFailed)));
+      return;
     }
+    final moved = result.item;
+    final change = result.change;
+    final message = l10n.suggestMoved(
+      moved.title,
+      MinutesOfDay.format(
+        moved.startAt == null
+            ? s.startMinutes
+            : MinutesOfDay.fromDateTime(moved.startAt!),
+      ),
+    );
+    if (change == null) {
+      // Already planned earlier: nothing new to take back.
+      messenger.showSnackBar(selaSnackBar(content: Text(message)));
+      return;
+    }
+    final actions = ref.read(itemActionsProvider);
+    showUndoFeedback(messenger, l10n, message, () => actions.undo(change));
   });
 
   @override
@@ -157,7 +176,7 @@ class _CardBody extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ColoredBox(
-              color: t.brandSoft,
+              color: const Color(0xFF34466F),
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   SelaSpacing.md,
@@ -186,7 +205,7 @@ class _CardBody extends StatelessWidget {
                             child: Text(
                               lead,
                               key: const ValueKey('selaCardLead'),
-                              style: SelaType.display(16, color: t.ink),
+                              style: SelaType.display(16, color: Colors.white),
                             ),
                           ),
                           if (item != null)
@@ -204,8 +223,12 @@ class _CardBody extends StatelessWidget {
                       IconButton(
                         key: const ValueKey('selaCardNext'),
                         tooltip: l10n.suggestNext,
-                        visualDensity: VisualDensity.compact,
+                        constraints: const BoxConstraints(
+                          minWidth: 44,
+                          minHeight: 44,
+                        ),
                         onPressed: onNext,
+                        color: Colors.white,
                         icon: const Icon(Icons.chevron_right),
                       ),
                   ],
@@ -235,41 +258,44 @@ class _CardBody extends StatelessWidget {
                       style: SelaType.display(22, color: t.ink, height: 1.05),
                     ),
                   ),
-                  const SizedBox(height: SelaSpacing.xs),
-                  Text(
-                    s.kind == SuggestionKind.meal
-                        ? Fmt.timeRange(w.start, w.end)
-                        : l10n.freeSlot(
-                            Fmt.timeRange(w.start, w.end),
-                            Fmt.duration(l10n, w.duration),
-                          ),
-                    key: const ValueKey('selaCardSlot'),
-                    style: SelaType.mono(13, color: t.inkMuted),
-                  ),
-                  Wrap(
-                    alignment: WrapAlignment.end,
+                  const SizedBox(height: 2),
+                  OverflowBar(
+                    alignment: MainAxisAlignment.spaceBetween,
+                    overflowAlignment: OverflowBarAlignment.end,
+                    spacing: 8,
+                    overflowSpacing: 2,
                     children: [
-                      TextButton(
-                        key: const ValueKey('selaCardDismiss'),
-                        style: _tight,
-                        onPressed: busy ? null : onDismiss,
-                        child: Text(l10n.suggestDismiss),
+                      Text(
+                        Fmt.timeRange(w.start, w.end),
+                        key: const ValueKey('selaCardSlot'),
+                        style: SelaType.display(20, color: t.inkMuted),
                       ),
-                      TextButton(
-                        key: const ValueKey('selaCardLater'),
-                        style: _tight,
-                        onPressed: busy ? null : onLater,
-                        child: Text(l10n.suggestLater),
-                      ),
-                      FilledButton(
-                        key: const ValueKey('selaCardPut'),
-                        style: _tight,
-                        onPressed: busy ? null : onPutHere,
-                        child: Text(
-                          item != null
-                              ? l10n.suggestPutHere
-                              : l10n.suggestGotIt,
-                        ),
+                      Wrap(
+                        alignment: WrapAlignment.end,
+                        children: [
+                          TextButton(
+                            key: const ValueKey('selaCardDismiss'),
+                            style: _tight,
+                            onPressed: busy ? null : onDismiss,
+                            child: Text(l10n.suggestDismiss),
+                          ),
+                          TextButton(
+                            key: const ValueKey('selaCardLater'),
+                            style: _tight,
+                            onPressed: busy ? null : onLater,
+                            child: Text(l10n.suggestLater),
+                          ),
+                          FilledButton(
+                            key: const ValueKey('selaCardPut'),
+                            style: _tight,
+                            onPressed: busy ? null : onPutHere,
+                            child: Text(
+                              item != null
+                                  ? l10n.suggestPutHere
+                                  : l10n.suggestGotIt,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -287,7 +313,7 @@ class _CardBody extends StatelessWidget {
     padding: WidgetStatePropertyAll(
       EdgeInsets.symmetric(horizontal: SelaSpacing.sm),
     ),
-    visualDensity: VisualDensity.compact,
+    minimumSize: WidgetStatePropertyAll(Size(44, 44)),
   );
 
   /// The whole sentence, for screen readers and meal/rest titles.

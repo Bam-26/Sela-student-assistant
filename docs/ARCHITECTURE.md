@@ -28,7 +28,7 @@ Rules:
 
 ```
 lib/
-  main.dart                     # bootstrap: init DB, (try) Firebase, notifications, run app
+  main.dart                     # bootstrap: Flutter bindings, font licences, ProviderScope
   app.dart                      # MaterialApp.router, theme, l10n
   core/
     clock.dart                  # Clock interface + SystemClock
@@ -59,8 +59,8 @@ lib/
     db/                         # Drift tables, database.dart, daos, mappers
     repositories/               # Drift implementations
     services/
-      gemini_ai_service.dart    # firebase_ai implementation
-      disabled_ai_service.dart  # used when Firebase not configured
+      byok_text_ai.dart         # user's chosen provider over HTTPS
+      disabled_ai_service.dart  # used without a configured text provider
       local_notification_scheduler.dart
   features/
     onboarding/  today/  calendar/  schedule/  input/  suggestions/
@@ -91,7 +91,7 @@ Note: `package:html` is a pure-Dart HTML parser — allowed in `domain/importers
 | Files | file_picker (import), share_plus (export backup) |
 | App info | package_info_plus (Settings → About version) |
 | Markdown | flutter_markdown (or markdown_widget if the former is discontinued) |
-| AI | firebase_core, firebase_ai |
+| AI | Provider HTTPS APIs, user keys in flutter_secure_storage |
 | Fonts | bundled TTF in assets/fonts (no runtime fetching) |
 | Tests | flutter_test, mocktail (optional) |
 
@@ -130,15 +130,18 @@ the minute. `RecurrenceEngine.occurrencesOn` and `ScheduleSource.entriesOn` are 
 (both are immutable and rebuilt only when their data changes), so a tick only redoes free slots.
 
 **Suggestions**: for each slot (soonest first) pick the best candidate: tasks not done, unscheduled,
-due within 7 days, estimate ≤ slot length, rule-compatible (minBlock, quiet hours). Score = urgency
-(due soon) + fit (estimate/slot ratio close to 1) − penalty if dismissed earlier today. Fallback: Someday items
+due within 7 days, allocation ≤ slot length, rule-compatible (minBlock, quiet hours). Task allocation is 30 minutes or the larger minBlock. Score = urgency
+(due soon) + fit (allocation/slot ratio close to 1) − penalty if dismissed earlier today. Fallback: Someday items
 tagged short. Meal suggestions only if slot ≥ rule `noMealSuggestionUnder` (default 75 min) and slot overlaps 11:30–14:00 or 18:00–20:30.
 
-## Firebase / AI (configured by the user LATER)
-- `lib/firebase_options.dart` is a **placeholder** that throws `UnsupportedError` until the user runs
-  `flutterfire configure`. `main.dart` wraps `Firebase.initializeApp` in try/catch; on failure the app
-  uses `DisabledAiService` and Settings shows "AI not configured".
-- `GeminiAiService` uses Firebase AI Logic with the **Gemini Developer API** backend
-  (`FirebaseAI.googleAI()`), JSON output with a response schema matching `ParseResult`.
-  Model id lives in `core/ai_config.dart` (one constant) so it's easy to update.
-- AI is only called when local parser confidence < 0.6 and the user enabled AI.
+## Optional provider AI
+
+- Text AI is selected in Settings → AI & Voice and uses the student's own API key.
+  Provider choices and model ids live in settings. Keys live in secure storage.
+- `aiServiceProvider` creates `ByokTextAi` for a selected provider, or
+  `DisabledAiService` when a text provider has not been configured.
+- The local parser runs first. Text AI is called for low-confidence input when enabled.
+  Errors and timeouts return the local result.
+- Gemini is supported through its direct API using the user's key.
+- App startup initializes Flutter and the provider scope. Platform services initialize lazily.
+- Cross-device synchronization is a future enhancement recorded in `docs/IMPROVEMENTS.md`.

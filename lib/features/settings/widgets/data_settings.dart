@@ -5,6 +5,7 @@ import '../../../core/haptics.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/sela_snack_bar.dart';
 import '../../../domain/entities/time_types.dart';
 import '../../../domain/services/backup_service.dart';
 
@@ -57,8 +58,7 @@ class DataSettings extends ConsumerWidget {
           .share(json, 'sela-backup-${today.toIso()}.json');
       Haptics.success();
       _say(messenger, l10n.backupExported);
-    } on Object catch (e) {
-      debugPrint('Backup export failed: $e');
+    } on Object {
       _say(messenger, l10n.backupFailed);
     }
   }
@@ -82,7 +82,14 @@ class DataSettings extends ConsumerWidget {
     );
     if (!second) return;
     final services = ref.read(backupServiceProvider);
-    await services.resetAll();
+    try {
+      await services.resetAll();
+    } on Object {
+      if (context.mounted) {
+        _showMessage(ScaffoldMessenger.of(context), l10n.backupFailed);
+      }
+      return;
+    }
     Haptics.delete();
     // onboardingDone is false again → the router sends the user to
     // onboarding.
@@ -95,7 +102,7 @@ class DataSettings extends ConsumerWidget {
 
 void _showMessage(ScaffoldMessengerState messenger, String text) => messenger
   ..hideCurrentSnackBar()
-  ..showSnackBar(SnackBar(content: Text(text)));
+  ..showSnackBar(selaSnackBar(content: Text(text)));
 
 /// Pick a backup file → confirm → replace all data. Returns true when the
 /// backup was restored; the user is told about every failure. Shared by
@@ -106,8 +113,7 @@ Future<bool> importBackupFlow(BuildContext context, WidgetRef ref) async {
   final String? json;
   try {
     json = await ref.read(backupFileServiceProvider).pickJson();
-  } on Object catch (e) {
-    debugPrint('Backup pick failed: $e');
+  } on Object {
     _showMessage(messenger, l10n.backupFailed);
     return false;
   }
@@ -122,12 +128,10 @@ Future<bool> importBackupFlow(BuildContext context, WidgetRef ref) async {
   if (!ok) return false;
   try {
     await ref.read(backupServiceProvider).importJson(json);
-  } on BackupFormatException catch (e) {
-    debugPrint('$e');
+  } on BackupFormatException {
     _showMessage(messenger, l10n.backupInvalid);
     return false;
-  } on Object catch (e) {
-    debugPrint('Backup import failed: $e');
+  } on Object {
     _showMessage(messenger, l10n.backupFailed);
     return false;
   }

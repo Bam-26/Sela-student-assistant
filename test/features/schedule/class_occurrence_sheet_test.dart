@@ -59,7 +59,12 @@ void main() {
   testWidgets('cancel this week writes a cancelled exception', (tester) async {
     final data = FakeData();
     await _open(tester, data, _occ());
-    expect(find.text('SWE403 · Data Mining'), findsOneWidget);
+    // The sheet opens with the class's own ticket, then the actions.
+    expect(find.text('Data Mining'), findsOneWidget);
+    expect(find.textContaining('A4#111 · SWE403'), findsOneWidget);
+    expect(find.textContaining('This week only'), findsOneWidget);
+    expect(find.textContaining('No class on'), findsOneWidget);
+    expect(find.text('Pick another day or time'), findsOneWidget);
     expect(find.text('Undo change'), findsNothing);
     await tester.tap(find.text('Cancel this week'));
     await _settle(tester);
@@ -113,6 +118,7 @@ void main() {
       _occ(status: OccurrenceStatus.movedAway, exception: existing),
     );
     expect(find.text('Cancel this week'), findsNothing);
+    expect(find.text('Back to the usual timetable'), findsOneWidget);
     await tester.tap(find.text('Undo change'));
     await _settle(tester);
     expect(await data.schedule.getExceptions(), isEmpty);

@@ -98,6 +98,426 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @tabTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get tabTasks;
+
+  /// No description provided for @dueInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Due in 1 day} other{Due in {count} days}}'**
+  String dueInDays(int count);
+
+  /// No description provided for @dueLateDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Overdue · 1 day} other{Overdue · {count} days}}'**
+  String dueLateDays(int count);
+
+  /// No description provided for @dateUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use date'**
+  String get dateUse;
+
+  /// No description provided for @inboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get inboxTitle;
+
+  /// No description provided for @markdownImageHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Image hidden for privacy'**
+  String get markdownImageHidden;
+
+  /// No description provided for @aiKeyNotRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'The key couldn\'t be removed. Please try again.'**
+  String get aiKeyNotRemoved;
+
+  /// No description provided for @inboxAllTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'All tasks'**
+  String get inboxAllTasks;
+
+  /// No description provided for @inboxOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get inboxOpen;
+
+  /// No description provided for @inboxNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get inboxNoDate;
+
+  /// No description provided for @inboxUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get inboxUpcoming;
+
+  /// No description provided for @inboxOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get inboxOverdue;
+
+  /// No description provided for @inboxDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get inboxDone;
+
+  /// No description provided for @inboxToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get inboxToday;
+
+  /// No description provided for @inboxCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get inboxCompleted;
+
+  /// No description provided for @inboxCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{open} open · {undated} without a date'**
+  String inboxCounts(int open, int undated);
+
+  /// No description provided for @inboxEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks here yet.'**
+  String get inboxEmpty;
+
+  /// No description provided for @inboxEmptyUndated.
+  ///
+  /// In en, this message translates to:
+  /// **'No undated tasks.'**
+  String get inboxEmptyUndated;
+
+  /// No description provided for @inboxCaughtUp.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up.'**
+  String get inboxCaughtUp;
+
+  /// No description provided for @inboxEmptyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed tasks will appear here.'**
+  String get inboxEmptyDone;
+
+  /// No description provided for @inboxUndatedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Your undated to-dos are kept in Inbox.'**
+  String get inboxUndatedSummary;
+
+  /// No description provided for @inboxView.
+  ///
+  /// In en, this message translates to:
+  /// **'View {count}'**
+  String inboxView(int count);
+
+  /// No description provided for @inboxMoreDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'All tasks, including those without a date'**
+  String get inboxMoreDetail;
+
+  /// No description provided for @taskCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Task completed'**
+  String get taskCompleted;
+
+  /// No description provided for @taskReopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Task reopened'**
+  String get taskReopened;
+
+  /// No description provided for @taskNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Done · next {date}'**
+  String taskNext(String date);
+
+  /// No description provided for @itemChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This item changed. Open it again to try.'**
+  String get itemChanged;
+
+  /// No description provided for @itemSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the item. Please try again.'**
+  String get itemSaveFailed;
+
+  /// No description provided for @itemUndoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t undo: this item has changed since then.'**
+  String get itemUndoFailed;
+
+  /// No description provided for @repeatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get repeatLabel;
+
+  /// No description provided for @repeatScheduleDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled date'**
+  String get repeatScheduleDate;
+
+  /// No description provided for @repeatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat task'**
+  String get repeatTitle;
+
+  /// No description provided for @repeatNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t repeat'**
+  String get repeatNone;
+
+  /// No description provided for @repeatDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get repeatDaily;
+
+  /// No description provided for @repeatWeekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekdays · Mon–Fri'**
+  String get repeatWeekdays;
+
+  /// No description provided for @repeatWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get repeatWeekly;
+
+  /// No description provided for @repeatMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get repeatMonthly;
+
+  /// No description provided for @repeatEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Every'**
+  String get repeatEvery;
+
+  /// No description provided for @repeatDaysUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'day(s)'**
+  String get repeatDaysUnit;
+
+  /// No description provided for @repeatWeeksUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'week(s)'**
+  String get repeatWeeksUnit;
+
+  /// No description provided for @repeatMonthsUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'month(s)'**
+  String get repeatMonthsUnit;
+
+  /// No description provided for @repeatOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get repeatOn;
+
+  /// No description provided for @repeatEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get repeatEnds;
+
+  /// No description provided for @repeatNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get repeatNever;
+
+  /// No description provided for @repeatOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'On a date'**
+  String get repeatOnDate;
+
+  /// No description provided for @repeatLastDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Last date'**
+  String get repeatLastDate;
+
+  /// No description provided for @repeatDailySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {count} day(s)'**
+  String repeatDailySummary(int count);
+
+  /// No description provided for @repeatWeeklySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {count} week(s) · {days}'**
+  String repeatWeeklySummary(int count, String days);
+
+  /// No description provided for @repeatMonthlySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {count} month(s) · day {day}'**
+  String repeatMonthlySummary(int count, int day);
+
+  /// No description provided for @repeatMonthlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorter months use their last day.'**
+  String get repeatMonthlyHint;
+
+  /// No description provided for @repeatNeedsDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the first due date for this repeating task.'**
+  String get repeatNeedsDate;
+
+  /// No description provided for @repeatInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the repeat days and end date.'**
+  String get repeatInvalid;
+
+  /// No description provided for @repeatScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes apply to this and following occurrences.'**
+  String get repeatScope;
+
+  /// No description provided for @repeatDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete repeating task?'**
+  String get repeatDeleteTitle;
+
+  /// No description provided for @repeatDeleteEventTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete repeating event?'**
+  String get repeatDeleteEventTitle;
+
+  /// No description provided for @repeatThis.
+  ///
+  /// In en, this message translates to:
+  /// **'This occurrence'**
+  String get repeatThis;
+
+  /// No description provided for @repeatThisHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the next ones'**
+  String get repeatThisHint;
+
+  /// No description provided for @repeatFollowing.
+  ///
+  /// In en, this message translates to:
+  /// **'This and following'**
+  String get repeatFollowing;
+
+  /// No description provided for @repeatFollowingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the remaining occurrences'**
+  String get repeatFollowingHint;
+
+  /// No description provided for @wishSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search wishlist'**
+  String get wishSearchHint;
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchTitle;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tasks, events, notes…'**
+  String get searchHint;
+
+  /// No description provided for @searchAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get searchAll;
+
+  /// No description provided for @searchTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get searchTasks;
+
+  /// No description provided for @searchEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get searchEvents;
+
+  /// No description provided for @searchNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get searchNotes;
+
+  /// No description provided for @searchIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a task, event or note.'**
+  String get searchIntro;
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches. Try another word.'**
+  String get searchNoResults;
+
+  /// No description provided for @searchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} results'**
+  String searchResults(int count);
+
+  /// No description provided for @searchMoreDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks, events and notes'**
+  String get searchMoreDetail;
+
   /// App name, not translated.
   ///
   /// In en, this message translates to:
@@ -410,6 +830,24 @@ abstract class AppLocalizations {
   /// **'I couldn\'t open that file. Could you try another one?'**
   String get importFailed;
 
+  /// No description provided for @importSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the timetable. Please try again.'**
+  String get importSaveFailed;
+
+  /// No description provided for @labelEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get labelEndDate;
+
+  /// No description provided for @navigationMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get navigationMenu;
+
   /// No description provided for @importPreviewTitle.
   ///
   /// In en, this message translates to:
@@ -638,6 +1076,12 @@ abstract class AppLocalizations {
   /// **'Last touches'**
   String get onbLastTitle;
 
+  /// No description provided for @onbDailyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily setup'**
+  String get onbDailyTitle;
+
   /// No description provided for @onbBriefingLabel.
   ///
   /// In en, this message translates to:
@@ -650,10 +1094,16 @@ abstract class AppLocalizations {
   /// **'Currency'**
   String get onbCurrencyLabel;
 
+  /// No description provided for @onbNotifLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get onbNotifLabel;
+
   /// No description provided for @onbNotifWhy.
   ///
   /// In en, this message translates to:
-  /// **'One last thing! Can I send you reminders and daily briefings? You can always say no.'**
+  /// **'Turn on to allow reminders and daily briefings.'**
   String get onbNotifWhy;
 
   /// No description provided for @suggestLunch.
@@ -721,6 +1171,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Courses'**
   String get coursesTitle;
+
+  /// No description provided for @timetableFreshSemester.
+  ///
+  /// In en, this message translates to:
+  /// **'A fresh semester'**
+  String get timetableFreshSemester;
+
+  /// No description provided for @timetableWeek1Starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Week 1 starts'**
+  String get timetableWeek1Starts;
+
+  /// No description provided for @timetableDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get timetableDuration;
+
+  /// No description provided for @timetableWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 week} other{{count} weeks}}'**
+  String timetableWeeks(int count);
+
+  /// No description provided for @timetableCourseCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 course} other{{count} courses}}'**
+  String timetableCourseCount(int count);
 
   /// No description provided for @courseSessionsCount.
   ///
@@ -811,6 +1291,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start'**
   String get labelStart;
+
+  /// No description provided for @problemChangeTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one existing task, event or class to change. Use its exact title or course code.'**
+  String get problemChangeTarget;
+
+  /// No description provided for @timeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start time'**
+  String get timeStart;
+
+  /// No description provided for @timeEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End time'**
+  String get timeEnd;
+
+  /// No description provided for @timeSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select time'**
+  String get timeSelect;
+
+  /// No description provided for @timeHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Hour'**
+  String get timeHour;
+
+  /// No description provided for @timeMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Minute'**
+  String get timeMinute;
+
+  /// No description provided for @time24Hour.
+  ///
+  /// In en, this message translates to:
+  /// **'24 HOUR'**
+  String get time24Hour;
+
+  /// No description provided for @timeErase.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase digit'**
+  String get timeErase;
+
+  /// No description provided for @timeUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use time'**
+  String get timeUse;
+
+  /// No description provided for @timeNextEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: end'**
+  String get timeNextEnd;
+
+  /// No description provided for @timeNoEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'No end time'**
+  String get timeNoEnd;
+
+  /// No description provided for @timeCompleteDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete both digits first.'**
+  String get timeCompleteDigits;
+
+  /// No description provided for @timeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use hours 00–23 and minutes 00–59.'**
+  String get timeInvalid;
+
+  /// No description provided for @timeEndDifferent.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an end time different from the start.'**
+  String get timeEndDifferent;
 
   /// No description provided for @labelEnd.
   ///
@@ -950,16 +1514,46 @@ abstract class AppLocalizations {
   /// **'New room'**
   String get occNewVenue;
 
+  /// No description provided for @occThisWeekOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · This week only'**
+  String occThisWeekOnly(String date);
+
+  /// No description provided for @occCancelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No class on {date}'**
+  String occCancelHint(String date);
+
+  /// No description provided for @occMoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick another day or time'**
+  String get occMoveHint;
+
+  /// No description provided for @occRoomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this class. Your timetable stays the same.'**
+  String get occRoomHint;
+
+  /// No description provided for @occUndoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the usual timetable'**
+  String get occUndoHint;
+
   /// No description provided for @settingsSectionYou.
   ///
   /// In en, this message translates to:
-  /// **'You'**
+  /// **'Your space'**
   String get settingsSectionYou;
 
   /// No description provided for @settingsSectionSchedule.
   ///
   /// In en, this message translates to:
-  /// **'Schedule'**
+  /// **'Your day'**
   String get settingsSectionSchedule;
 
   /// No description provided for @settingsSectionApp.
@@ -1382,6 +1976,12 @@ abstract class AppLocalizations {
   /// **'Untitled'**
   String get noteUntitled;
 
+  /// No description provided for @noteMoreLines.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String noteMoreLines(int count);
+
   /// No description provided for @noteDeleteConfirm.
   ///
   /// In en, this message translates to:
@@ -1610,6 +2210,18 @@ abstract class AppLocalizations {
   /// **'No course'**
   String get chipNoCourse;
 
+  /// No description provided for @coursePickerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Which class is it for?'**
+  String get coursePickerHint;
+
+  /// No description provided for @chipPicked.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked'**
+  String get chipPicked;
+
   /// No description provided for @chipAddAmount.
   ///
   /// In en, this message translates to:
@@ -1652,11 +2264,23 @@ abstract class AppLocalizations {
   /// **'Type'**
   String get labelType;
 
+  /// No description provided for @typePickerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it?'**
+  String get typePickerHint;
+
   /// No description provided for @categoryFood.
   ///
   /// In en, this message translates to:
   /// **'Food'**
   String get categoryFood;
+
+  /// No description provided for @categoryDrink.
+  ///
+  /// In en, this message translates to:
+  /// **'Drink'**
+  String get categoryDrink;
 
   /// No description provided for @categoryTransport.
   ///
@@ -1676,10 +2300,16 @@ abstract class AppLocalizations {
   /// **'Bills'**
   String get categoryBills;
 
+  /// No description provided for @categoryEntertainment.
+  ///
+  /// In en, this message translates to:
+  /// **'Entertainment'**
+  String get categoryEntertainment;
+
   /// No description provided for @categoryOther.
   ///
   /// In en, this message translates to:
-  /// **'Other'**
+  /// **'Others'**
   String get categoryOther;
 
   /// No description provided for @problemNeedsTitle.
@@ -2015,7 +2645,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionNotifications.
   ///
   /// In en, this message translates to:
-  /// **'Notifications'**
+  /// **'Reminders'**
   String get settingsSectionNotifications;
 
   /// No description provided for @settingsClassReminder.
@@ -2081,8 +2711,74 @@ abstract class AppLocalizations {
   /// No description provided for @moneyByCategory.
   ///
   /// In en, this message translates to:
-  /// **'This month by category'**
+  /// **'By category'**
   String get moneyByCategory;
+
+  /// No description provided for @moneyTodayDamage.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s damage'**
+  String get moneyTodayDamage;
+
+  /// No description provided for @moneyAllTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'All transactions'**
+  String get moneyAllTransactions;
+
+  /// No description provided for @moneyAllTransactionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Week and month history'**
+  String get moneyAllTransactionsHint;
+
+  /// No description provided for @moneyTodaySpending.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s spending'**
+  String get moneyTodaySpending;
+
+  /// No description provided for @moneyTodayNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing spent yet today.'**
+  String get moneyTodayNone;
+
+  /// No description provided for @moneyRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining this month'**
+  String get moneyRemaining;
+
+  /// No description provided for @moneyOverBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Over budget this month'**
+  String get moneyOverBudget;
+
+  /// No description provided for @moneyRemainingLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting low.'**
+  String get moneyRemainingLow;
+
+  /// No description provided for @moneyRemainingCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost gone. Go easy this week.'**
+  String get moneyRemainingCritical;
+
+  /// No description provided for @moneyRemainingOver.
+  ///
+  /// In en, this message translates to:
+  /// **'You spent {amount} more than you earned.'**
+  String moneyRemainingOver(String amount);
+
+  /// No description provided for @moneyRemainingNoIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Log your income to see what\'s left this month.'**
+  String get moneyRemainingNoIncome;
 
   /// No description provided for @moneyNoCategory.
   ///
@@ -2093,8 +2789,86 @@ abstract class AppLocalizations {
   /// No description provided for @moneyAdd.
   ///
   /// In en, this message translates to:
-  /// **'Add expense'**
+  /// **'Add'**
   String get moneyAdd;
+
+  /// No description provided for @moneyDefaultView.
+  ///
+  /// In en, this message translates to:
+  /// **'Default transaction view'**
+  String get moneyDefaultView;
+
+  /// No description provided for @moneyDefaultViewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the transaction view Money opens with.'**
+  String get moneyDefaultViewHelp;
+
+  /// No description provided for @moneyWeekHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday–Sunday'**
+  String get moneyWeekHelp;
+
+  /// No description provided for @moneyMonthHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar month'**
+  String get moneyMonthHelp;
+
+  /// No description provided for @moneySampleTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample transactions'**
+  String get moneySampleTransactions;
+
+  /// No description provided for @moneyTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get moneyTransactions;
+
+  /// No description provided for @moneySpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get moneySpent;
+
+  /// No description provided for @moneyHistoryCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'By category'**
+  String get moneyHistoryCategory;
+
+  /// No description provided for @categoryDetailEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this category this month.'**
+  String get categoryDetailEmpty;
+
+  /// No description provided for @moneyPreviousPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous period'**
+  String get moneyPreviousPeriod;
+
+  /// No description provided for @moneyNextPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Next period'**
+  String get moneyNextPeriod;
+
+  /// No description provided for @moneyPeriodEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions in this period.'**
+  String get moneyPeriodEmpty;
+
+  /// No description provided for @moneyMonthlyIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly income'**
+  String get moneyMonthlyIncome;
 
   /// No description provided for @moneyNewTitle.
   ///
@@ -2138,6 +2912,18 @@ abstract class AppLocalizations {
   /// **'Expense deleted'**
   String get moneyDeleted;
 
+  /// No description provided for @moneyEntryChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This transaction has changed. Reopen it before trying again.'**
+  String get moneyEntryChanged;
+
+  /// No description provided for @moneyDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the transaction. Please try again.'**
+  String get moneyDeleteFailed;
+
   /// No description provided for @dayToday.
   ///
   /// In en, this message translates to:
@@ -2171,7 +2957,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionData.
   ///
   /// In en, this message translates to:
-  /// **'Your data'**
+  /// **'Tools & data'**
   String get settingsSectionData;
 
   /// No description provided for @backupExport.
@@ -2207,7 +2993,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupImportConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'Restoring this backup will replace everything currently in Sela. This can\'t be undone.'**
+  /// **'Restoring this backup will replace your planning data and general settings. Your AI providers and keys stay on this device; enable AI yourself if needed. This can\'t be undone.'**
   String get backupImportConfirmBody;
 
   /// No description provided for @backupImportAction.
@@ -2557,6 +3343,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No set time'**
   String get wishNoTime;
+
+  /// No description provided for @wishPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan It'**
+  String get wishPlanTitle;
+
+  /// No description provided for @wishPlanOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get wishPlanOptional;
+
+  /// No description provided for @wishPlanSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Plan'**
+  String get wishPlanSave;
 
   /// No description provided for @wishPlanned.
   ///
@@ -3017,7 +3821,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiKeyNeedsUrl.
   ///
   /// In en, this message translates to:
-  /// **'Enter an address that starts with http:// or https://.'**
+  /// **'Use HTTPS. Local HTTP is available only in debug builds; keys sent to another device require HTTPS. Leave credentials, query parameters and fragments out of the address.'**
   String get aiKeyNeedsUrl;
 
   /// No description provided for @aiKeyNotSaved.
@@ -3091,6 +3895,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} is used up for now'**
   String aiNowUsedUp(String name);
+
+  /// No description provided for @inputMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak'**
+  String get inputMic;
+
+  /// No description provided for @inputMicStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get inputMicStop;
+
+  /// No description provided for @inputListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get inputListening;
+
+  /// No description provided for @inputMicUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Sela can\'t hear you. Allow the microphone for Sela in your phone settings.'**
+  String get inputMicUnavailable;
+
+  /// No description provided for @aiVoiceLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'I listen for'**
+  String get aiVoiceLanguage;
+
+  /// No description provided for @aiVoiceLangPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get aiVoiceLangPhone;
+
+  /// No description provided for @aiVoiceLangId.
+  ///
+  /// In en, this message translates to:
+  /// **'Indonesian'**
+  String get aiVoiceLangId;
+
+  /// No description provided for @aiVoiceLangEn.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get aiVoiceLangEn;
+
+  /// No description provided for @inputListeningTapStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening… tap stop when done'**
+  String get inputListeningTapStop;
+
+  /// No description provided for @inputVoiceRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t catch that. Say it again?'**
+  String get inputVoiceRetry;
+
+  /// No description provided for @aiQuotaCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} credits left'**
+  String aiQuotaCredits(String count);
+
+  /// No description provided for @aiQuotaMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {minutes} min left'**
+  String aiQuotaMinutes(int minutes);
+
+  /// No description provided for @aiQuotaResets.
+  ///
+  /// In en, this message translates to:
+  /// **'resets {date}'**
+  String aiQuotaResets(String date);
+
+  /// No description provided for @aiQuotaEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'An estimate from your remaining credits and what your last clip cost. Actual use can differ.'**
+  String get aiQuotaEstimate;
+
+  /// No description provided for @aiKeyNeedsModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the transcription model for this address.'**
+  String get aiKeyNeedsModel;
+
+  /// No description provided for @aiVoiceTestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Say a short line, then tap stop. Test records up to 5 seconds and sends it to this engine using your quota. It does not save an item.'**
+  String get aiVoiceTestHint;
+
+  /// No description provided for @aiVoiceTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t transcribe the clip. Check the engine, model and connection, then try again.'**
+  String get aiVoiceTestFailed;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms & privacy'**
+  String get termsTitle;
+
+  /// No description provided for @termsLocalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plans stay on this phone'**
+  String get termsLocalTitle;
+
+  /// No description provided for @termsLocalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks, notes, timetable and money entries are stored on this device. Sela has no account or automatic sync. Exported backups contain unencrypted planning data, so keep them somewhere private. AI keys are stored separately in encrypted phone storage and are excluded from Sela backups. Restore keeps this device\'s AI providers and cannot switch AI on. Markdown previews hide images to prevent tracking and file access.'**
+  String get termsLocalBody;
+
+  /// No description provided for @termsTextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When you ask AI'**
+  String get termsTextTitle;
+
+  /// No description provided for @termsTextBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The local parser reads your input first. If it is unsure and Ask AI is on, your line and context such as the date, currency, course names and unrecognized My Rules lines can be sent to the configured text AI. Your whole database is not sent. Test also sends a small request to the selected provider. Released versions require HTTPS. Local HTTP is available only during development and sends text and audio without encryption. Check the preview before saving.'**
+  String get termsTextBody;
+
+  /// No description provided for @termsVoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When you use the microphone'**
+  String get termsVoiceTitle;
+
+  /// No description provided for @termsVoiceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone\'s speech service follows your phone\'s speech and language settings; it may use the internet. Offline recognition depends on your device and installed language packs. If you select a cloud voice engine, Sela records up to 30 seconds and sends the clip to that provider under your account. Voice Test sends a clip of up to 5 seconds. Temporary recordings are deleted after reading or cancellation. Closing a recorder or putting Sela in the background discards an unsent clip; a request already sent cannot be recalled. Voice fills the input and preview, without saving an item automatically. If cloud transcription fails, the next attempt uses phone speech and you need to say the line again.'**
+  String get termsVoiceBody;
+
+  /// No description provided for @termsUsageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your provider and usage'**
+  String get termsUsageTitle;
+
+  /// No description provided for @termsUsageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional AI requests follow your provider\'s data practices, limits and pricing. Check those before adding a key or using a custom address. Sela\'s request and token counts reset when the app restarts. ElevenLabs credits come from your account; estimated minutes use the measured cost of a clip and can differ from actual use.'**
+  String get termsUsageBody;
+
+  /// No description provided for @aiVoiceAutoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto follows your phone’s language.'**
+  String get aiVoiceAutoHint;
+
+  /// No description provided for @aiVoiceIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sela listens for Indonesian.'**
+  String get aiVoiceIdHint;
+
+  /// No description provided for @aiVoiceEnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sela listens for English.'**
+  String get aiVoiceEnHint;
+
+  /// No description provided for @wishStubBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'BUY'**
+  String get wishStubBuy;
+
+  /// No description provided for @wishStubTry.
+  ///
+  /// In en, this message translates to:
+  /// **'TRY'**
+  String get wishStubTry;
+
+  /// No description provided for @noteTicketHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'A note to keep'**
+  String get noteTicketHeading;
+
+  /// No description provided for @noteTicketPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get noteTicketPersonal;
+
+  /// No description provided for @settingsGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it suggestions'**
+  String get settingsGotIt;
+
+  /// No description provided for @settingsGotItHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show meal and rest suggestions on Today.'**
+  String get settingsGotItHint;
+
+  /// No description provided for @notifPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission was not granted. Enable Sela notifications in your phone’s settings.'**
+  String get notifPermissionDenied;
+
+  /// No description provided for @inputCancelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel only this occurrence. Other dates stay unchanged.'**
+  String get inputCancelHint;
+
+  /// No description provided for @actionConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get actionConfirm;
 }
 
 class _AppLocalizationsDelegate

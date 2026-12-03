@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sela/core/theme/tokens.dart';
 import 'package:sela/domain/entities/app_settings.dart';
 import 'package:sela/domain/entities/class_exception.dart';
 import 'package:sela/domain/entities/item.dart';
 import 'package:sela/domain/entities/time_types.dart';
 import 'package:sela/features/items/providers.dart';
 import 'package:sela/features/today/widgets/day_timeline.dart';
+import 'package:sela/features/today/widgets/today_sections.dart';
 
 import '../../helpers/fake_clock.dart';
 import '../../helpers/fake_data.dart';
@@ -85,6 +87,175 @@ Future<FakeData> mondaySchedule() async {
 }
 
 void main() {
+  testWidgets('now marker stays above an ongoing task until its end time', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    final data = FakeData(settings: const AppSettings(onboardingDone: true));
+    await data.items.save(
+      task(
+        'active',
+        'Tugas big data',
+        startAt: DateTime(2026, 12, 2, 12, 10),
+        endAt: DateTime(2026, 12, 2, 12, 40),
+      ),
+    );
+    await data.items.save(
+      Item(
+        id: 'lunch',
+        type: ItemType.event,
+        title: 'Lunch',
+        startAt: DateTime(2026, 12, 2, 12, 40),
+        endAt: DateTime(2026, 12, 2, 13, 10),
+        createdAt: DateTime(2026, 12, 2),
+        updatedAt: DateTime(2026, 12, 2),
+      ),
+    );
+    final clock = FakeClock(DateTime(2026, 12, 2, 12, 11));
+    await pumpSelaApp(tester, data: data, clock: clock);
+    await settle(tester);
+    final line = find.byKey(const ValueKey('nowLine'));
+    final work = inTimeline(find.text('Tugas big data'));
+    final lunch = inTimeline(find.text('Lunch'));
+    double y(Finder f) => tester.getTopLeft(f).dy;
+    expect(y(line), lessThan(y(work)));
+    clock.set(DateTime(2026, 12, 2, 12, 39));
+    await tester.pump(const Duration(minutes: 1));
+    expect(y(line), lessThan(y(work)));
+    clock.set(DateTime(2026, 12, 2, 12, 40));
+    await tester.pump(const Duration(minutes: 1));
+    expect(y(line), greaterThan(y(work)));
+    expect(y(line), lessThan(y(lunch)));
+    clock.set(DateTime(2026, 12, 2, 13, 10));
+    await tester.pump(const Duration(minutes: 1));
+    expect(y(line), greaterThan(y(lunch)));
+  });
+
+  for (final late in [false, true]) {
+    testWidgets(
+      'Today shows only the populated ${late ? 'Overdue' : 'Due soon'} section',
+      (tester) async {
+        final data = FakeData(
+          settings: const AppSettings(onboardingDone: true),
+        );
+        await data.items.save(
+          task(
+            'only',
+            'Only deadline',
+            dueAt: late
+                ? DateTime(2026, 10, 19, 8)
+                : DateTime(2026, 10, 20, 23, 59),
+          ),
+        );
+        await pumpSelaApp(tester, data: data);
+        await settle(tester);
+        expect(
+          find.byKey(
+            ValueKey(late ? 'todayOverdueTitle' : 'todayDueSoonTitle'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(
+            ValueKey(late ? 'todayDueSoonTitle' : 'todayOverdueTitle'),
+          ),
+          findsNothing,
+        );
+        expect(find.text('Unscheduled today'), findsNothing);
+        expect(find.byKey(const ValueKey('due-only')), findsOneWidget);
+      },
+    );
+  }
+  for (final theme in [AppThemeMode.light, AppThemeMode.dark]) {
+    testWidgets(
+      'deadline tickets use a left date stub and open the editor ($theme)',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 900);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final data = FakeData(
+          settings: AppSettings(onboardingDone: true, themeMode: theme),
+        );
+        const title =
+            'Submit the complete big data assignment and supporting report';
+        await data.items.save(
+          task('deadline', title, dueAt: DateTime(2026, 10, 21, 23, 59)),
+        );
+        await data.items.save(
+          task('late', 'Overdue report', dueAt: DateTime(2026, 10, 18, 23, 59)),
+        );
+        await pumpSelaApp(tester, data: data);
+        await settle(tester);
+        final ticket = find.byKey(const ValueKey('due-deadline'));
+        final label = find.descendant(of: ticket, matching: find.text(title));
+        final date = find.descendant(of: ticket, matching: find.text('21'));
+        expect(
+          tester.getTopLeft(date).dx,
+          lessThan(tester.getTopLeft(label).dx),
+        );
+        expect(tester.getSize(ticket).width, greaterThan(280));
+        expect(tester.widget<Text>(label).style?.fontFamily, selaDisplayFamily);
+        expect(find.text('Due in 2 days'), findsOneWidget);
+        expect(find.text('Overdue · 1 day'), findsOneWidget);
+        expect(
+          tester.getTopLeft(find.byKey(const ValueKey('todayOverdueTitle'))).dy,
+          lessThan(
+            tester.getTopLeft(find.byKey(const ValueKey('due-late'))).dy,
+          ),
+        );
+        expect(
+          tester.getTopLeft(find.byKey(const ValueKey('due-late'))).dy,
+          lessThan(
+            tester
+                .getTopLeft(find.byKey(const ValueKey('todayDueSoonTitle')))
+                .dy,
+          ),
+        );
+        expect(
+          tester.getTopLeft(find.byKey(const ValueKey('todayDueSoonTitle'))).dy,
+          lessThan(tester.getTopLeft(ticket).dy),
+        );
+        await tester.ensureVisible(label);
+        await tester.tap(label);
+        await settle(tester);
+        expect(
+          tester
+              .widget<TextField>(find.byKey(const ValueKey('itemTitle')))
+              .controller
+              ?.text,
+          title,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets(
+    'empty Today hides the unscheduled heading and collection links',
+    (tester) async {
+      await pumpSelaApp(tester);
+      await settle(tester);
+      expect(find.text('Unscheduled today'), findsNothing);
+      expect(find.byKey(const ValueKey('todayAllTasks')), findsNothing);
+      expect(find.byKey(const ValueKey('todayUndated')), findsNothing);
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Tasks'));
+      await settle(tester);
+      expect(find.widgetWithText(AppBar, 'Tasks'), findsOneWidget);
+    },
+  );
+
+  testWidgets('undated tasks have a shortcut without the unscheduled heading', (
+    tester,
+  ) async {
+    final data = FakeData(settings: const AppSettings(onboardingDone: true));
+    await data.items.save(task('undated', 'Read a chapter'));
+    await pumpSelaApp(tester, data: data);
+    await settle(tester);
+    expect(find.text('Unscheduled today'), findsNothing);
+    expect(find.byKey(const ValueKey('todayUndated')), findsOneWidget);
+  });
   testWidgets('timeline: classes in order, cancelled, free slot, now-line', (
     tester,
   ) async {
@@ -99,9 +270,9 @@ void main() {
 
     expect(find.text('Week 5 · Mon'), findsOneWidget);
 
-    final a = find.text('SWE403 · Data Mining');
-    final c = find.text('MAT201 · Statistics');
-    final b = find.text('SWE401 · Architecture');
+    final a = find.text('Data Mining');
+    final c = find.text('Statistics');
+    final b = find.text('Architecture');
     expect(a, findsOneWidget);
     expect(c, findsOneWidget);
     expect(b, findsOneWidget);
@@ -124,14 +295,16 @@ void main() {
     expect(inTimeline(find.text('Free 10:00–12:00 · 2h')), findsOneWidget);
     expect(inTimeline(find.textContaining('Free 14:00–23:00')), findsOneWidget);
 
-    // Now (09:00) sits between SWE403 (08:00) and the 10:00 entries.
+    // Now stays above the ongoing 08:00–10:00 class until it ends.
     final nowLine = find.byKey(const ValueKey('nowLine'));
     expect(nowLine, findsOneWidget);
-    expect(y(nowLine), greaterThan(y(a)));
+    expect(y(nowLine), lessThan(y(a)));
     expect(y(nowLine), lessThan(y(c)));
   });
 
-  testWidgets('swipe a scheduled task to mark it done', (tester) async {
+  testWidgets('swipe finishes only the work session and supports Undo', (
+    tester,
+  ) async {
     useTallScreen(tester);
     final data = FakeData(settings: const AppSettings(onboardingDone: true));
     await data.items.save(
@@ -150,13 +323,17 @@ void main() {
     await settle(tester);
 
     final saved = await data.items.getById('read');
-    expect(saved!.done, isTrue);
-    expect(saved.doneAt, DateTime(2026, 10, 19, 9));
+    expect(saved!.done, isFalse);
+    expect(saved.doneAt, isNull);
+    expect(saved.sessions.single.done, isTrue);
     // Still on the timeline, now struck through.
     expect(
       tester.widget<Text>(find.text('Read paper')).style?.decoration,
       TextDecoration.lineThrough,
     );
+    await tester.tap(find.text('Undo'));
+    await settle(tester);
+    expect((await data.items.getById('read'))!.sessions.single.done, isFalse);
   });
 
   testWidgets('long-press → Move to tomorrow changes the date', (tester) async {
@@ -176,10 +353,11 @@ void main() {
 
     final saved = await data.items.getById('form');
     expect(saved!.dueAt, DateTime(2026, 10, 20, 23, 59));
+    expect(find.byType(UnscheduledList), findsNothing);
     expect(find.text('Unscheduled today'), findsNothing);
     expect(find.text('Moved to tomorrow'), findsOneWidget);
-    // Due tomorrow → it now shows as a "Due soon" chip.
-    expect(find.text('Due soon'), findsOneWidget);
+    // Due tomorrow → it now shows as a Due soon ticket.
+    expect(find.byKey(const ValueKey('due-form')), findsOneWidget);
   });
 
   testWidgets('swiping an unscheduled task marks it done', (tester) async {
@@ -233,7 +411,7 @@ void main() {
     await pumpSelaApp(tester, data: data);
     await settle(tester);
 
-    await tester.tap(find.text('SWE401 · Architecture'));
+    await tester.tap(find.text('Architecture'));
     await settle(tester);
     expect(find.text('Cancel this week'), findsOneWidget);
     await tester.tap(find.text('Cancel this week'));

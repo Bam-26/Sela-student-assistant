@@ -113,13 +113,13 @@ void main() {
     final blocked = run(
       slots: [slot(22, 23)],
       tasks: [late],
-      rules: 'No study suggestions after 22:00.',
+      rules: 'No study suggestions after 22:00.\nLong essay needs at least 90 minutes.',
     );
     expect(ids(blocked), isNot(contains('l')));
     final clipped = run(
       slots: [slot(21, 23)],
       tasks: [late, task('m', 'Long essay', estimate: 90)],
-      rules: 'No study suggestions after 22:00.',
+      rules: 'No study suggestions after 22:00.\nLong essay needs at least 90 minutes.',
     );
     expect(ids(clipped), ['l']);
   });
@@ -195,6 +195,7 @@ void main() {
   test('each task is offered once, in its first fitting slot', () {
     final s = run(
       slots: [slot(9, 10), slot(15, 18)],
+      rules: 'Long needs at least 2 hours.',
       tasks: [
         task('short', 'Short', estimate: 30),
         task('long', 'Long', estimate: 120),
@@ -223,6 +224,7 @@ void main() {
     final s = run(
       slots: [slot(9, 10)],
       tasks: [task('big', 'Big', estimate: 180)],
+      rules: 'Big needs at least 3 hours.',
       someday: [idea],
     );
     expect(s.single.kind, SuggestionKind.someday);

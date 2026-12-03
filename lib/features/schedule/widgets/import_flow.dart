@@ -6,13 +6,14 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/course_palette.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/sela_snack_bar.dart';
 import '../../../domain/entities/semester.dart';
 import '../../../domain/importers/timetable_import.dart';
 import '../../../domain/importers/xmum_timetable_parser.dart';
 import '../providers.dart';
 
 /// Pick an XMUM timetable file → parse → preview → (on confirm) save into
-/// [semester] (saved as the active semester first). Returns the saved plan,
+/// [semester] (activated in the same transaction). Returns the saved plan,
 /// or null when cancelled or nothing usable was found (the user is told).
 Future<TimetableImportPlan?> pickAndImportXmum(
   BuildContext context,
@@ -25,14 +26,14 @@ Future<TimetableImportPlan?> pickAndImportXmum(
   try {
     html = await ref.read(timetableFilePickerProvider).pickHtml();
   } catch (_) {
-    messenger.showSnackBar(SnackBar(content: Text(l10n.importFailed)));
+    messenger.showSnackBar(selaSnackBar(content: Text(l10n.importFailed)));
     return null;
   }
   if (html == null) return null;
   final result = XmumTimetableParser(defaultWeekCount: semester.weekCount)
       .parse(html);
   if (result.sessions.isEmpty) {
-    messenger.showSnackBar(SnackBar(content: Text(l10n.importNoClasses)));
+    messenger.showSnackBar(selaSnackBar(content: Text(l10n.importNoClasses)));
     return null;
   }
   if (!context.mounted) return null;
@@ -41,9 +42,18 @@ Future<TimetableImportPlan?> pickAndImportXmum(
     builder: (context) => _PreviewDialog(result: result),
   );
   if (confirmed != true) return null;
-  final actions = ref.read(timetableActionsProvider);
-  await actions.saveActiveSemester(semester);
-  return actions.importXmum(result, semester.id);
+  try {
+    return await ref
+        .read(timetableActionsProvider)
+        .importXmum(result, semester);
+  } on Object {
+    if (context.mounted) {
+      messenger.showSnackBar(
+        selaSnackBar(content: Text(l10n.importSaveFailed)),
+      );
+    }
+    return null;
+  }
 }
 
 /// Tells the user what an import did: "N classes imported ✓" and, when
@@ -59,7 +69,7 @@ void showImportResult(
       : l10n.importAddedDays(Fmt.weekdayList(context, addedDays));
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text)));
+    ..showSnackBar(selaSnackBar(content: Text(text)));
 }
 
 class _PreviewDialog extends StatelessWidget {

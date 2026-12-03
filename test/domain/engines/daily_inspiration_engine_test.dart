@@ -90,17 +90,20 @@ void main() {
     expect(source.verseFetches, 1);
   });
 
-  test('no NLT yet and offline: a quote, kept all day even online', () async {
-    final offline = await engine.today(monday, InspirationMode.verse);
-    expect(offline!.kind, InspirationKind.quote);
-    expect(offline.translation, isNull);
+  test(
+    'no NLT yet and offline: a WEB verse, kept all day even online',
+    () async {
+      final offline = await engine.today(monday, InspirationMode.verse);
+      expect(offline!.kind, InspirationKind.verse);
+      expect(offline.translation, 'WEB');
 
-    source.verse = 'Text from the NLT.';
-    expect(await engine.today(monday, InspirationMode.verse), offline);
+      source.verse = 'Text from the NLT.';
+      expect(await engine.today(monday, InspirationMode.verse), offline);
 
-    final next = await engine.today(tuesday, InspirationMode.verse);
-    expect(next!.translation, 'NLT');
-  });
+      final next = await engine.today(tuesday, InspirationMode.verse);
+      expect(next!.translation, 'NLT');
+    },
+  );
 
   test('verses fetched ahead work offline', () async {
     source.verse = 'Stored NLT.';

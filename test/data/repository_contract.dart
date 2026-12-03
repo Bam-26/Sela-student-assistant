@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sela/domain/entities/app_settings.dart';
 import 'package:sela/domain/entities/item.dart';
+import 'package:sela/domain/entities/item_change.dart';
 import 'package:sela/domain/entities/rules_doc.dart';
 import 'package:sela/domain/entities/time_types.dart';
 import 'package:sela/domain/repositories/expense_repository.dart';
@@ -41,6 +42,31 @@ void runRepositoryContract(Future<RepoSet> Function() create) {
   tearDown(() async => repos.dispose?.call());
 
   group('ItemRepository', () {
+    test('atomic changes reject stale values and id collisions; reverse restores all rows', () async {
+      final original = Sample.task();
+      await repos.items.save(original);
+      final completed = original.copyWith(id: 'history', done: true);
+      final next = original.copyWith(title: 'Next occurrence');
+      final change = ItemChange(before: [original], after: [completed, next]);
+      expect(await repos.items.apply(change), isTrue);
+      expect(await repos.items.getAll(), hasLength(2));
+      expect(await repos.items.apply(change), isFalse);
+      expect(await repos.items.apply(change.reversed), isTrue);
+      expect(await repos.items.getAll(), [original]);
+      expect(
+        await repos.items.apply(
+          ItemChange(
+            before: [original],
+            after: [
+              next,
+              completed.copyWith(id: original.id),
+            ],
+          ),
+        ),
+        isFalse,
+      );
+      expect(await repos.items.getAll(), [original]);
+    });
     test('save, getById, update (upsert), delete', () async {
       final item = Sample.task();
       await repos.items.save(item);

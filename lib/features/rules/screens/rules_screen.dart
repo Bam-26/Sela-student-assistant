@@ -7,6 +7,7 @@ import '../../../core/clock.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/today_button.dart';
 import '../../../domain/engines/rule_extractor.dart';
 import '../../../domain/entities/rules_doc.dart';
 import '../../../domain/repositories/rules_repository.dart';
@@ -86,6 +87,8 @@ class _RulesScreenState extends ConsumerState<RulesScreen> {
     final understood = rules.lines.where((l) => l.understood).length;
     return Scaffold(
       appBar: AppBar(
+        leadingWidth: 52,
+        titleSpacing: 0,
         title: Text(l10n.moreRules),
         actions: [
           IconButton(
@@ -99,6 +102,7 @@ class _RulesScreenState extends ConsumerState<RulesScreen> {
               setState(() => _preview = !_preview);
             },
           ),
+          const TodayButton(),
         ],
       ),
       body: _loading

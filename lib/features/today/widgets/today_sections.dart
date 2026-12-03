@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/stempel.dart';
 import '../../../domain/engines/timeline_builder.dart';
 import '../../../domain/entities/item.dart';
 import '../../../domain/entities/time_types.dart';
@@ -35,7 +37,7 @@ String dueLabel(BuildContext context, Item item, DateTime now) {
   return Fmt.weekday(context, due.weekday);
 }
 
-/// Horizontal chips for tasks due within a few days; overdue ones in red.
+/// Full-width deadline tickets, with the date on the left tear-off stub.
 class DueSoonRow extends ConsumerWidget {
   const DueSoonRow({super.key, required this.items, required this.now});
 
@@ -45,55 +47,119 @@ class DueSoonRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = SelaTokens.of(context);
-    return SizedBox(
-      height: 44,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: items.length,
-        separatorBuilder: (_, _) => const SizedBox(width: SelaSpacing.sm),
-        itemBuilder: (context, i) {
-          final item = items[i];
-          final overdue = isOverdue(item, now);
-          final color = overdue ? t.danger : t.brand;
-          return Material(
-            key: ValueKey('due-${item.id}'),
-            color: t.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(SelaRadii.block),
-              side: overdue
-                  ? BorderSide(color: t.danger, width: 2)
-                  : BorderSide.none,
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => showItemEditor(context, item: item),
-              onLongPress: () => showItemMenu(context, ref, item),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: SelaSpacing.lg),
-                child: Center(
-                  child: Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: item.title,
-                          style: TextStyle(color: t.ink),
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, item) in items.indexed) ...[
+          if (index > 0) const SizedBox(height: SelaSpacing.md),
+          Builder(
+            builder: (context) {
+              final overdue = isOverdue(item, now);
+              final due = LocalDate.fromDateTime(item.dueAt!);
+              final days = due.differenceInDays(LocalDate.fromDateTime(now));
+              final color = overdue ? t.danger : t.ink;
+              final stubColor = overdue ? t.danger : t.chrome;
+              final onStub =
+                  ThemeData.estimateBrightnessForColor(stubColor) ==
+                      Brightness.dark
+                  ? Colors.white
+                  : SelaTokens.light.ink;
+              final status = overdue && days < 0
+                  ? l10n.dueLateDays(-days)
+                  : days > 1
+                  ? l10n.dueInDays(days)
+                  : dueLabel(context, item, now);
+              return Ticket(
+                key: ValueKey('due-${item.id}'),
+                fill: t.surface,
+                stubColor: stubColor,
+                stubWidth: 60,
+                minHeight: 80,
+                radius: SelaRadii.pill,
+                side: BorderSide(color: color, width: 1.5),
+                edgeNotches: true,
+                tearColor: t.line,
+                bodyPadding: const EdgeInsets.symmetric(
+                  horizontal: SelaSpacing.md,
+                  vertical: SelaSpacing.sm,
+                ),
+                onTap: () => showItemEditor(context, item: item),
+                onLongPress: () => showItemMenu(context, ref, item),
+                stub: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: SelaSpacing.sm,
+                    horizontal: SelaSpacing.sm,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        Fmt.weekday(context, due.weekday),
+                        style: SelaType.display(
+                          11,
+                          color: onStub,
+                          weight: FontWeight.w600,
+                          tracking: 1,
                         ),
-                        TextSpan(
-                          text: ' · ${dueLabel(context, item, now)}',
-                          style: TextStyle(
-                            color: color,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      ),
+                      Text(
+                        DateFormat('dd', locale).format(due.toDateTime()),
+                        style: SelaType.time(28, color: onStub),
+                      ),
+                      Text(
+                        DateFormat.MMM(locale).format(due.toDateTime()),
+                        style: SelaType.display(
+                          11,
+                          color: onStub,
+                          weight: FontWeight.w600,
+                          tracking: 1,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ),
-          );
-        },
-      ),
+                body: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.typeTask,
+                      style: SelaType.display(
+                        11,
+                        color: t.inkMuted,
+                        weight: FontWeight.w600,
+                        tracking: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item.title,
+                      style: SelaType.display(
+                        20,
+                        color: t.ink,
+                        weight: FontWeight.w600,
+                        tracking: 0,
+                        height: 1.15,
+                      ).copyWith(fontFeatures: const []),
+                    ),
+                    const SizedBox(height: SelaSpacing.xs),
+                    Text(
+                      status,
+                      style: text.bodySmall?.copyWith(
+                        color: overdue ? t.danger : t.inkMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
+      ],
     );
   }
 }

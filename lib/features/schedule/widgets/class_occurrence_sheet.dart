@@ -4,13 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/course_palette.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/editor_sheet.dart';
 import '../../../domain/engines/class_occurrence.dart';
 import '../../../domain/engines/occurrence_changes.dart';
+import '../../today/widgets/class_block.dart';
 import '../providers.dart';
 import 'class_slot_editor.dart';
+import 'occurrence_action_ticket.dart';
 
 /// Opens the "this week only" actions for [occurrence] (used by Today and
 /// Calendar): cancel, move, change room, or undo an existing change.
@@ -33,44 +34,50 @@ class ClassOccurrenceSheet extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final o = occurrence;
     final t = SelaTokens.of(context);
+    final date = Fmt.date(context, o.date);
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ListTile(
-            leading: Container(
-              width: 16,
-              height: 16,
-              decoration: BoxDecoration(
-                color: CoursePalette.colorAt(o.course.colorIndex),
-                borderRadius: BorderRadius.circular(SelaRadii.pill),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          SelaSpacing.lg,
+          0,
+          SelaSpacing.lg,
+          SelaSpacing.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The same ticket as on Today, so the sheet reads as "this one".
+            ClassBlock(occurrence: o),
+            const SizedBox(height: SelaSpacing.md),
+            Text(
+              l10n.occThisWeekOnly(date),
+              style: SelaType.display(13, color: t.inkMuted, tracking: 1),
+            ),
+            for (final action in actionsFor(o)) ...[
+              const SizedBox(height: SelaSpacing.sm),
+              OccurrenceActionTicket(
+                key: ValueKey('occ-${action.name}'),
+                icon: _icon(action),
+                label: _label(l10n, action),
+                hint: _hint(l10n, action, date),
+                danger: action == OccurrenceAction.cancel,
+                onTap: () => _run(context, ref, action),
               ),
-            ),
-            title: Text(
-              '${o.course.code} · ${o.course.title}',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            subtitle: Text(
-              '${Fmt.date(context, o.date)} '
-              '${Fmt.timeRange(o.startMinutes, o.endMinutes)} · '
-              '${o.venue ?? l10n.venueTbc}',
-              style: TextStyle(color: t.inkMuted),
-            ),
-          ),
-          const Divider(),
-          for (final action in actionsFor(o))
-            ListTile(
-              key: ValueKey('occ-${action.name}'),
-              leading: Icon(_icon(action)),
-              title: Text(_label(l10n, action)),
-              onTap: () => _run(context, ref, action),
-            ),
-          const SizedBox(height: SelaSpacing.sm),
-        ],
+            ],
+          ],
+        ),
       ),
     );
   }
+
+  static String _hint(AppLocalizations l10n, OccurrenceAction a, String date) =>
+      switch (a) {
+        OccurrenceAction.cancel => l10n.occCancelHint(date),
+        OccurrenceAction.move => l10n.occMoveHint,
+        OccurrenceAction.changeRoom => l10n.occRoomHint,
+        OccurrenceAction.undo => l10n.occUndoHint,
+      };
 
   static IconData _icon(OccurrenceAction a) => switch (a) {
     OccurrenceAction.cancel => Icons.event_busy_outlined,

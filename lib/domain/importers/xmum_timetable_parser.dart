@@ -158,8 +158,9 @@ class XmumTimetableParser {
 
     // Time label (start, end) per body row; null when unreadable.
     final rowTimes = <(int, int)?>[];
-    // occupied[row] = grid columns already covered by an earlier rowspan.
-    final occupied = List.generate(body.length, (_) => <int>{});
+    // One end-row per real column, rather than allocating every row/column
+    // covered by an untrusted rowspan. This also avoids CPU amplification.
+    final blockedUntil = <int, int>{};
     final sessions = <XmumParsedSession>[];
     final pending = <_Cell>[];
 
@@ -167,14 +168,17 @@ class XmumTimetableParser {
       var col = 0;
       (int, int)? times;
       for (final cell in body[r].children.where(_isCell)) {
-        while (occupied[r].contains(col)) {
+        while ((blockedUntil[col] ?? 0) > r) {
           col++;
         }
         final rowspan = _intAttr(cell, 'rowspan').clamp(1, 1000);
         final colspan = _intAttr(cell, 'colspan').clamp(1, 50);
-        for (var dr = 1; dr < rowspan && r + dr < body.length; dr++) {
-          for (var dc = 0; dc < colspan; dc++) {
-            occupied[r + dr].add(col + dc);
+        for (var dc = 0; dc < colspan; dc++) {
+          final column = col + dc;
+          if (column == 0 || columnDay.containsKey(column)) {
+            if (r + rowspan > (blockedUntil[column] ?? 0)) {
+              blockedUntil[column] = r + rowspan;
+            }
           }
         }
         if (col == 0) {
@@ -222,7 +226,7 @@ class XmumTimetableParser {
     for (final cell in header.children.where(_isCell)) {
       final name = _text(cell).toLowerCase();
       final day = name.length >= 3 ? _dayNames[name.substring(0, 3)] : null;
-      if (day != null) result[col] = day;
+      if (day != null && !result.containsValue(day)) result[col] = day;
       col += _intAttr(cell, 'colspan').clamp(1, 50);
     }
     if (result.isEmpty) {

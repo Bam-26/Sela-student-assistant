@@ -2,17 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../domain/engines/inbox_queries.dart';
 import '../domain/entities/time_types.dart';
 import '../features/calendar/screens/calendar_screen.dart';
 import '../features/calendar/screens/day_screen.dart';
+import '../features/inbox/screens/inbox_screen.dart';
 import '../features/money/screens/money_screen.dart';
-import '../features/more/screens/more_screen.dart';
+import '../features/money/screens/transactions_screen.dart';
 import '../features/notes/screens/note_editor_screen.dart';
 import '../features/notes/screens/notes_screen.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
 import '../features/rules/screens/rules_screen.dart';
 import '../features/schedule/screens/course_screen.dart';
 import '../features/schedule/screens/timetable_screen.dart';
+import '../features/search/screens/search_screen.dart';
 import '../features/settings/screens/ai_voice_screen.dart';
 import '../features/settings/screens/settings_screen.dart';
 import '../features/today/screens/today_screen.dart';
@@ -27,12 +30,21 @@ abstract final class AppRoutes {
   static const calendar = '/calendar';
   static const someday = '/someday';
   static const money = '/money';
+
+  /// Full transaction history, pushed over the tabs from Money.
+  static const transactions = '/transactions';
   static const more = '/more';
-  static const notes = '/more/notes';
+
+  /// Secondary pages retain their legacy paths.
+  static const notes = more;
   static const rules = '/more/rules';
   static const timetable = '/more/timetable';
   static const settings = '/more/settings';
   static const aiVoice = '/more/settings/ai';
+  static const tasks = '/tasks';
+  static const inbox = tasks;
+  static const inboxUndated = '/tasks?filter=undated';
+  static const search = '/more/search';
   static const onboarding = '/onboarding';
 
   /// Shown while settings load, before the onboarding gate can decide.
@@ -40,8 +52,9 @@ abstract final class AppRoutes {
 
   static const newNote = '/more/notes/new';
 
-  static String course(String id) => '/more/timetable/course/$id';
-  static String note(String id) => '/more/notes/$id';
+  static String course(String id) =>
+      '/more/timetable/course/${Uri.encodeComponent(id)}';
+  static String note(String id) => '/more/notes/${Uri.encodeComponent(id)}';
 
   /// The Day page of [date]: `/day/yyyy-mm-dd`.
   static String day(LocalDate date) => '/day/${date.toIso()}';
@@ -95,6 +108,10 @@ GoRouter createRouter({
         builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
+        path: AppRoutes.transactions,
+        builder: (context, state) => const TransactionsScreen(),
+      ),
+      GoRoute(
         path: '/day/:date',
         builder: (context, state) =>
             DayScreen(date: _parseDate(state.pathParameters['date'])),
@@ -103,34 +120,35 @@ GoRouter createRouter({
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [
           StatefulShellBranch(
-            routes: [tab(AppRoutes.today, const TodayScreen())],
-          ),
-          StatefulShellBranch(
-            routes: [tab(AppRoutes.calendar, const CalendarScreen())],
-          ),
-          StatefulShellBranch(
-            routes: [tab(AppRoutes.someday, const WishlistScreen())],
-          ),
-          StatefulShellBranch(
-            routes: [tab(AppRoutes.money, const MoneyScreen())],
-          ),
-          StatefulShellBranch(
             routes: [
-              tab(AppRoutes.more, const MoreScreen(), [
+              tab(AppRoutes.today, const TodayScreen()),
+              tab(AppRoutes.someday, const WishlistScreen()),
+              tab(AppRoutes.notes, const NotesScreen(), [
+                GoRoute(
+                  path: 'inbox',
+                  redirect: (context, state) => Uri(
+                    path: AppRoutes.tasks,
+                    queryParameters: state.uri.queryParameters.isEmpty
+                        ? null
+                        : state.uri.queryParameters,
+                  ).toString(),
+                ),
+                GoRoute(
+                  path: 'search',
+                  builder: (context, state) => const SearchScreen(),
+                ),
                 GoRoute(
                   path: 'notes',
-                  builder: (context, state) => const NotesScreen(),
-                  routes: [
-                    GoRoute(
-                      path: 'new',
-                      builder: (context, state) => const NoteEditorScreen(),
-                    ),
-                    GoRoute(
-                      path: ':id',
-                      builder: (context, state) =>
-                          NoteEditorScreen(noteId: state.pathParameters['id']),
-                    ),
-                  ],
+                  redirect: (context, state) => AppRoutes.notes,
+                ),
+                GoRoute(
+                  path: 'notes/new',
+                  builder: (context, state) => const NoteEditorScreen(),
+                ),
+                GoRoute(
+                  path: 'notes/:id',
+                  builder: (context, state) =>
+                      NoteEditorScreen(noteId: state.pathParameters['id']),
                 ),
                 GoRoute(
                   path: 'rules',
@@ -159,6 +177,28 @@ GoRouter createRouter({
                 ),
               ]),
             ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.tasks,
+                pageBuilder: (context, state) => NoTransitionPage(
+                  key: state.pageKey,
+                  child: InboxScreen(
+                    initialFilter:
+                        state.uri.queryParameters['filter'] == 'undated'
+                        ? InboxFilter.undated
+                        : InboxFilter.open,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [tab(AppRoutes.calendar, const CalendarScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [tab(AppRoutes.money, const MoneyScreen())],
           ),
         ],
       ),

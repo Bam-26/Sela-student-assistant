@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/entities/item.dart';
+import '../../domain/entities/item_change.dart';
 import '../../domain/repositories/item_repository.dart';
 import '../db/database.dart';
 import '../db/mappers.dart';
@@ -44,6 +45,26 @@ class DriftItemRepository implements ItemRepository {
   @override
   Future<void> delete(String id) =>
       (_db.delete(_db.items)..where((t) => t.id.equals(id))).go();
+
+  @override
+  Future<bool> apply(ItemChange change) => _db.transaction(() async {
+    final expected = {for (final item in change.before) item.id: item};
+    final next = {for (final item in change.after) item.id: item};
+    if (expected.length != change.before.length ||
+        next.length != change.after.length) {
+      return false;
+    }
+    for (final id in {...expected.keys, ...next.keys}) {
+      if (await getById(id) != expected[id]) return false;
+    }
+    for (final id in expected.keys.where((id) => !next.containsKey(id))) {
+      await delete(id);
+    }
+    for (final item in next.values) {
+      await save(item);
+    }
+    return true;
+  });
 
   @override
   Future<void> replaceAll(List<Item> items) => _db.transaction(() async {

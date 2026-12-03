@@ -37,9 +37,22 @@ class SecureAiKeyStore implements AiKeyStore {
   }
 
   @override
-  Future<void> delete(String slot) async {
+  Future<bool> delete(String slot) async {
     try {
       await _storage.delete(key: _name(slot));
-    } catch (_) {}
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> clear() async {
+    try {
+      await _storage.deleteAll();
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 }

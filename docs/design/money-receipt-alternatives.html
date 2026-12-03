@@ -1,0 +1,181 @@
+<div id="sela-money-alternatives" class="viz-carousel viz-dotted-background"
+  aria-label="Alternatif struk Money" data-previous-label="Sebelumnya" data-next-label="Berikutnya">
+  <section class="money-variant" data-variant="Karcis Harian" aria-label="Karcis Harian">
+    <div class="money-frame">
+      <h2>Money</h2>
+      <div class="money-ticket" aria-label="Current spending summary">
+        <div class="money-split">
+          <dl class="money-primary">
+            <dt>Today</dt><dd>RM450.00</dd>
+          </dl>
+          <dl class="money-secondary">
+            <div><dt>This week</dt><dd>RM450.00</dd></div>
+            <div><dt>This month</dt><dd>RM450.00</dd></div>
+          </dl>
+        </div>
+        <div class="money-ticket-footer">
+          <dl><div><dt>Monthly income</dt><dd class="money-income">RM1,000.00</dd></div></dl>
+          <details>
+            <summary class="cursor-interaction">Categories</summary>
+            <div class="money-breakdown">
+              <p>Spending this month</p>
+              <dl><div><dt>Shopping</dt><dd>RM450.00</dd></div></dl>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="money-variant" data-variant="Catatan Kas" aria-label="Catatan Kas" hidden>
+    <div class="money-frame">
+      <h2>Money</h2>
+      <div class="money-ledger" aria-label="Current spending summary">
+        <div class="money-ledger-header">
+          <span>Expenses</span><span>MYR</span>
+        </div>
+        <dl>
+          <div class="money-ledger-today"><dt>Today</dt><dd>RM450.00</dd></div>
+          <div><dt>This week</dt><dd>RM450.00</dd></div>
+          <div><dt>This month</dt><dd>RM450.00</dd></div>
+          <div class="money-ledger-income"><dt>Monthly income</dt><dd class="money-income">RM1,000.00</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=DM+Mono:wght@400;500&display=swap");
+
+  #sela-money-alternatives {
+    color-scheme: light dark;
+    --money-bg: light-dark(#dfe5ea, #0e1730);
+    --money-paper: light-dark(#fff, #1a2646);
+    --money-alt: light-dark(#eef1f3, #243256);
+    --money-ink: light-dark(#14213d, #f1f4f9);
+    --money-muted: light-dark(#4a566e, #aab6cc);
+    --money-line: light-dark(#b7c1cd, #384872);
+    --money-chrome: light-dark(#14213d, #07102a);
+    --money-success: light-dark(#0e7c58, #45d6a2);
+    --money-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --money-mono: "DM Mono", ui-monospace, monospace;
+  }
+  #sela-money-alternatives * { box-sizing: border-box; }
+  #sela-money-alternatives .money-variant { padding: 16px 8px; }
+  #sela-money-alternatives .money-frame {
+    width: min(100%, 384px);
+    min-height: 257px;
+    margin: auto;
+    padding: 15px 12px;
+    background: var(--money-bg);
+    border-radius: 10px;
+    color: var(--money-ink);
+    font: 500 15px/1.3 Barlow, system-ui, sans-serif;
+  }
+  #sela-money-alternatives h2 {
+    margin: 0 0 11px;
+    padding-left: 3px;
+    font: 700 27px/1 var(--money-display);
+  }
+  #sela-money-alternatives :is(p, dl, dd) { margin: 0; }
+  #sela-money-alternatives dd { overflow-wrap: anywhere; font: 400 14px/1.25 var(--money-mono); }
+  #sela-money-alternatives .money-ticket,
+  #sela-money-alternatives .money-ledger {
+    background: var(--money-paper);
+    border: 1px solid var(--money-line);
+    border-radius: 3px;
+  }
+  #sela-money-alternatives .money-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+  }
+  #sela-money-alternatives .money-primary {
+    display: grid;
+    align-content: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 11px;
+    background: var(--money-alt);
+    border-right: 1px dashed var(--money-line);
+  }
+  #sela-money-alternatives .money-primary dt {
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    font: 700 14px var(--money-display);
+  }
+  #sela-money-alternatives .money-primary dd {
+    font: 500 clamp(21px, 5.3vw, 27px)/1.2 var(--money-mono);
+  }
+  #sela-money-alternatives .money-secondary { display: grid; gap: 7px; padding: 9px 10px; }
+  #sela-money-alternatives .money-secondary dt,
+  #sela-money-alternatives .money-ticket-footer dt { color: var(--money-muted); font-size: 13px; }
+  #sela-money-alternatives .money-ticket-footer {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 8px;
+    padding: 3px 11px;
+    border-top: 1px dashed var(--money-line);
+  }
+  #sela-money-alternatives .money-ticket-footer::before,
+  #sela-money-alternatives .money-ticket-footer::after {
+    position: absolute;
+    top: -5px;
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--money-line);
+    border-radius: 50%;
+    background: var(--money-bg);
+    content: "";
+  }
+  #sela-money-alternatives .money-ticket-footer::before { left: -5px; border-left-color: transparent; }
+  #sela-money-alternatives .money-ticket-footer::after { right: -5px; border-right-color: transparent; }
+  #sela-money-alternatives .money-ticket-footer details[open] { flex-basis: 100%; }
+  #sela-money-alternatives summary {
+    min-height: 44px;
+    padding: 12px 0;
+    color: var(--money-muted);
+    font: 600 15px/20px var(--money-display);
+  }
+  #sela-money-alternatives .money-breakdown {
+    padding: 7px 0 9px;
+    border-top: 1px dashed var(--money-line);
+  }
+  #sela-money-alternatives .money-breakdown p { margin-bottom: 4px; color: var(--money-muted); font-size: 12px; }
+  #sela-money-alternatives .money-breakdown dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #sela-money-alternatives .money-income { color: var(--money-success); }
+  #sela-money-alternatives .money-ledger-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 11px;
+    border-radius: 2px 2px 0 0;
+    background: var(--money-chrome);
+    color: #fff;
+    font: 600 15px var(--money-display);
+  }
+  #sela-money-alternatives .money-ledger-header span + span { font: 400 11px var(--money-mono); }
+  #sela-money-alternatives .money-ledger dl { padding: 5px 11px; }
+  #sela-money-alternatives .money-ledger dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 0;
+  }
+  #sela-money-alternatives .money-ledger dd { text-align: right; }
+  #sela-money-alternatives .money-ledger-today { font-weight: 600; }
+  #sela-money-alternatives .money-ledger-today dd { font: 500 19px/1.25 var(--money-mono); }
+  #sela-money-alternatives .money-ledger .money-ledger-income {
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--money-line);
+  }
+</style>

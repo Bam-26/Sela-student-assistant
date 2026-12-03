@@ -30,6 +30,10 @@ Future<void> pumpSelaApp(
   FakeBackupFileService? backupFiles,
   FakeAiKeyStore? aiKeys,
   AiTransport? aiTransport,
+  FakeVoiceInput? voice,
+  FakeAudioRecorder? recorder,
+  AiUpload? aiUpload,
+  AiGet? aiGet,
 }) async {
   var n = 0;
   await tester.pumpWidget(
@@ -39,6 +43,17 @@ Future<void> pumpSelaApp(
             .overrides,
         idGeneratorProvider.overrideWithValue(() => 'id-${n++}'),
         aiKeyStoreProvider.overrideWithValue(aiKeys ?? FakeAiKeyStore()),
+        phoneVoiceProvider.overrideWithValue(voice ?? FakeVoiceInput()),
+        audioRecorderProvider.overrideWithValue(
+          recorder ?? FakeAudioRecorder(),
+        ),
+        aiUploadProvider.overrideWithValue(
+          aiUpload ??
+              (_, _, _, _) => throw StateError('Tests must fake AI uploads'),
+        ),
+        aiGetProvider.overrideWithValue(
+          aiGet ?? (_, _) => throw StateError('Tests must fake AI gets'),
+        ),
         // Tests never reach a real AI: pass [aiTransport] to answer.
         aiTransportProvider.overrideWithValue(
           aiTransport ??
@@ -69,6 +84,24 @@ Future<void> pumpSelaApp(
   await tester.pump();
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
+}
+
+/// Opens the Today menu from any bottom-navigation branch.
+Future<void> openTodayMenu(WidgetTester tester) async {
+  await tester.tap(find.byType(NavigationDestination).first);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
+  await tester.tap(find.byKey(const ValueKey('todayMenu')));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
+}
+
+/// Opens a secondary page through the Today mascot menu.
+Future<void> openSecondaryPage(WidgetTester tester, String label) async {
+  await openTodayMenu(tester);
+  await tester.tap(find.text(label));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
 }
 
 /// Wraps [child] in a MaterialApp with Sela's localizations.

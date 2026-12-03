@@ -33,6 +33,9 @@ class Items extends Table {
   TextColumn get link => text().nullable()();
   BoolColumn get starred => boolean().withDefault(const Constant(false))();
   IntColumn get boughtAt => integer().nullable()();
+  TextColumn get repeatJson => text().nullable()();
+  TextColumn get workSessionsJson => text().withDefault(const Constant('[]'))();
+  TextColumn get seriesId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

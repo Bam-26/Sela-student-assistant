@@ -3,7 +3,8 @@ abstract interface class BackupService {
   /// A self-describing JSON document with every entity and the settings.
   Future<String> exportJson();
 
-  /// Replaces ALL local data with the backup's contents.
+  /// Replaces planning data/general settings with the backup's contents.
+  /// Keeps this device's AI destinations/keys; restore cannot enable AI.
   ///
   /// The document is fully validated before anything is deleted; on invalid
   /// input a [BackupFormatException] is thrown and local data is untouched.

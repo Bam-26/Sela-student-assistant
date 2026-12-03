@@ -8,5 +8,6 @@ abstract interface class AiKeyStore {
   /// platform refused, so the UI can say it was not saved.
   Future<bool> write(String slot, String key);
 
-  Future<void> delete(String slot);
+  Future<bool> delete(String slot);
+  Future<bool> clear();
 }

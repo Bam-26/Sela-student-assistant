@@ -4,6 +4,8 @@ import '../../domain/entities/time_types.dart';
 import '../format.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/tokens.dart';
+import 'sela_date_picker.dart';
+import 'sela_time_picker.dart';
 
 /// Monday..Sunday chips; any combination can be selected (incl. Saturday).
 class StudyDaysPicker extends StatelessWidget {
@@ -62,7 +64,7 @@ class TimeOfDayTile extends StatelessWidget {
         MinutesOfDay.format(minutes),
         style: Theme.of(context).textTheme.titleSmall,
       ),
-      onTap: () => _pickTime(context, minutes, onChanged),
+      onTap: () => _pickTime(context, minutes, onChanged, label),
     );
   }
 }
@@ -71,20 +73,31 @@ Future<void> _pickTime(
   BuildContext context,
   int minutes,
   ValueChanged<int> onChanged,
+  String label,
 ) async {
-  final picked = await askTime24h(context, minutes);
+  final l10n = AppLocalizations.of(context);
+  final title = label == l10n.labelStart
+      ? l10n.timeStart
+      : label == l10n.labelEnd
+      ? l10n.timeEnd
+      : label;
+  final picked = await askTime24h(context, minutes, title: title);
   if (picked != null) onChanged(picked);
 }
 
 /// The 24 h time picker. Returns minutes since midnight, or null when
 /// cancelled.
-Future<int?> askTime24h(BuildContext context, int minutes) async {
-  final picked = await showTimePicker(
+Future<int?> askTime24h(
+  BuildContext context,
+  int minutes, {
+  String? title,
+}) async {
+  final picked = await showSelaTimePicker(
     context: context,
-    initialTime: TimeOfDay(hour: (minutes ~/ 60) % 24, minute: minutes % 60),
-    builder: _use24h,
+    initialMinutes: minutes,
+    title: title,
   );
-  return picked == null ? null : picked.hour * 60 + picked.minute;
+  return picked?.start;
 }
 
 /// The 24 h time picker with its cancel button repurposed as [skipText].
@@ -97,33 +110,16 @@ Future<({int? minutes})?> askTimeOrSkip(
   required String skipText,
   String? helpText,
 }) async {
-  // showTimePicker returns null for both, so back is told apart here: the
-  // button pops directly, while system back is refused by canPop.
-  var backedOut = false;
-  final picked = await showTimePicker(
+  final picked = await showSelaTimePicker(
     context: context,
-    barrierDismissible: false,
+    initialMinutes: minutes,
+    title: AppLocalizations.of(context).timeStart,
     helpText: helpText,
-    cancelText: skipText,
-    initialTime: TimeOfDay(hour: (minutes ~/ 60) % 24, minute: minutes % 60),
-    builder: (context, child) => PopScope<Object?>(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        backedOut = true;
-        Navigator.of(context).pop();
-      },
-      child: _use24h(context, child),
-    ),
+    skipText: skipText,
   );
-  if (backedOut) return null;
-  return (minutes: picked == null ? null : picked.hour * 60 + picked.minute);
+  if (picked == null) return null;
+  return (minutes: picked.start);
 }
-
-Widget _use24h(BuildContext context, Widget? child) => MediaQuery(
-  data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-  child: child!,
-);
 
 /// A small outlined box: visible label on top, value below. The label may
 /// wrap, so two boxes fit side by side at 360 dp and text scale 1.3.
@@ -133,11 +129,13 @@ class LabeledBox extends StatelessWidget {
     required this.label,
     required this.child,
     this.onTap,
+    this.centered = false,
   });
 
   final String label;
   final Widget child;
   final VoidCallback? onTap;
+  final bool centered;
 
   @override
   Widget build(BuildContext context) {
@@ -159,16 +157,25 @@ class LabeledBox extends StatelessWidget {
               vertical: SelaSpacing.sm,
             ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: centered
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   label,
+                  textAlign: centered ? TextAlign.center : null,
                   style: Theme.of(context).textTheme.labelMedium
                       ?.copyWith(color: t.inkMuted),
                 ),
                 const SizedBox(height: 2),
-                child,
+                if (centered)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Align(heightFactor: 1, child: child),
+                  )
+                else
+                  child,
               ],
             ),
           ),
@@ -184,11 +191,13 @@ class _PickerBox extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onTap,
+    this.centered = false,
   });
 
   final String label;
   final String value;
   final VoidCallback onTap;
+  final bool centered;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -199,7 +208,12 @@ class _PickerBox extends StatelessWidget {
     child: LabeledBox(
       label: label,
       onTap: onTap,
-      child: Text(value, style: Theme.of(context).textTheme.titleMedium),
+      centered: centered,
+      child: Text(
+        value,
+        textAlign: centered ? TextAlign.center : null,
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
     ),
   );
 }
@@ -221,7 +235,7 @@ class TimeField extends StatelessWidget {
   Widget build(BuildContext context) => _PickerBox(
     label: label,
     value: MinutesOfDay.format(minutes),
-    onTap: () => _pickTime(context, minutes, onChanged),
+    onTap: () => _pickTime(context, minutes, onChanged, label),
   );
 }
 
@@ -233,11 +247,13 @@ class DateField extends StatelessWidget {
     required this.date,
     required this.onChanged,
     this.selectable,
+    this.centered = false,
   });
 
   final String label;
   final LocalDate date;
   final ValueChanged<LocalDate> onChanged;
+  final bool centered;
 
   /// Restricts which days can be picked (e.g. Mondays only).
   final bool Function(LocalDate)? selectable;
@@ -246,6 +262,7 @@ class DateField extends StatelessWidget {
   Widget build(BuildContext context) => _PickerBox(
     label: label,
     value: Fmt.date(context, date),
+    centered: centered,
     onTap: () => _pickDate(context, date, onChanged, selectable),
   );
 }
@@ -289,7 +306,7 @@ Future<void> _pickDate(
   bool Function(LocalDate)? selectable,
 ) async {
   final initial = date.toDateTime();
-  final picked = await showDatePicker(
+  final picked = await showSelaDatePicker(
     context: context,
     initialDate: initial,
     firstDate: DateTime(initial.year - 2),
@@ -302,71 +319,27 @@ Future<void> _pickDate(
 }
 
 /// Common currencies as chips plus a free-text code (SPEC F1).
-class CurrencyPicker extends StatefulWidget {
+class CurrencyPicker extends StatelessWidget {
   const CurrencyPicker({
     super.key,
     required this.value,
     required this.onChanged,
   });
-
-  static const options = ['MYR', 'IDR', 'SGD', 'USD', 'CNY'];
-
+  static const options = ['MYR', 'IDR', 'SGD', 'CNY'];
   final String value;
   final ValueChanged<String> onChanged;
-
   @override
-  State<CurrencyPicker> createState() => _CurrencyPickerState();
-}
-
-class _CurrencyPickerState extends State<CurrencyPicker> {
-  late final _custom = TextEditingController(
-    text: CurrencyPicker.options.contains(widget.value) ? '' : widget.value,
+  Widget build(BuildContext context) => Wrap(
+    spacing: SelaSpacing.sm,
+    runSpacing: SelaSpacing.sm,
+    children: [
+      for (final code in options)
+        ChoiceChip(
+          label: Text(code),
+          materialTapTargetSize: MaterialTapTargetSize.padded,
+          selected: value == code,
+          onSelected: (_) => onChanged(code),
+        ),
+    ],
   );
-
-  @override
-  void dispose() {
-    _custom.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(
-          spacing: SelaSpacing.sm,
-          runSpacing: SelaSpacing.sm,
-          children: [
-            for (final code in CurrencyPicker.options)
-              ChoiceChip(
-                label: Text(code),
-                materialTapTargetSize: MaterialTapTargetSize.padded,
-                selected: widget.value == code,
-                onSelected: (_) {
-                  _custom.clear();
-                  widget.onChanged(code);
-                },
-              ),
-          ],
-        ),
-        const SizedBox(height: SelaSpacing.md),
-        TextField(
-          controller: _custom,
-          textCapitalization: TextCapitalization.characters,
-          maxLength: 8,
-          decoration: InputDecoration(
-            labelText: l10n.currencyOther,
-            hintText: l10n.currencyCustomHint,
-            counterText: '',
-          ),
-          onChanged: (text) {
-            final code = text.trim().toUpperCase();
-            if (code.isNotEmpty) widget.onChanged(code);
-          },
-        ),
-      ],
-    );
-  }
 }

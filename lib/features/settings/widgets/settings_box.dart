@@ -87,7 +87,7 @@ class SettingsBoxRow extends StatelessWidget {
     final row = Padding(
       padding: const EdgeInsets.all(SelaSpacing.md),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
             width: 32,

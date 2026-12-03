@@ -1,4 +1,5 @@
 import '../entities/item.dart';
+import '../entities/item_change.dart';
 
 /// Tasks, events, notes and someday ideas.
 ///
@@ -18,6 +19,7 @@ abstract interface class ItemRepository {
   Future<void> save(Item item);
 
   Future<void> delete(String id);
+  Future<bool> apply(ItemChange change);
 
   /// Removes everything and stores [items] (backup import).
   Future<void> replaceAll(List<Item> items);

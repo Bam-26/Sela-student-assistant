@@ -66,7 +66,7 @@ class ByokTextAi implements AiService {
         request.headers,
         request.body,
       );
-      final problem = _problem(response);
+      final problem = aiProblemOf(response);
       if (problem != null) return (AiCallReport(problem), null);
       final json = jsonDecode(response.body);
       if (json is! Map) return failed;
@@ -169,25 +169,6 @@ class ByokTextAi implements AiService {
           tokens: (j) => _int(_at(j, ['usage', 'total_tokens'])),
         );
     }
-  }
-
-  /// Why a non-200 answer failed, or null for 200.
-  static AiOutcome? _problem(AiHttpResponse r) {
-    if (r.status == 200) return null;
-    final body = r.body.toLowerCase();
-    if (r.status == 401 ||
-        r.status == 403 ||
-        body.contains('api_key_invalid') ||
-        body.contains('api key not valid')) {
-      return AiOutcome.invalidKey;
-    }
-    if (r.status == 429 ||
-        r.status == 402 ||
-        body.contains('insufficient_quota') ||
-        body.contains('credit balance')) {
-      return AiOutcome.usedUp;
-    }
-    return AiOutcome.failed;
   }
 }
 

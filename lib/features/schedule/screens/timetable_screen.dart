@@ -9,8 +9,8 @@ import '../../../core/router.dart';
 import '../../../core/theme/course_palette.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/editor_sheet.dart';
-import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/stempel.dart';
+import '../../../core/widgets/today_button.dart';
 import '../../../domain/engines/week_list.dart';
 import '../../../domain/entities/course.dart';
 import '../../../domain/entities/semester.dart';
@@ -20,6 +20,7 @@ import '../providers.dart';
 import '../widgets/course_editor.dart';
 import '../widgets/import_flow.dart';
 import '../widgets/semester_form.dart';
+import '../widgets/semester_ticket.dart';
 
 /// More → Timetable: the active semester, the course list, XMUM import.
 class TimetableScreen extends ConsumerWidget {
@@ -28,12 +29,15 @@ class TimetableScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final t = SelaTokens.of(context);
     final semester = ref.watch(activeSemesterProvider).value;
     final courses = ref.watch(coursesProvider).value ?? const <Course>[];
     final sessions = ref.watch(activeSessionsProvider).value ?? const [];
 
     return Scaffold(
       appBar: AppBar(
+        leadingWidth: 52,
+        titleSpacing: 0,
         title: Text(l10n.moreTimetable),
         actions: [
           IconButton(
@@ -41,12 +45,8 @@ class TimetableScreen extends ConsumerWidget {
             icon: const Icon(Icons.upload_file_outlined),
             onPressed: () => _import(context, ref, semester),
           ),
+          const TodayButton(),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _addCourse(context, ref, courses.length),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.addCourse),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
@@ -60,30 +60,41 @@ class TimetableScreen extends ConsumerWidget {
             semester: semester,
             onEdit: () => _editSemester(context, ref, semester),
           ),
-          const SizedBox(height: SelaSpacing.xl),
-          if (courses.isEmpty)
-            EmptyState(
-              message: l10n.emptyTimetable,
-              action: FilledButton.tonalIcon(
-                onPressed: () => _import(context, ref, semester),
-                icon: const Icon(Icons.upload_file_outlined),
-                label: Text(l10n.importXmum),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.coursesTitle,
+                  style: SelaType.display(17, color: t.ink),
+                ),
               ),
-            )
-          else ...[
-            Text(
-              l10n.coursesTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: SelaSpacing.sm),
+              Text(
+                l10n.timetableCourseCount(courses.length),
+                style: TextStyle(fontSize: 12, color: t.inkMuted),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (courses.isEmpty)
+            _EmptyTimetable(onImport: () => _import(context, ref, semester))
+          else
             for (final c in courses)
               Padding(
-                padding: const EdgeInsets.only(bottom: SelaSpacing.sm),
+                padding: const EdgeInsets.only(bottom: 10),
                 child: Ticket(
-                  fill: SelaTokens.of(context).surface,
-                  stubColor: CoursePalette.colorAt(c.colorIndex),
-                  stubWidth: 20,
-                  stub: const SizedBox.shrink(),
+                  fill: t.surface,
+                  stubColor: t.surfaceAlt,
+                  stubWidth: 38,
+                  side: BorderSide(color: t.ink),
+                  tearColor: t.line,
+                  radius: 3,
+                  stub: Icon(
+                    Icons.menu_book_outlined,
+                    size: 18,
+                    color: CoursePalette.colorAt(c.colorIndex),
+                  ),
+                  bodyPadding: const EdgeInsets.fromLTRB(10, 12, 4, 12),
                   onTap: () => context.push(AppRoutes.course(c.id)),
                   body: Row(
                     children: [
@@ -92,29 +103,50 @@ class TimetableScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '${c.code} · ${c.title}',
-                              style: Theme.of(context).textTheme.titleSmall,
+                              c.code,
+                              style: SelaType.mono(11, color: t.inkMuted),
                             ),
+                            const SizedBox(height: 5),
+                            Text(
+                              c.title,
+                              style: SelaType.display(22, color: t.ink),
+                            ),
+                            const SizedBox(height: 5),
                             Text(
                               l10n.courseSessionsCount(
                                 sessions
                                     .where((s) => s.courseId == c.id)
                                     .length,
                               ),
-                              style: Theme.of(context).textTheme.bodySmall,
+                              style: TextStyle(fontSize: 12, color: t.inkMuted),
                             ),
                           ],
                         ),
                       ),
-                      Icon(
-                        Icons.chevron_right,
-                        color: SelaTokens.of(context).inkMuted,
-                      ),
+                      Icon(Icons.chevron_right, color: t.inkMuted, size: 18),
                     ],
                   ),
                 ),
               ),
-          ],
+          const SizedBox(height: 12),
+          Material(
+            color: Colors.transparent,
+            shape: TicketBorder(
+              outline: t.line,
+              radius: 3,
+              stubWidth: 0,
+              notch: 0,
+            ),
+            child: TextButton.icon(
+              key: const ValueKey('addCourse'),
+              style: TextButton.styleFrom(
+                minimumSize: const Size.fromHeight(46),
+              ),
+              onPressed: () => _addCourse(context, ref, courses.length),
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(l10n.addCourse),
+            ),
+          ),
         ],
       ),
     );
@@ -139,11 +171,47 @@ class TimetableScreen extends ConsumerWidget {
     var draft = current ?? _newSemester(ref, l10n);
     final saved = await showEditorSheet<Semester>(
       context,
-      (context) => StatefulBuilder(
-        builder: (context, _) => EditorSheet(
-          title: l10n.semesterEditTitle,
-          onSave: () => Navigator.pop(context, draft),
-          children: [SemesterForm(initial: draft, onChanged: (s) => draft = s)],
+      (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 20),
+          child: SemesterTicket(
+            title: l10n.semesterEditTitle,
+            footer: ColoredBox(
+              color: SelaTokens.of(context).surfaceAlt,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(l10n.actionCancel),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton(
+                        key: const ValueKey('editorSave'),
+                        onPressed: () => Navigator.pop(context, draft),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(l10n.actionSave),
+                            const SizedBox(width: 7),
+                            const Icon(Icons.check, size: 16),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            child: SemesterForm(initial: draft, onChanged: (s) => draft = s),
+          ),
         ),
       ),
     );
@@ -211,50 +279,150 @@ class _SemesterCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final t = SelaTokens.of(context);
     final s = semester;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(SelaSpacing.lg),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    s?.name ?? l10n.semesterNone,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  if (s != null) ...[
-                    const SizedBox(height: SelaSpacing.xs),
-                    Text(
-                      l10n.semesterSummary(
+    return SemesterTicket(
+      title: l10n.onbSemesterTitle,
+      action: s == null
+          ? TextButton(
+              onPressed: onEdit,
+              style: TextButton.styleFrom(foregroundColor: t.onChrome),
+              child: Text(l10n.semesterSetUp),
+            )
+          : IconButton(
+              key: const ValueKey('editSemester'),
+              tooltip: l10n.actionEdit,
+              icon: Icon(Icons.edit_outlined, size: 18, color: t.onChrome),
+              onPressed: onEdit,
+            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 15, 14, 12),
+            child: Text(
+              s?.name ?? l10n.semesterNone,
+              style: SelaType.display(25, color: t.ink),
+            ),
+          ),
+          if (s != null) ...[
+            const DashedLine(),
+            ColoredBox(
+              color: t.surfaceAlt,
+              child: IntrinsicHeight(
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 5,
+                      child: _fact(
+                        context,
+                        l10n.timetableWeek1Starts,
                         Fmt.date(context, s.week1Monday),
-                        s.weekCount,
                       ),
-                      style: TextStyle(color: t.inkMuted),
                     ),
-                    if (s.breakWeeks.isNotEmpty)
-                      Text(
-                        l10n.semesterBreaksSummary(
-                          formatWeekList(s.breakWeeks),
+                    SizedBox(
+                      width: 1,
+                      child: CustomPaint(
+                        painter: PerforationPainter(
+                          color: t.line,
+                          vertical: true,
                         ),
-                        style: TextStyle(color: t.inkMuted),
                       ),
+                    ),
+                    Expanded(
+                      flex: 4,
+                      child: _fact(
+                        context,
+                        l10n.timetableDuration,
+                        l10n.timetableWeeks(s.weekCount),
+                      ),
+                    ),
                   ],
-                ],
+                ),
               ),
             ),
-            s == null
-                ? FilledButton.tonal(
-                    onPressed: onEdit,
-                    child: Text(l10n.semesterSetUp),
-                  )
-                : IconButton(
-                    key: const ValueKey('editSemester'),
-                    tooltip: l10n.actionEdit,
-                    icon: const Icon(Icons.edit_outlined),
-                    onPressed: onEdit,
-                  ),
+            if (s.breakWeeks.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+                child: Text(
+                  l10n.semesterBreaksSummary(formatWeekList(s.breakWeeks)),
+                  style: TextStyle(color: t.inkMuted, fontSize: 12),
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _fact(BuildContext context, String label, String value) {
+    final t = SelaTokens.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: SelaType.mono(11, color: t.inkMuted),
+          ),
+          const SizedBox(height: 5),
+          Text(value, style: SelaType.display(20, color: t.ink)),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyTimetable extends StatelessWidget {
+  const _EmptyTimetable({required this.onImport});
+  final VoidCallback onImport;
+  @override
+  Widget build(BuildContext context) {
+    final t = SelaTokens.of(context);
+    final l10n = AppLocalizations.of(context);
+    return Material(
+      color: t.background,
+      shape: TicketBorder(outline: t.line, radius: 3, stubWidth: 0, notch: 0),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 24, 12, 18),
+        child: Column(
+          children: [
+            Transform.rotate(
+              angle: -.07,
+              child: Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: t.surface,
+                  border: Border.all(color: t.ink),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+                child: Icon(
+                  Icons.event_available_outlined,
+                  size: 25,
+                  color: t.ink,
+                ),
+              ),
+            ),
+            const SizedBox(height: 15),
+            Text(
+              l10n.timetableFreshSemester,
+              style: SelaType.display(22, color: t.ink),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.emptyTimetable,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, color: t.inkMuted, height: 1.5),
+            ),
+            const SizedBox(height: 17),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: onImport,
+                icon: const Icon(Icons.upload_file_outlined, size: 18),
+                label: Text(l10n.importXmum, textAlign: TextAlign.center),
+              ),
+            ),
           ],
         ),
       ),

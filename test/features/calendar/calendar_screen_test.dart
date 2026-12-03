@@ -79,7 +79,21 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('SWE407'), findsOneWidget);
-      expect(find.byKey(const ValueKey('weekNowLine')), findsOneWidget);
+      // Now: the time in the hour column, a bold line over today's column.
+      final line = find.byKey(const ValueKey('weekNowLine'));
+      expect(line, findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('weekNowTime')),
+          matching: find.text('09:30'),
+        ),
+        findsOneWidget,
+      );
+      final monday = tester.getRect(
+        find.byKey(const ValueKey('week-empty-2026-10-19')),
+      );
+      expect(tester.getRect(line).left, closeTo(monday.left, 1));
+      expect(tester.getRect(line).width, closeTo(monday.width, 1));
     },
   );
 
@@ -117,14 +131,13 @@ void main() {
       await settle(tester);
       final sheet = find.byType(ItemEditorSheet);
       expect(sheet, findsOneWidget);
+      final draft = tester.widget<ItemEditorSheet>(sheet).initial;
+      expect(draft.workSessions!.single.startAt, DateTime(2026, 10, 20, 16));
+      expect(draft.workSessions!.single.endAt, DateTime(2026, 10, 20, 17));
       expect(
-        find.descendant(of: sheet, matching: find.text('16:00')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: sheet, matching: find.text('17:00')),
-        findsOneWidget,
-      );
+        draft.date,
+        isNull,
+      ); // A calendar slot is work time, not a deadline.
     },
   );
 

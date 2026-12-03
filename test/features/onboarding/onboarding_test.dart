@@ -74,6 +74,14 @@ void main() {
     await _next(tester); // about you
 
     expect(find.text('Your semester'), findsOneWidget);
+    final mondayLabel = find.text('Monday of week 1');
+    final weeksLabel = find.text('Number of weeks');
+    final dateBox = find.byKey(const ValueKey('semesterWeek1'));
+    final weeksBox = find.byKey(const ValueKey('semesterWeekCount'));
+    expect(tester.getSize(dateBox), tester.getSize(weeksBox));
+    expect(tester.getCenter(mondayLabel).dy, tester.getCenter(weeksLabel).dy);
+    expect(tester.getCenter(mondayLabel).dx, tester.getCenter(dateBox).dx);
+    expect(tester.getCenter(weeksLabel).dx, tester.getCenter(weeksBox).dx);
     await tester.tap(find.text('More'));
     await _settle(tester);
     await tester.enterText(
@@ -105,9 +113,23 @@ void main() {
     expect(find.text('5 courses, 8 classes'), findsOneWidget);
 
     await _next(tester); // semester + timetable
+    // The last step: briefings, inspiration, currency and notifications.
+    expect(find.text('Step 4 of 4'), findsOneWidget);
+    expect(find.text('Last touches'), findsOneWidget);
     expect(find.text('Morning briefing'), findsOneWidget);
+    final switchTile = find.byKey(const ValueKey('onboardingNotifications'));
+    expect(tester.widget<SwitchListTile>(switchTile).value, isFalse);
+    expect(notifications.permissionRequests, 0);
+    await tester.tap(switchTile);
+    await _settle(tester);
+    expect(notifications.permissionRequests, 1);
+    expect(tester.widget<SwitchListTile>(switchTile).value, isTrue);
+    expect(find.text('Currency'), findsOneWidget);
+    expect(find.text('USD'), findsNothing);
+    await tester.ensureVisible(find.text('SGD'));
     await tester.tap(find.text('SGD'));
-    await tester.pump();
+    await _settle(tester);
+    expect(await data.expenses.getAll(), isEmpty);
     await tester.tap(find.text("Let's go!"));
     await _settle(tester);
     await _settle(tester);
@@ -117,14 +139,16 @@ void main() {
 
     final settings = await data.settings.load();
     expect(settings.onboardingDone, isTrue);
+    expect(settings.notificationsEnabled, isTrue);
     expect(settings.name, 'Gartt');
-    // The notification permission is asked at the end of onboarding, and
-    // the first real plan follows.
+    // Finishing only applies the plan. The permission was requested above.
     expect(notifications.permissionRequests, 1);
     await tester.pump(ReminderSync.debounce);
     expect(notifications.current, isNotEmpty);
     expect(settings.studyDays, {1, 2, 3, 4, 5, 6});
     expect(settings.currency, 'SGD');
+    // Not asked in onboarding any more: Money's own switch sets it.
+    expect(settings.moneyPeriod, MoneyPeriod.week);
     expect(settings.activeStartMinutes, const AppSettings().activeStartMinutes);
 
     final semester = (await data.schedule.getActiveSemester())!;
@@ -136,6 +160,46 @@ void main() {
     expect(sessions, hasLength(8));
     expect(sessions.where((s) => s.weekday == 6).single.startMinutes, 9 * 60);
   });
+
+  for (final enable in [false, true]) {
+    testWidgets(
+      enable
+          ? 'denying notification permission completes setup with notifications off'
+          : 'choosing notifications off survives Back and skips system permission',
+      (tester) async {
+        _useTallScreen(tester);
+        final data = FakeData();
+        final notifications = FakeNotificationScheduler(grantOnRequest: false);
+        await pumpSelaApp(tester, data: data, notifications: notifications);
+        for (var i = 0; i < 3; i++) {
+          await _next(tester);
+        }
+        final toggle = find.byKey(const ValueKey('onboardingNotifications'));
+        expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+        expect(notifications.permissionRequests, 0);
+        if (enable) {
+          await tester.tap(toggle);
+          await _settle(tester);
+        }
+        expect(notifications.permissionRequests, enable ? 1 : 0);
+        // Back to the semester and forward again: the switch stays off.
+        await tester.tap(find.byKey(const ValueKey('onboardingBack')));
+        await _settle(tester);
+        await _next(tester); // back to Last touches
+        expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+        await _next(tester); // finish
+        await _settle(tester);
+        await tester.pump(ReminderSync.debounce);
+
+        final settings = await data.settings.load();
+        expect(settings.onboardingDone, isTrue);
+        expect(settings.notificationsEnabled, isFalse);
+        expect(notifications.permissionRequests, enable ? 1 : 0);
+        expect(notifications.current, isEmpty);
+        expect(find.byType(OnboardingScreen), findsNothing);
+      },
+    );
+  }
 
   testWidgets('skip timetable, back works, file with no classes is reported', (
     tester,
@@ -165,10 +229,11 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('onboardingSkip')));
     await _settle(tester);
-    await _next(tester); // finish
+    await _next(tester); // Last touches → finish
     await _settle(tester);
     final settings = await data.settings.load();
     expect(settings.onboardingDone, isTrue);
+    expect(settings.moneyPeriod, MoneyPeriod.week);
     expect(settings.studyDays, AppSettings.defaultStudyDays);
     expect(await data.schedule.getCourses(), isEmpty);
     expect((await data.schedule.getActiveSemester())!.name, 'This semester');

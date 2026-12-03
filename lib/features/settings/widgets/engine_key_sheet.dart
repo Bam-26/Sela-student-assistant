@@ -9,10 +9,13 @@ import '../../../core/providers.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/editor_sheet.dart';
 import '../../../data/services/byok_text_ai.dart';
+import '../../../data/services/cloud_transcriber.dart';
+import '../../../domain/entities/ai_endpoint.dart';
 import '../../../domain/entities/ai_engine.dart';
 import '../../../domain/parsing/parse_context.dart';
 import '../../../domain/services/ai_key_store.dart';
 import '../../../domain/services/ai_outcome.dart';
+import 'voice_engine_test.dart';
 
 /// What the key sheet saved: for a custom engine also where it lives.
 class KeySheetResult {
@@ -23,8 +26,8 @@ class KeySheetResult {
 }
 
 /// Asks for the key of [slot] (and, when [presets] is given, a custom
-/// engine's address). A text engine ([textProvider]) also gets a model
-/// field and a Test button. Saves the key itself; pops with a
+/// engine's address). Text engines get a model field and request test;
+/// cloud voice engines get a short recording test. Saves the key; pops with a
 /// [KeySheetResult] on Save, null on Cancel or after removing the key.
 Future<KeySheetResult?> showEngineKeySheet(
   BuildContext context, {
@@ -34,6 +37,7 @@ Future<KeySheetResult?> showEngineKeySheet(
   String? baseUrl,
   String? model,
   TextAiProvider? textProvider,
+  VoiceAiProvider? voiceProvider,
   String? modelHint,
 }) => showEditorSheet<KeySheetResult>(
   context,
@@ -44,6 +48,7 @@ Future<KeySheetResult?> showEngineKeySheet(
     baseUrl: baseUrl,
     model: model,
     textProvider: textProvider,
+    voiceProvider: voiceProvider,
     modelHint: modelHint,
   ),
 );
@@ -56,6 +61,7 @@ class _EngineKeySheet extends ConsumerStatefulWidget {
     required this.baseUrl,
     required this.model,
     required this.textProvider,
+    required this.voiceProvider,
     required this.modelHint,
   });
 
@@ -65,6 +71,7 @@ class _EngineKeySheet extends ConsumerStatefulWidget {
   final String? baseUrl;
   final String? model;
   final TextAiProvider? textProvider;
+  final VoiceAiProvider? voiceProvider;
   final String? modelHint;
 
   @override
@@ -80,6 +87,13 @@ class _EngineKeySheetState extends ConsumerState<_EngineKeySheet> {
   bool _testing = false;
   String? _error;
   AiOutcome? _tested;
+  int _revision = 0;
+
+  void _changed(String _) => setState(() {
+    _tested = null;
+    _error = null;
+    _revision++;
+  });
 
   bool get _custom => widget.presets != null;
 
@@ -94,20 +108,34 @@ class _EngineKeySheetState extends ConsumerState<_EngineKeySheet> {
   bool _hasKey() =>
       ref.read(aiKeySlotsProvider).value?.contains(widget.slot) ?? false;
 
-  Future<void> _save() async {
+  bool _validate() {
     final l10n = AppLocalizations.of(context);
     final key = _key.text.trim();
     final url = _url.text.trim();
     if (_custom) {
       final uri = Uri.tryParse(url);
-      if (uri == null || !(uri.isScheme('http') || uri.isScheme('https'))) {
+      if (uri == null ||
+          !validAiEndpoint(uri, hasKey: key.isNotEmpty || _hasKey())) {
         setState(() => _error = l10n.aiKeyNeedsUrl);
-        return;
+        return false;
+      }
+      if (widget.voice && _model.text.trim().isEmpty) {
+        setState(() => _error = l10n.aiKeyNeedsModel);
+        return false;
       }
     } else if (key.isEmpty && !_hasKey()) {
       setState(() => _error = l10n.aiKeyNeedsKey);
-      return;
+      return false;
     }
+    setState(() => _error = null);
+    return true;
+  }
+
+  Future<void> _save() async {
+    if (!_validate()) return;
+    final l10n = AppLocalizations.of(context);
+    final key = _key.text.trim();
+    final url = _url.text.trim();
     setState(() => _saving = true);
     final keys = ref.read(aiKeySlotsProvider.notifier);
     final ok = key.isEmpty ? true : await keys.save(widget.slot, key);
@@ -120,6 +148,7 @@ class _EngineKeySheetState extends ConsumerState<_EngineKeySheet> {
       return;
     }
     ref.read(aiUsageProvider.notifier).clearProblem();
+    ref.read(voiceStatusProvider.notifier).clear();
     final model = _model.text.trim();
     Navigator.of(context).pop(
       KeySheetResult(
@@ -131,6 +160,7 @@ class _EngineKeySheetState extends ConsumerState<_EngineKeySheet> {
 
   /// Sends one small request with what is typed (or the saved key).
   Future<void> _test() async {
+    if (!_validate()) return;
     final provider = widget.textProvider!;
     setState(() {
       _testing = true;
@@ -159,8 +189,13 @@ class _EngineKeySheetState extends ConsumerState<_EngineKeySheet> {
   }
 
   Future<void> _remove() async {
-    await ref.read(aiKeySlotsProvider.notifier).remove(widget.slot);
-    if (mounted) Navigator.of(context).pop();
+    final ok = await ref.read(aiKeySlotsProvider.notifier).remove(widget.slot);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() => _error = AppLocalizations.of(context).aiKeyNotRemoved);
+    }
   }
 
   @override
@@ -175,7 +210,7 @@ class _EngineKeySheetState extends ConsumerState<_EngineKeySheet> {
     return EditorSheet(
       title: _custom ? l10n.aiKeyCustomTitle : l10n.aiKeyTitle(name),
       error: _error,
-      onSave: _saving ? null : _save,
+      onSave: _saving || _testing ? null : _save,
       children: [
         if (keyUrl != null)
           Align(
@@ -200,17 +235,23 @@ class _EngineKeySheetState extends ConsumerState<_EngineKeySheet> {
                 ActionChip(
                   key: ValueKey('aiPreset-${p.name}'),
                   label: Text(p.name),
-                  onPressed: () => setState(() {
-                    _url.text = p.baseUrl;
-                    _model.text = p.model;
-                  }),
+                  onPressed: _testing
+                      ? null
+                      : () => setState(() {
+                          _url.text = p.baseUrl;
+                          _model.text = p.model;
+                          _tested = null;
+                          _revision++;
+                        }),
                 ),
             ],
           ),
           const SizedBox(height: SelaSpacing.md),
           TextField(
+            enabled: !_testing,
             key: const ValueKey('aiKeyUrl'),
             controller: _url,
+            onChanged: _changed,
             keyboardType: TextInputType.url,
             autocorrect: false,
             decoration: InputDecoration(labelText: l10n.aiKeyBaseUrl),
@@ -219,8 +260,10 @@ class _EngineKeySheetState extends ConsumerState<_EngineKeySheet> {
         ],
         if (_custom || widget.textProvider != null) ...[
           TextField(
+            enabled: !_testing,
             key: const ValueKey('aiKeyModel'),
             controller: _model,
+            onChanged: _changed,
             autocorrect: false,
             decoration: InputDecoration(
               labelText: l10n.aiKeyModel,
@@ -230,8 +273,10 @@ class _EngineKeySheetState extends ConsumerState<_EngineKeySheet> {
           const SizedBox(height: SelaSpacing.md),
         ],
         TextField(
+          enabled: !_testing,
           key: const ValueKey('aiKeyField'),
           controller: _key,
+          onChanged: _changed,
           obscureText: _hidden,
           autocorrect: false,
           enableSuggestions: false,
@@ -296,13 +341,33 @@ class _EngineKeySheetState extends ConsumerState<_EngineKeySheet> {
             ],
           ),
         ],
+        if (widget.voiceProvider case final provider?) ...[
+          const SizedBox(height: SelaSpacing.sm),
+          VoiceEngineTest(
+            key: ValueKey(_revision),
+            validate: _validate,
+            onBusyChanged: (busy) => setState(() => _testing = busy),
+            createTranscriber: () => CloudTranscriber(
+              choice: EngineChoice(
+                provider,
+                baseUrl: _custom ? _url.text.trim() : null,
+                model: _model.text.trim().isEmpty ? null : _model.text.trim(),
+              ),
+              keys: _key.text.trim().isEmpty
+                  ? ref.read(aiKeyStoreProvider)
+                  : _OneKey(_key.text.trim()),
+              upload: ref.read(aiUploadProvider),
+              postJson: ref.read(aiTransportProvider),
+            ),
+          ),
+        ],
         if (hasKey)
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
               key: const ValueKey('aiKeyRemove'),
               style: TextButton.styleFrom(foregroundColor: t.danger),
-              onPressed: _saving ? null : _remove,
+              onPressed: _saving || _testing ? null : _remove,
               icon: const Icon(Icons.delete_outline),
               label: Text(l10n.aiKeyRemove),
             ),
@@ -325,5 +390,8 @@ class _OneKey implements AiKeyStore {
   Future<bool> write(String slot, String key) async => false;
 
   @override
-  Future<void> delete(String slot) async {}
+  Future<bool> delete(String slot) async => false;
+
+  @override
+  Future<bool> clear() async => false;
 }

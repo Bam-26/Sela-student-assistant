@@ -28,9 +28,17 @@ const _stopWords = {
 
 /// Finds a course mentioned by code (`SWE403`, `swe 403`), full title
 /// ("Data Mining"), a short name only one course has (title initials like
-/// `FYP`, or the code's letters) or a distinctive title word.
+/// `FYP`, or the code's letters) or distinctive title words.
+///
+/// One distinctive word is enough only when [oneWord] is set (the text is
+/// clearly about a class: "kelas ganti Mining"). Otherwise it takes two, so
+/// "tugas big data" does not become Data Mining on the word "data".
 /// Highlights the match (it stays in the title).
-Course? matchCourse(TextScan scan, List<Course> courses) {
+Course? matchCourse(
+  TextScan scan,
+  List<Course> courses, {
+  bool oneWord = true,
+}) {
   if (courses.isEmpty) return null;
   for (final c in courses) {
     final code = c.code.trim();
@@ -74,6 +82,7 @@ Course? matchCourse(TextScan scan, List<Course> courses) {
     return null;
   }
   final best = ranked.first;
+  if (!oneWord && best.value.length < 2) return null;
   for (final m in best.value) {
     scan.claim(m.start, m.end, SpanKind.course, remove: false);
   }

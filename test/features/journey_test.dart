@@ -82,7 +82,7 @@ void main() {
       find.text('Saturday classes found — added Saturday to your study days'),
       findsOneWidget,
     );
-    await _next(tester); // semester + timetable
+    await _next(tester); // semester + timetable → Last touches
     await tester.tap(find.text("Let's go!"));
     await _settle(tester);
     expect(find.byType(OnboardingScreen), findsNothing);
@@ -123,7 +123,7 @@ void main() {
     );
     expect(task.title, 'kumpul laporan');
     expect(task.startAt, isNull);
-    expect(task.estimateMinutes, 60);
+    expect(task.estimateMinutes, isNull);
 
     expect(find.byKey(const ValueKey('selaCard')), findsOneWidget);
     // Dinner is too far away to offer at 07:30; "›" would cycle to the new
@@ -136,13 +136,13 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('selaCardNext')));
       await _settle(tester);
     }
-    expect(_inCard('Free 07:30–09:00 · 1h 30m'), findsOneWidget);
+    expect(_inCard('07:30–09:00'), findsOneWidget);
     expect(_inCard('kumpul laporan'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('selaCardPut')));
     await _settle(tester);
 
     final moved = await data.items.getById(task.id);
-    expect(moved!.startAt, DateTime(2026, 10, 24, 7, 30));
-    expect(moved.endAt, DateTime(2026, 10, 24, 8, 30));
+    expect(moved!.sessions.single.startAt, DateTime(2026, 10, 24, 7, 30));
+    expect(moved.sessions.single.endAt, DateTime(2026, 10, 24, 8));
   });
 }

@@ -1,3 +1,4 @@
+import '../domain/entities/ai_endpoint.dart';
 import '../domain/entities/ai_engine.dart';
 import 'ai_config.dart';
 
@@ -66,13 +67,15 @@ abstract final class AiCatalog {
   static const textPresets = [
     CustomPreset('Groq', 'https://api.groq.com/openai/v1', ''),
     CustomPreset('DeepSeek', 'https://api.deepseek.com/v1', 'deepseek-chat'),
-    CustomPreset('LocalAI', 'http://localhost:8080/v1', ''),
+    if (allowDevelopmentAiHttp)
+      CustomPreset('LocalAI', 'http://localhost:8080/v1', ''),
   ];
 
   /// Starting points for a custom voice engine.
   static const voicePresets = [
     CustomPreset('OpenAI', 'https://api.openai.com/v1', 'whisper-1'),
     CustomPreset('Groq', 'https://api.groq.com/openai/v1', 'whisper-large-v3'),
-    CustomPreset('LocalAI', 'http://localhost:8080/v1', 'whisper-1'),
+    if (allowDevelopmentAiHttp)
+      CustomPreset('LocalAI', 'http://localhost:8080/v1', 'whisper-1'),
   ];
 }

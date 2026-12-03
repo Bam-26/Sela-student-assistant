@@ -72,8 +72,28 @@ void main() {
     test('AppSettings (custom and defaults)', () {
       final s = Sample.settings();
       expect(AppSettings.fromJson(viaString(s.toJson())), s);
+      final monthly = s.copyWith(moneyPeriod: MoneyPeriod.month);
+      expect(AppSettings.fromJson(viaString(monthly.toJson())), monthly);
+      final oldMoney = viaString(monthly.toJson())..remove('moneyPeriod');
+      expect(AppSettings.fromJson(oldMoney).moneyPeriod, MoneyPeriod.week);
       const d = AppSettings();
       expect(AppSettings.fromJson(viaString(d.toJson())), d);
+      final quiet = d.copyWith(mealRestSuggestionsEnabled: false);
+      expect(AppSettings.fromJson(viaString(quiet.toJson())), quiet);
+      final legacy = viaString(quiet.toJson())
+        ..remove('mealRestSuggestionsEnabled');
+      expect(AppSettings.fromJson(legacy).mealRestSuggestionsEnabled, isTrue);
+      final noNotifications = d.copyWith(notificationsEnabled: false);
+      expect(
+        AppSettings.fromJson(viaString(noNotifications.toJson())),
+        noNotifications,
+      );
+      final oldNotifications = viaString(noNotifications.toJson())
+        ..remove('notificationsEnabled');
+      expect(
+        AppSettings.fromJson(oldNotifications).notificationsEnabled,
+        isTrue,
+      );
     });
 
     test('SuggestionFeedback', () {

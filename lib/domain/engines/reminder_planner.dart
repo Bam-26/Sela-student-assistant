@@ -3,6 +3,7 @@ import '../entities/item.dart';
 import '../entities/planned_notification.dart';
 import '../entities/time_types.dart';
 import 'briefing_composer.dart';
+import 'event_recurrence.dart';
 
 /// How many days (today included) the notification plan covers.
 const planDays = 7;
@@ -25,6 +26,7 @@ List<PlannedNotification> planNotifications({
   required BriefingComposer composer,
   int days = planDays,
 }) {
+  if (!settings.notificationsEnabled) return const [];
   final today = LocalDate.fromDateTime(now);
   final end = today.addDays(days).toDateTime();
   final lead = settings.classReminderMinutes;
@@ -84,21 +86,43 @@ List<PlannedNotification> planNotifications({
     }
   }
 
-  for (final item in composer.items) {
-    final start = item.startAt;
-    if (start == null) continue;
-    final at = switch (item.type) {
-      ItemType.task when !item.done => start,
-      ItemType.event => start.subtract(Duration(minutes: lead.clamp(0, 1440))),
-      _ => null,
-    };
-    if (at == null) continue;
-    add(
-      'item:${item.id}:${start.millisecondsSinceEpoch}',
-      at,
-      NotificationChannel.tasks,
-      composer.itemReminder(item),
-    );
+  for (final task in composer.items.where(
+    (i) => i.type == ItemType.task && !i.done,
+  )) {
+    for (final session in task.sessions.where((s) => !s.done)) {
+      add(
+        'work:${task.id}:${session.id}',
+        session.startAt,
+        NotificationChannel.tasks,
+        composer.itemReminder(
+          task.copyWith(startAt: session.startAt, endAt: session.endAt),
+        ),
+      );
+    }
+  }
+  for (final original in composer.items.where((i) => i.type != ItemType.task)) {
+    for (final item in eventInstances(
+      original,
+      today,
+      today.addDays(days + 1),
+    )) {
+      final start = item.startAt;
+      if (start == null) continue;
+      final at = switch (item.type) {
+        ItemType.task when !item.done => start,
+        ItemType.event => start.subtract(
+          Duration(minutes: lead.clamp(0, 1440)),
+        ),
+        _ => null,
+      };
+      if (at == null) continue;
+      add(
+        'item:${item.id}:${start.millisecondsSinceEpoch}',
+        at,
+        NotificationChannel.tasks,
+        composer.itemReminder(item),
+      );
+    }
   }
 
   plan.sort((a, b) {

@@ -80,7 +80,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 SelaSpacing.sm,
               ),
               child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
+                alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: SelaSpacing.sm,
                 runSpacing: SelaSpacing.sm,
@@ -88,8 +88,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   SegmentedButton<CalendarMode>(
                     showSelectedIcon: false,
                     style: const ButtonStyle(
-                      visualDensity: VisualDensity.compact,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      minimumSize: WidgetStatePropertyAll(Size(44, 44)),
+                      tapTargetSize: MaterialTapTargetSize.padded,
                     ),
                     segments: [
                       ButtonSegment(
@@ -107,7 +107,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   if (_mode == CalendarMode.week)
                     FilterChip(
                       showCheckmark: false,
-                      visualDensity: VisualDensity.compact,
+                      materialTapTargetSize: MaterialTapTargetSize.padded,
                       key: const ValueKey('allDaysChip'),
                       label: Text(l10n.calendarAllDays),
                       selected: _allDays,

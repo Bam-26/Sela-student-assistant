@@ -10,9 +10,10 @@ import '../../../domain/entities/time_types.dart';
 import 'timeline_blocks.dart';
 
 /// A class occurrence as a ticket in its course color: times on the stub,
-/// code · title and venue on the body, and a stamp when the class is
-/// cancelled, moved, in another room or a replacement. A class that no longer
-/// happens here turns grey and is struck through. [big] marks the next class.
+/// the course name and "venue · code" on the body, and a stamp when the
+/// class is cancelled, moved, in another room or a replacement. A class that
+/// no longer happens here turns grey and is struck through. [big] marks the
+/// next class, which stands a little taller.
 class ClassBlock extends StatelessWidget {
   const ClassBlock({
     super.key,
@@ -57,39 +58,36 @@ class ClassBlock extends StatelessWidget {
       ),
       fill: fill,
       tearColor: on.withValues(alpha: 0.55),
-      stubWidth: big ? 78 : 68,
-      minHeight: big ? 116 : 68,
+      // Same stub on every ticket, so the tear lines stay in one column.
+      stubWidth: 68,
+      minHeight: big ? 104 : 68,
       onTap: onTap,
       stub: TicketTime(
         time: MinutesOfDay.format(o.startMinutes),
         detail: l10n.classUntil(MinutesOfDay.format(o.endMinutes)),
         color: on,
-        size: big ? 28 : 22,
+        size: 22,
         struck: struck,
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // One Text, so "SWE403 · Data Mining" still reads as written: the
-          // code printed big, the title small after it.
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: o.course.code,
-                  style: SelaType.display(
-                    big ? 32 : 23,
-                    color: on,
-                    height: 1.05,
-                  ),
-                ),
-                TextSpan(text: ' · ${o.course.title}'),
-              ],
-            ),
+          // The course name leads; the code sits small beside the venue.
+          Text(
+            o.course.title,
             maxLines: big ? 3 : 2,
             overflow: TextOverflow.ellipsis,
-            style: struckStyle(small, struck, on),
+            style: struckStyle(
+              TextStyle(
+                fontSize: big ? 16 : 15,
+                fontWeight: FontWeight.w600,
+                color: on,
+                height: 1.2,
+              ),
+              struck,
+              on,
+            ),
           ),
           SizedBox(height: big ? SelaSpacing.sm : 2),
           // Venue on the left, the stamp thumped into the corner.
@@ -109,16 +107,21 @@ class ClassBlock extends StatelessWidget {
                           ),
                         ),
                       TextSpan(text: o.venue ?? l10n.venueTbc),
+                      TextSpan(
+                        text: ' · ${o.course.code}',
+                        style: small.copyWith(
+                          color: on.withValues(alpha: 0.85),
+                        ),
+                      ),
                     ],
                   ),
+                  // Plain text even on the next class, to keep the ticket light.
                   style: struckStyle(
-                    big
-                        ? SelaType.time(24, color: on)
-                        : TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: on,
-                          ),
+                    TextStyle(
+                      fontSize: big ? 16 : 14,
+                      fontWeight: FontWeight.w600,
+                      color: on,
+                    ),
                     struck,
                     on,
                   ),

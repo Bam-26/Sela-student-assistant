@@ -3,7 +3,17 @@ import 'package:equatable/equatable.dart';
 import 'json_helpers.dart';
 
 /// Expense categories inferred by the parser (SPEC F6) or picked by the user.
-enum ExpenseCategory { food, transport, shopping, bills, other }
+/// Spending categories, in the order pickers show them. Stored by name,
+/// so new values need no migration; unknown names read as [other].
+enum ExpenseCategory {
+  food,
+  drink,
+  transport,
+  shopping,
+  bills,
+  entertainment,
+  other,
+}
 
 /// Whether a money entry went out or came in.
 enum MoneyKind { expense, income }

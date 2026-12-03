@@ -14,8 +14,10 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 Future<void> _openAiVoice(WidgetTester tester) async {
-  await tester.tap(find.text('More'));
+  await openTodayMenu(tester);
   await _settle(tester);
+  await tester.ensureVisible(find.text('Settings'));
+  await tester.pump();
   await tester.tap(find.text('Settings'));
   await _settle(tester);
   final tile = find.byKey(const ValueKey('settingsAiVoice'));
@@ -24,6 +26,8 @@ Future<void> _openAiVoice(WidgetTester tester) async {
     200,
     scrollable: find.byType(Scrollable).first,
   );
+  await tester.ensureVisible(tile);
+  await tester.pump();
   await tester.tap(tile);
   await _settle(tester);
 }
@@ -46,12 +50,20 @@ void main() {
     await pumpSelaApp(tester, data: data, aiKeys: keys);
     await _openAiVoice(tester);
 
+    await tester.ensureVisible(find.byKey(const ValueKey('aiTextRow')));
+
+    await tester.pump();
+
     await tester.tap(find.byKey(const ValueKey('aiTextRow')));
     await _settle(tester);
+    await tester.ensureVisible(find.byKey(const ValueKey('engine-gemini')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('engine-gemini')));
     await _settle(tester);
 
     // Saving without a key is refused.
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pump();
     await tester.tap(find.text('Save'));
     await _settle(tester);
     expect(find.text('Paste your key first.'), findsOneWidget);
@@ -60,6 +72,8 @@ void main() {
       find.byKey(const ValueKey('aiKeyField')),
       '  test-gemini-key ',
     );
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pump();
     await tester.tap(find.text('Save'));
     await _settle(tester);
 
@@ -78,22 +92,40 @@ void main() {
     await pumpSelaApp(tester, data: data);
     await _openAiVoice(tester);
 
+    await tester.ensureVisible(find.byKey(const ValueKey('aiVoiceRow')));
+
+    await tester.pump();
+
     await tester.tap(find.byKey(const ValueKey('aiVoiceRow')));
     await _settle(tester);
+    await tester.ensureVisible(find.byKey(const ValueKey('engine-custom')));
+    await tester.pump();
     await tester.ensureVisible(find.byKey(const ValueKey('engine-custom')));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('engine-custom')));
     await _settle(tester);
 
     await tester.enterText(find.byKey(const ValueKey('aiKeyUrl')), 'groq');
+    await tester.ensureVisible(find.text('Save'));
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pump();
     await tester.tap(find.text('Save'));
     await _settle(tester);
     expect(
-      find.text('Enter an address that starts with http:// or https://.'),
+      find.text(
+        'Use HTTPS. Local HTTP is available only in debug builds; keys sent to another device require HTTPS. Leave credentials, query parameters and fragments out of the address.',
+      ),
       findsOneWidget,
     );
 
-    await tester.tap(find.byKey(const ValueKey('aiPreset-Groq')));
+    final preset = find.byKey(const ValueKey('aiPreset-Groq'));
+    await tester.ensureVisible(preset);
+    await tester.ensureVisible(preset);
+    await tester.pump();
+    await tester.tap(preset);
+    await tester.pump();
+    await tester.ensureVisible(find.text('Save'));
+    await tester.ensureVisible(find.text('Save'));
     await tester.pump();
     await tester.tap(find.text('Save'));
     await _settle(tester);
@@ -137,18 +169,26 @@ void main() {
       },
     );
     await _openAiVoice(tester);
+    await tester.ensureVisible(find.byKey(const ValueKey('aiTextRow')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('aiTextRow')));
     await _settle(tester);
+    await tester.ensureVisible(find.byKey(const ValueKey('engine-openai')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('engine-openai')));
     await _settle(tester);
 
     await tester.enterText(find.byKey(const ValueKey('aiKeyField')), 'bad');
+    await tester.ensureVisible(find.byKey(const ValueKey('aiKeyTest')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('aiKeyTest')));
     await _settle(tester);
     expect(find.text('Key was rejected'), findsOneWidget);
 
     status = 200;
     await tester.enterText(find.byKey(const ValueKey('aiKeyField')), 'good');
+    await tester.ensureVisible(find.byKey(const ValueKey('aiKeyTest')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('aiKeyTest')));
     await _settle(tester);
     expect(find.text('Key works'), findsOneWidget);
@@ -178,6 +218,8 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.send);
     await _settle(tester);
     await tester.pump(const Duration(seconds: 1));
+    await tester.ensureVisible(find.byKey(const ValueKey('previewClose')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('previewClose')));
     await _settle(tester);
 

@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/providers.dart';
+import '../../../core/router.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/async_states.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/stempel.dart';
 import '../../briefing/providers.dart';
 import '../providers.dart';
-import '../widgets/category_bars.dart';
-import '../widgets/expense_day_list.dart';
+import '../widgets/category_detail_sheet.dart';
 import '../widgets/expense_editor_sheet.dart';
-import '../widgets/money_totals.dart';
+import '../widgets/month_remaining_card.dart';
+import '../widgets/today_damage_card.dart';
 
-/// Money tab (SPEC F11): today / week / month totals, this month by
-/// category, expenses grouped by day (swipe to delete, tap to edit) and a
-/// "+" quick add.
+/// Today's spending and what is left of this month's income. The full
+/// history is one tap away on Transactions.
 class MoneyScreen extends ConsumerWidget {
   const MoneyScreen({super.key});
 
@@ -40,32 +40,38 @@ class MoneyScreen extends ConsumerWidget {
             ),
       body: AsyncBody(
         value: view,
-        onRetry: () => ref.invalidate(expensesProvider),
-        data: (v) => v.isEmpty
-            ? EmptyState(
-                message: l10n.emptyMoney,
-                action: FilledButton.tonalIcon(
-                  key: const ValueKey('moneyAddEmpty'),
-                  onPressed: add,
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.moneyAdd),
-                ),
-              )
-            : _MoneyList(view: v),
+        onRetry: () {
+          if (ref.read(settingsProvider).hasError) {
+            ref.invalidate(settingsProvider);
+          }
+          ref.invalidate(expensesProvider);
+        },
+        data: (v) => _MoneyList(view: v, onAdd: add),
       ),
     );
   }
 }
 
 class _MoneyList extends StatelessWidget {
-  const _MoneyList({required this.view});
+  const _MoneyList({required this.view, required this.onAdd});
 
   final MoneyView view;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final t = SelaTokens.of(context);
+    if (view.isEmpty) {
+      return EmptyState(
+        message: l10n.emptyMoney,
+        action: FilledButton.tonalIcon(
+          key: const ValueKey('moneyAddEmpty'),
+          onPressed: onAdd,
+          icon: const Icon(Icons.add),
+          label: Text(l10n.moneyAdd),
+        ),
+      );
+    }
     return ListView(
       key: const ValueKey('moneyList'),
       padding: const EdgeInsets.fromLTRB(
@@ -76,49 +82,98 @@ class _MoneyList extends StatelessWidget {
         96,
       ),
       children: [
-        // Totals and categories printed as one till receipt.
-        ReceiptPaper(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+        _SectionTitle(l10n.moneyTodayDamage),
+        TodayDamageCard(
+          totalMinor: view.totals.today,
+          expenses: view.todayExpenses,
+          currency: view.currency,
+        ),
+        const SizedBox(height: SelaSpacing.lg),
+        _SectionTitle(l10n.moneyMonth),
+        MonthRemainingCard(
+          remaining: view.remaining,
+          categories: view.categories,
+          currency: view.currency,
+          onCategoryTap: (category) => showCategoryDetail(
+            context,
+            category: category,
+            month: view.today,
+            currency: view.currency,
+          ),
+        ),
+        const SizedBox(height: SelaSpacing.md),
+        const _AllTransactionsRow(),
+      ],
+    );
+  }
+}
+
+/// A section heading on the Money page.
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: SelaSpacing.sm),
+    child: Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: SelaType.display(22, color: SelaTokens.of(context).ink),
+      ),
+    ),
+  );
+}
+
+/// Opens the full Week | Month history.
+class _AllTransactionsRow extends StatelessWidget {
+  const _AllTransactionsRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = SelaTokens.of(context);
+    return Material(
+      color: t.surface,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: t.ink, width: 1.5),
+        borderRadius: BorderRadius.circular(SelaRadii.block),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const ValueKey('moneyAllTransactions'),
+        onTap: () => context.push(AppRoutes.transactions),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: SelaSpacing.md,
+            vertical: SelaSpacing.md,
+          ),
+          child: Row(
             children: [
-              MoneyTotalsRow(totals: view.totals, currency: view.currency),
-              if (view.totals.monthIncome > 0) ...[
-                const SizedBox(height: SelaSpacing.xs),
-                Text(
-                  l10n.moneyIncomeMonth(
-                    Fmt.money(context, view.totals.monthIncome, view.currency),
-                  ),
-                  key: const ValueKey('moneyIncomeMonth'),
-                  style: SelaType.mono(
-                    14,
-                    color: t.success,
-                    weight: FontWeight.w500,
-                  ),
+              Icon(Icons.receipt_long_outlined, color: t.ink),
+              const SizedBox(width: SelaSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.moneyAllTransactions,
+                      style: SelaType.display(17, color: t.ink),
+                    ),
+                    Text(
+                      l10n.moneyAllTransactionsHint,
+                      style: TextStyle(fontSize: 12, color: t.inkMuted),
+                    ),
+                  ],
                 ),
-              ],
-              const SizedBox(height: SelaSpacing.md),
-              const DashedLine(),
-              const SizedBox(height: SelaSpacing.md),
-              Text(
-                l10n.moneyByCategory,
-                style: SelaType.display(18, color: t.ink, tracking: 0.8),
               ),
-              const SizedBox(height: SelaSpacing.md),
-              CategoryBars(
-                categories: view.categories,
-                currency: view.currency,
-              ),
+              Icon(Icons.chevron_right, color: t.ink),
             ],
           ),
         ),
-        for (final day in view.days)
-          ExpenseDaySection(
-            key: ValueKey('expenseDay-${day.date.toIso()}'),
-            day: day,
-            today: view.today,
-            currency: view.currency,
-          ),
-      ],
+      ),
     );
   }
 }

@@ -3,12 +3,17 @@ import 'package:flutter/material.dart';
 import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/pickers.dart';
+import '../../../core/widgets/sela_date_picker.dart';
+import '../../../core/widgets/stempel.dart';
 import '../../../domain/entities/course.dart';
 import '../../../domain/entities/expense.dart';
 import '../../../domain/entities/item.dart' show WishKind;
 import '../../../domain/entities/time_types.dart';
 import '../../../domain/parsing/money_parser.dart';
 import '../../../domain/parsing/parse_result.dart';
+import '../../items/widgets/repeat_sheet.dart';
+import '../../items/widgets/repeat_summary.dart';
 import 'chip_editors.dart';
 import 'wish_preview_chips.dart';
 
@@ -72,38 +77,86 @@ class PreviewFields extends StatelessWidget {
       final s = r.start;
       if (s == null) return null;
       final e = r.end;
+      if (e != null && e > MinutesOfDay.perDay) {
+        return '${Fmt.timeRange(s, e % MinutesOfDay.perDay)} (+${e ~/ MinutesOfDay.perDay})';
+      }
       return e == null ? MinutesOfDay.format(s) : Fmt.timeRange(s, e);
     }
 
     final fields = <Widget>[
+      if ((type == ParseType.task || type == ParseType.event) &&
+          r.repeat != null)
+        field(
+          'repeat',
+          l10n.repeatLabel,
+          repeatSummary(context, r.repeat),
+          () async {
+            final picked = await showRepeatSheet(
+              context,
+              firstDate: r.date ?? today,
+              initial: r.repeat,
+            );
+            if (picked != null) {
+              onChanged(r.copyWith(repeat: picked.rule, repeatIssue: false));
+            }
+          },
+        ),
       if (dated)
         field(
           'date',
-          type == ParseType.task ? l10n.previewFieldDue : l10n.labelDate,
+          r.scheduleWork
+              ? 'Work date'
+              : type == ParseType.task
+              ? l10n.previewFieldDue
+              : l10n.labelDate,
           dateLabel(),
           () async {
-            final picked = await showDatePicker(
+            final picked = await showSelaDatePicker(
               context: context,
               initialDate: (r.date ?? today).toDateTime(),
               firstDate: DateTime(today.year - 1),
               lastDate: DateTime(today.year + 2),
             );
             if (picked != null) {
-              onChanged(r.copyWith(date: LocalDate.fromDateTime(picked)));
+              final date = LocalDate.fromDateTime(picked);
+              onChanged(
+                r.copyWith(date: date, repeat: r.repeat?.reanchor(date)),
+              );
             }
           },
         ),
       if (timed)
         field('time', l10n.previewFieldTime, timeLabel(), () async {
+          if (type == ParseType.task && !r.scheduleWork) {
+            final picked = await askTime24h(
+              context,
+              r.start ?? 17 * 60,
+              title: Localizations.localeOf(context).languageCode == 'id'
+                  ? 'Jam deadline'
+                  : 'Deadline time',
+            );
+            if (picked != null) {
+              onChanged(
+                r.copyWith(
+                  start: picked,
+                  end: null,
+                  dueAt: (r.date ?? today).toDateTime(picked),
+                ),
+              );
+            }
+            return;
+          }
           final picked = await pickTimes(context, start: r.start, end: r.end);
           if (picked != null) {
             onChanged(r.copyWith(start: picked.start, end: picked.end));
           }
         }),
-      if (timed ||
-          r.venue != null ||
-          (type == ParseType.someday &&
-              r.effectiveWishKind == WishKind.activity))
+      if (type == ParseType.task
+          ? (r.venue?.trim().isNotEmpty ?? false)
+          : timed ||
+                r.venue != null ||
+                (type == ParseType.someday &&
+                    r.effectiveWishKind == WishKind.activity))
         field('venue', l10n.labelPlace, r.venue, () async {
           final venue = await askText(
             context,
@@ -115,25 +168,18 @@ class PreviewFields extends StatelessWidget {
             onChanged(r.copyWith(venue: v.isEmpty ? null : v));
           }
         }),
-      if (classType || course != null)
-        field(
-          'course',
-          l10n.previewFieldClass,
-          course?.code ?? l10n.chipPickCourse,
-          () async {
-            final id = await pickCourse(context, courses, r.courseId);
-            if (id != null) {
-              onChanged(r.copyWith(courseId: id.isEmpty ? null : id));
-            }
-          },
-        ),
-      if (r.estimateMinutes case final m? when !type.isMoney)
-        field(
-          'estimate',
-          l10n.previewFieldEstimate,
-          l10n.chipEstimate(Fmt.duration(l10n, m)),
-          null,
-        ),
+      // Tasks and events can belong to a course, so the field is always there
+      // for them: "+ Add" when none was found.
+      if (classType ||
+          course != null ||
+          (courses.isNotEmpty &&
+              (type == ParseType.task || type == ParseType.event)))
+        field('course', l10n.previewFieldClass, course?.code, () async {
+          final id = await pickCourse(context, courses, r.courseId);
+          if (id != null) {
+            onChanged(r.copyWith(courseId: id.isEmpty ? null : id));
+          }
+        }),
       if (type == ParseType.someday)
         ...wishPreviewChips(
           context,
@@ -208,28 +254,39 @@ class _FieldGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = SelaTokens.of(context);
-    final side = BorderSide(color: t.line, width: 1.5);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var i = 0; i < children.length; i += 3)
-          DecoratedBox(
-            decoration: BoxDecoration(border: Border(top: side)),
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var j = i; j < i + 3; j++) ...[
-                    if (j > i) VerticalDivider(width: 1.5, color: t.line),
-                    Expanded(
-                      child: j < children.length
-                          ? children[j]
-                          : const SizedBox.shrink(),
-                    ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const DashedLine(),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var j = i; j < i + 3; j++) ...[
+                      if (j > i)
+                        SizedBox(
+                          width: 1.5,
+                          child: CustomPaint(
+                            painter: PerforationPainter(
+                              color: t.line,
+                              vertical: true,
+                            ),
+                          ),
+                        ),
+                      Expanded(
+                        child: j < children.length
+                            ? children[j]
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
+            ],
           ),
       ],
     );
@@ -278,8 +335,10 @@ class _FieldCell extends StatelessWidget {
               if (v != null)
                 Text(
                   v,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: fieldKey == 'repeat' ? null : 2,
+                  overflow: fieldKey == 'repeat'
+                      ? TextOverflow.visible
+                      : TextOverflow.ellipsis,
                   style: SelaType.display(16, color: t.ink, height: 1.1),
                 )
               else

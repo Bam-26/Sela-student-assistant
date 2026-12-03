@@ -17,7 +17,9 @@ Future<ParseResult> smartParse(
   List<String> userRules = const [],
 }) async {
   final result = local.parse(text);
-  if (result.confidence >= LocalParser.aiThreshold) return result;
+  if (result.repeatIssue || result.confidence >= LocalParser.aiThreshold) {
+    return result;
+  }
   if (!aiEnabled || !ai.isAvailable || text.trim().isEmpty) return result;
   try {
     final ctx = context ?? local.context;

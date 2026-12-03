@@ -35,7 +35,11 @@ class DailyInspirationEngine {
     if (mode == InspirationMode.none) return null;
     final state = await store.load();
     final current = state.current;
-    if (current != null && current.date == date && state.mode == mode) {
+    if (current != null &&
+        current.date == date &&
+        state.mode == mode &&
+        !(mode == InspirationMode.verse &&
+            current.kind != InspirationKind.verse)) {
       return current;
     }
     final day = date.differenceInDays(_epoch);
@@ -59,9 +63,18 @@ class DailyInspirationEngine {
           source: ref.reference,
           translation: 'NLT',
         );
+      } else {
+        // Public-domain WEB fallback: Bible mode must never become a quote.
+        verse = DailyInspiration(
+          date: date,
+          kind: InspirationKind.verse,
+          text: 'When I am afraid, I will put my trust in you.',
+          source: 'Psalm 56:3',
+          translation: 'WEB',
+        );
       }
     }
-    // No NLT text in the app or stored, and no connection: a quote, all day.
+    // Verse modes retain Bible content even when NLT is unavailable.
     final (picked, quotes) = verse != null
         ? (verse, state.quotes)
         : await _quote(date, day, state.quotes);

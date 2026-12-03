@@ -6,6 +6,7 @@ import 'package:sela/domain/entities/class_session.dart';
 import 'package:sela/domain/entities/course.dart';
 import 'package:sela/domain/entities/expense.dart';
 import 'package:sela/domain/entities/item.dart';
+import 'package:sela/domain/entities/item_change.dart';
 import 'package:sela/domain/entities/rules_doc.dart';
 import 'package:sela/domain/entities/semester.dart';
 import 'package:sela/domain/entities/suggestion_feedback.dart';
@@ -68,6 +69,25 @@ class FakeItemRepository implements ItemRepository {
   Future<void> delete(String id) async {
     _items.remove(id);
     _changes.notify();
+  }
+
+  @override
+  Future<bool> apply(ItemChange change) async {
+    final before = {for (final item in change.before) item.id: item};
+    final after = {for (final item in change.after) item.id: item};
+    if (before.length != change.before.length ||
+        after.length != change.after.length) {
+      return false;
+    }
+    for (final id in {...before.keys, ...after.keys}) {
+      if (_items[id] != before[id]) return false;
+    }
+    for (final id in before.keys) {
+      _items.remove(id);
+    }
+    _items.addAll(after);
+    _changes.notify();
+    return true;
   }
 
   @override

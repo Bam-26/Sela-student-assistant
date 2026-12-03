@@ -15,7 +15,13 @@ class PlatformTimetableFilePicker implements TimetableFilePicker {
       allowedExtensions: const ['html', 'htm'],
     );
     if (file == null) return null;
+    if (await file.xFile.length() > 5 * 1024 * 1024) {
+      throw const FormatException('Timetable too large');
+    }
     final bytes = await file.xFile.readAsBytes();
+    if (bytes.length > 5 * 1024 * 1024) {
+      throw const FormatException('Timetable too large');
+    }
     return utf8.decode(bytes, allowMalformed: true);
   }
 }

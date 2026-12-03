@@ -9,8 +9,11 @@ import 'fake_repositories.dart';
 /// One set of in-memory repositories, plus the provider overrides that put
 /// them into a `ProviderScope` (so widget tests never open a real database).
 class FakeData {
-  FakeData({AppSettings settings = const AppSettings()})
-    : settings = FakeSettingsRepository(settings);
+  FakeData({
+    AppSettings settings = const AppSettings(),
+    TransactionRunner? transaction,
+  }) : settings = FakeSettingsRepository(settings),
+       _transaction = transaction ?? ((action) => action());
 
   final items = FakeItemRepository();
   final expenses = FakeExpenseRepository();
@@ -18,6 +21,7 @@ class FakeData {
   final rules = FakeRulesRepository();
   final FakeSettingsRepository settings;
   final feedback = FakeSuggestionFeedbackRepository();
+  final TransactionRunner _transaction;
 
   JsonBackupService backupService(FakeClock clock) => JsonBackupService(
     items: items,
@@ -30,6 +34,7 @@ class FakeData {
   );
 
   List<Override> get overrides => [
+    transactionRunnerProvider.overrideWithValue(_transaction),
     itemRepositoryProvider.overrideWithValue(items),
     expenseRepositoryProvider.overrideWithValue(expenses),
     scheduleRepositoryProvider.overrideWithValue(schedule),

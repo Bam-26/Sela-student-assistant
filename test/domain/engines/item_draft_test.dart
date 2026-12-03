@@ -2,11 +2,64 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sela/domain/engines/item_draft.dart';
 import 'package:sela/domain/entities/item.dart';
 import 'package:sela/domain/entities/time_types.dart';
+import 'package:sela/domain/entities/work_session.dart';
 
 final now = DateTime(2026, 10, 19, 9);
 const today = LocalDate(2026, 10, 19);
 
 void main() {
+  test(
+    'explicit date edit changes scheduled task deadline without losing time',
+    () {
+      final old = Item(
+        id: 'due',
+        type: ItemType.task,
+        title: 'Study',
+        createdAt: now,
+        updatedAt: now,
+        dueAt: DateTime(2026, 12, 3, 7),
+        startAt: DateTime(2026, 12, 2, 7),
+        endAt: DateTime(2026, 12, 2, 7, 30),
+      );
+      final saved = const ItemDraft(
+        type: ItemType.task,
+        title: 'Study',
+        date: LocalDate(2026, 11, 27),
+        scheduledDate: LocalDate(2026, 11, 27),
+        startMinutes: 420,
+        endMinutes: 450,
+        dueDateEdited: true,
+      ).toItem(id: old.id, now: now, existing: old);
+      expect(saved.dueAt, DateTime(2026, 11, 27, 7));
+      expect(saved.startAt, isNull);
+      expect(saved.sessions.single.startAt, old.startAt);
+      expect(saved.sessions.single.endAt, old.endAt);
+    },
+  );
+  for (final days in [1, 3]) {
+    test('editing preserves an event ending $days days later', () {
+      final original = sampleEvent(days);
+      final draft = ItemDraft.fromItem(original);
+      expect(draft.validate(), isNull);
+      final saved = draft.toItem(id: original.id, now: now, existing: original);
+      expect(saved.endAt, original.endAt);
+      expect(saved.courseId, original.courseId);
+      expect(saved.location, original.location);
+    });
+  }
+  test('new editor draft saves parsed course and location', () {
+    final saved = const ItemDraft(
+      type: ItemType.event,
+      title: 'Meeting',
+      date: today,
+      startMinutes: 600,
+      endMinutes: 660,
+      courseId: 'course',
+      location: 'A3-204',
+    ).toItem(id: 'new', now: now);
+    expect(saved.courseId, 'course');
+    expect(saved.location, 'A3-204');
+  });
   group('validate', () {
     test('title is required', () {
       expect(
@@ -65,23 +118,29 @@ void main() {
       expect(item.title, 'Submit form');
       expect(item.dueAt, DateTime(2026, 10, 19, 23, 59));
       expect(item.startAt, isNull);
-      expect(item.estimateMinutes, 30);
+      expect(item.estimateMinutes, isNull);
       expect(item.tags, ['admin']);
       expect(item.createdAt, now);
       expect(item.source, ItemSource.manual);
     });
 
-    test('task with a time is scheduled', () {
-      final item = const ItemDraft(
+    test('task work session is separate from its deadline', () {
+      final item = ItemDraft(
         type: ItemType.task,
         title: 'Read',
         date: today,
-        startMinutes: 13 * 60,
-        endMinutes: 15 * 60,
+        workSessions: [
+          WorkSession(
+            id: 'work',
+            startAt: DateTime(2026, 10, 19, 13),
+            endAt: DateTime(2026, 10, 19, 15),
+          ),
+        ],
       ).toItem(id: 'a', now: now);
-      expect(item.startAt, DateTime(2026, 10, 19, 13));
-      expect(item.endAt, DateTime(2026, 10, 19, 15));
-      expect(item.dueAt, isNull);
+      expect(item.startAt, isNull);
+      expect(item.sessions.single.startAt, DateTime(2026, 10, 19, 13));
+      expect(item.sessions.single.endAt, DateTime(2026, 10, 19, 15));
+      expect(item.dueAt, DateTime(2026, 10, 19, 23, 59));
     });
 
     test('someday and notes drop dates; notes drop estimates', () {
@@ -157,3 +216,15 @@ void main() {
     });
   });
 }
+
+Item sampleEvent(int days) => Item(
+  id: 'event',
+  type: ItemType.event,
+  title: 'Trip',
+  startAt: DateTime(2026, 10, 19, 22),
+  endAt: DateTime(2026, 10, 19 + days, 2),
+  createdAt: now,
+  updatedAt: now,
+  courseId: 'course',
+  location: 'Campus',
+);

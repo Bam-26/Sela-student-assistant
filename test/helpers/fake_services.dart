@@ -1,13 +1,16 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:sela/domain/entities/planned_notification.dart';
 import 'package:sela/domain/parsing/parse_context.dart';
 import 'package:sela/domain/parsing/parse_result.dart';
 import 'package:sela/domain/services/ai_key_store.dart';
 import 'package:sela/domain/services/ai_service.dart';
+import 'package:sela/domain/services/audio_recorder.dart';
 import 'package:sela/domain/services/backup_file_service.dart';
 import 'package:sela/domain/services/notification_scheduler.dart';
 import 'package:sela/domain/services/timetable_file_picker.dart';
+import 'package:sela/domain/services/voice_input.dart';
 
 /// Returns [html] instead of opening the platform picker (null = cancel).
 class FakeTimetableFilePicker implements TimetableFilePicker {
@@ -39,7 +42,87 @@ class FakeAiKeyStore implements AiKeyStore {
   }
 
   @override
-  Future<void> delete(String slot) async => keys.remove(slot);
+  Future<bool> delete(String slot) async {
+    keys.remove(slot);
+    return true;
+  }
+
+  @override
+  Future<bool> clear() async {
+    keys.clear();
+    return true;
+  }
+}
+
+/// A [VoiceInput] the test drives: call [say] and [finish].
+class FakeVoiceInput implements VoiceInput {
+  FakeVoiceInput({this.canStart = true});
+
+  @override
+  bool get stopsItself => true;
+
+  bool canStart;
+  String? localeId;
+  int stops = 0;
+  void Function(String text, bool isFinal)? _onText;
+  void Function()? _onDone;
+
+  bool get listening => _onDone != null;
+
+  @override
+  Future<bool> start({
+    String? localeId,
+    required void Function(String text, bool isFinal) onText,
+    required void Function() onDone,
+    void Function()? onFailed,
+  }) async {
+    if (!canStart) return false;
+    this.localeId = localeId;
+    _onText = onText;
+    _onDone = onDone;
+    return true;
+  }
+
+  void say(String text, {bool isFinal = false}) => _onText?.call(text, isFinal);
+
+  void finish() {
+    final done = _onDone;
+    _onDone = null;
+    done?.call();
+  }
+
+  @override
+  Future<void> stop() async {
+    stops++;
+    finish();
+  }
+
+  @override
+  Future<void> cancel() async {
+    _onText = null;
+    _onDone = null;
+  }
+}
+
+/// An [AudioRecorderService] that "records" [clip].
+class FakeAudioRecorder implements AudioRecorderService {
+  FakeAudioRecorder({this.canStart = true});
+
+  bool canStart;
+  bool recording = false;
+  Uint8List? clip = Uint8List.fromList([1, 2, 3, 4]);
+
+  @override
+  Future<bool> start() async => recording = canStart;
+
+  @override
+  Future<Uint8List?> stop() async {
+    recording = false;
+    return clip;
+  }
+
+  @override
+  Future<void> cancel() async => recording = false;
 }
 
 class FakeAiService implements AiService {
@@ -65,9 +148,14 @@ class FakeAiService implements AiService {
 
 /// Records applied plans and lets tests "tap" notifications.
 class FakeNotificationScheduler implements NotificationScheduler {
-  FakeNotificationScheduler({this.granted = false, this.launch});
+  FakeNotificationScheduler({
+    this.granted = false,
+    this.launch,
+    this.grantOnRequest = true,
+  });
 
   bool granted;
+  final bool grantOnRequest;
   String? launch;
   int permissionRequests = 0;
   final plans = <List<PlannedNotification>>[];
@@ -85,7 +173,7 @@ class FakeNotificationScheduler implements NotificationScheduler {
   @override
   Future<bool> requestPermission() async {
     permissionRequests++;
-    granted = true;
+    granted = grantOnRequest;
     return granted;
   }
 

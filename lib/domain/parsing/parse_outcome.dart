@@ -4,6 +4,7 @@ import '../entities/class_exception.dart';
 import '../entities/class_session.dart';
 import '../entities/expense.dart';
 import '../entities/item.dart';
+import '../entities/item_change.dart';
 import '../entities/time_types.dart';
 import 'parse_result.dart';
 
@@ -13,8 +14,14 @@ sealed class ParseOutcome {
 }
 
 class ItemOutcome extends ParseOutcome {
-  const ItemOutcome(this.item);
+  const ItemOutcome(this.item, {this.previous});
   final Item item;
+  final Item? previous;
+}
+
+class ItemCancellationOutcome extends ParseOutcome {
+  const ItemCancellationOutcome(this.change);
+  final ItemChange change;
 }
 
 class ExpenseOutcome extends ParseOutcome {
@@ -23,8 +30,9 @@ class ExpenseOutcome extends ParseOutcome {
 }
 
 class ClassChangeOutcome extends ParseOutcome {
-  const ClassChangeOutcome(this.exception);
+  const ClassChangeOutcome(this.exception, {this.previous});
   final ClassException exception;
+  final ClassException? previous;
 }
 
 enum ParseProblem {
@@ -34,6 +42,11 @@ enum ParseProblem {
   needsIncomeAmount,
   needsCourse,
   noClass,
+  invalidRepeat,
+  needsChangeTarget,
+  needsTaskTimePurpose,
+  workConflict,
+  workAfterDeadline,
 }
 
 class ProblemOutcome extends ParseOutcome {
@@ -54,7 +67,9 @@ const endOfDayMinutes = 23 * 60 + 59;
 /// - classExtra: end defaults to the length of one of the course's
 ///   sessions (else 2 h).
 /// - classCancel: the course's regular occurrence on the date, or (no date)
-///   its next one that hasn't ended, within two weeks.
+///   its next one that hasn't ended, within two weeks. A typed time picks the
+///   session starting (else running) then; several sessions on the date and
+///   no time asks for the time instead of guessing.
 ParseOutcome outcomeOf(
   ParseResult r, {
   required DateTime now,
@@ -64,6 +79,12 @@ ParseOutcome outcomeOf(
   String defaultCurrency = 'MYR',
 }) {
   final today = LocalDate.fromDateTime(now);
+  if (r.repeatIssue) return const ProblemOutcome(ParseProblem.invalidRepeat);
+  if ((r.type == ParseType.task || r.type == ParseType.event) &&
+      r.repeat != null &&
+      (!r.repeat!.isValid || r.repeat!.onOrAfter(r.date ?? today) == null)) {
+    return const ProblemOutcome(ParseProblem.invalidRepeat);
+  }
   final title = r.title.trim();
   final source = r.origin == ParseOrigin.ai ? ItemSource.ai : ItemSource.parser;
   Item item(ItemType type) => Item(
@@ -73,25 +94,35 @@ ParseOutcome outcomeOf(
     tags: r.tags,
     courseId: r.courseId,
     location: r.venue,
-    estimateMinutes: type == ItemType.note ? null : r.estimateMinutes,
+    estimateMinutes: type == ItemType.someday ? r.estimateMinutes : null,
     createdAt: now,
     updatedAt: now,
     source: source,
+    repeat: type == ItemType.task || type == ItemType.event ? r.repeat : null,
   );
 
   switch (r.type) {
     case ParseType.task:
       if (title.isEmpty) return const ProblemOutcome(ParseProblem.needsTitle);
-      final day = r.date ?? (r.start != null ? today : null);
+      final day =
+          r.repeat?.onOrAfter(r.date ?? today) ??
+          r.date ??
+          (r.start != null ? today : null);
       return ItemOutcome(
-        item(ItemType.task)
-            .copyWith(dueAt: day?.toDateTime(r.start ?? endOfDayMinutes)),
+        item(ItemType.task).copyWith(
+          dueAt: day?.toDateTime(
+            r.start ??
+                (r.dueAt == null
+                    ? endOfDayMinutes
+                    : MinutesOfDay.fromDateTime(r.dueAt!)),
+          ),
+        ),
       );
     case ParseType.event:
       if (title.isEmpty) return const ProblemOutcome(ParseProblem.needsTitle);
       final start = r.start;
       if (start == null) return const ProblemOutcome(ParseProblem.needsTime);
-      final day = r.date ?? today;
+      final day = r.repeat?.onOrAfter(r.date ?? today) ?? r.date ?? today;
       final end = r.end;
       return ItemOutcome(
         item(ItemType.event).copyWith(
@@ -178,16 +209,41 @@ ParseOutcome outcomeOf(
           o.course.id == courseId &&
           o.session != null &&
           (o.status == OccurrenceStatus.normal ||
-              o.status == OccurrenceStatus.venueChanged);
+              o.status == OccurrenceStatus.venueChanged ||
+              o.status == OccurrenceStatus.movedHere);
       final days = r.date != null
           ? [r.date!]
           : [for (var i = 0; i < 14; i++) today.addDays(i)];
+      final at = r.start;
       for (final day in days) {
-        for (final o in lookup(day)) {
-          if (!cancellable(o)) continue;
-          if (r.date == null && !o.end.isAfter(now)) continue;
-          return ClassChangeOutcome(cancelOccurrence(o, id));
+        final candidates = [
+          for (final o in lookup(day))
+            if (cancellable(o) && (r.date != null || o.end.isAfter(now))) o,
+        ];
+        if (candidates.isEmpty) continue;
+        final ClassOccurrence target;
+        if (at != null) {
+          // Exact start first, else the session running at that time.
+          final match =
+              candidates.where((o) => o.startMinutes == at).firstOrNull ??
+              candidates
+                  .where((o) => o.startMinutes <= at && at < o.endMinutes)
+                  .firstOrNull;
+          if (match == null) continue;
+          target = match;
+        } else if (r.date != null && candidates.length > 1) {
+          // Several sessions that day: never guess which one to cancel.
+          return const ProblemOutcome(ParseProblem.needsTime);
+        } else {
+          target = candidates.first;
         }
+        return ClassChangeOutcome(
+          cancelOccurrence(
+            target,
+            target.exception?.id ?? id,
+          ).copyWith(date: target.exception?.date ?? target.date),
+          previous: target.exception,
+        );
       }
       return const ProblemOutcome(ParseProblem.noClass);
   }

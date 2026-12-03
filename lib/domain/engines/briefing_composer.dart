@@ -139,6 +139,12 @@ class BriefingComposer {
           for (final e in facts.events)
             '${e.title} ${texts.at(MinutesOfDay.fromDateTime(e.startAt!))}',
         ]),
+      if (facts.work.isNotEmpty)
+        texts.workSessions([
+          for (final w in facts.work)
+            '${w.item.title} '
+                '${texts.at(MinutesOfDay.fromDateTime(w.session.startAt))}',
+        ]),
       if (facts.deadlines.isNotEmpty)
         '${[for (final d in facts.deadlines) texts.deadline(d.item.title, d.date.differenceInDays(speakingOn))].join(', ')}.',
     ];

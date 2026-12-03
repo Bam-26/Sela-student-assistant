@@ -164,6 +164,11 @@ void main() {
         );
         await settle(tester);
         expect(tester.takeException(), isNull, reason: 'scrolled');
+        await tester.tap(find.byKey(const ValueKey('moneyAllTransactions')));
+        await settle(tester);
+        expect(tester.takeException(), isNull, reason: 'transactions');
+        await tester.pageBack();
+        await settle(tester);
         await tester.tap(find.byKey(const ValueKey('moneyAdd')));
         await settle(tester);
         expect(tester.takeException(), isNull, reason: 'editor');

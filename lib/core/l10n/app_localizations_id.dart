@@ -10,6 +10,238 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get tabTasks => 'Tugas';
+
+  @override
+  String dueInDays(int count) {
+    return 'Tenggat $count hari lagi';
+  }
+
+  @override
+  String dueLateDays(int count) {
+    return 'Terlambat · $count hari';
+  }
+
+  @override
+  String get dateUse => 'Pakai tanggal';
+
+  @override
+  String get inboxTitle => 'Inbox';
+
+  @override
+  String get markdownImageHidden => 'Gambar disembunyikan untuk privasi';
+
+  @override
+  String get aiKeyNotRemoved => 'Key belum bisa dihapus. Coba lagi ya.';
+
+  @override
+  String get inboxAllTasks => 'Semua tugas';
+
+  @override
+  String get inboxOpen => 'Aktif';
+
+  @override
+  String get inboxNoDate => 'Tanpa tanggal';
+
+  @override
+  String get inboxUpcoming => 'Mendatang';
+
+  @override
+  String get inboxOverdue => 'Terlambat';
+
+  @override
+  String get inboxDone => 'Selesai';
+
+  @override
+  String get inboxToday => 'Hari ini';
+
+  @override
+  String get inboxCompleted => 'Sudah selesai';
+
+  @override
+  String inboxCounts(int open, int undated) {
+    return '$open aktif · $undated tanpa tanggal';
+  }
+
+  @override
+  String get inboxEmpty => 'Belum ada tugas di sini.';
+
+  @override
+  String get inboxEmptyUndated => 'Tidak ada tugas tanpa tanggal.';
+
+  @override
+  String get inboxCaughtUp => 'Semua sudah beres.';
+
+  @override
+  String get inboxEmptyDone => 'Tugas yang selesai akan muncul di sini.';
+
+  @override
+  String get inboxUndatedSummary => 'Tugas tanpa tanggal disimpan di Inbox.';
+
+  @override
+  String inboxView(int count) {
+    return 'Lihat $count';
+  }
+
+  @override
+  String get inboxMoreDetail => 'Semua tugas, termasuk yang tanpa tanggal';
+
+  @override
+  String get taskCompleted => 'Tugas selesai';
+
+  @override
+  String get taskReopened => 'Tugas diaktifkan lagi';
+
+  @override
+  String taskNext(String date) {
+    return 'Selesai · berikutnya $date';
+  }
+
+  @override
+  String get itemChanged => 'Item ini berubah. Buka lagi untuk mencoba.';
+
+  @override
+  String get itemSaveFailed => 'Item belum tersimpan. Coba lagi ya.';
+
+  @override
+  String get itemUndoFailed => 'Tidak bisa dibatalkan: item ini sudah berubah.';
+
+  @override
+  String get repeatLabel => 'Ulangi';
+
+  @override
+  String get repeatScheduleDate => 'Tanggal dikerjakan';
+
+  @override
+  String get repeatTitle => 'Ulangi tugas';
+
+  @override
+  String get repeatNone => 'Tidak diulang';
+
+  @override
+  String get repeatDaily => 'Harian';
+
+  @override
+  String get repeatWeekdays => 'Hari kerja · Sen–Jum';
+
+  @override
+  String get repeatWeekly => 'Mingguan';
+
+  @override
+  String get repeatMonthly => 'Bulanan';
+
+  @override
+  String get repeatEvery => 'Setiap';
+
+  @override
+  String get repeatDaysUnit => 'hari';
+
+  @override
+  String get repeatWeeksUnit => 'minggu';
+
+  @override
+  String get repeatMonthsUnit => 'bulan';
+
+  @override
+  String get repeatOn => 'Pada';
+
+  @override
+  String get repeatEnds => 'Berakhir';
+
+  @override
+  String get repeatNever => 'Tidak pernah';
+
+  @override
+  String get repeatOnDate => 'Pada tanggal';
+
+  @override
+  String get repeatLastDate => 'Tanggal terakhir';
+
+  @override
+  String repeatDailySummary(int count) {
+    return 'Setiap $count hari';
+  }
+
+  @override
+  String repeatWeeklySummary(int count, String days) {
+    return 'Setiap $count minggu · $days';
+  }
+
+  @override
+  String repeatMonthlySummary(int count, int day) {
+    return 'Setiap $count bulan · tanggal $day';
+  }
+
+  @override
+  String get repeatMonthlyHint =>
+      'Bulan yang lebih pendek memakai hari terakhirnya.';
+
+  @override
+  String get repeatNeedsDate =>
+      'Pilih tanggal jatuh tempo pertama untuk tugas berulang ini.';
+
+  @override
+  String get repeatInvalid =>
+      'Periksa hari pengulangan dan tanggal berakhirnya.';
+
+  @override
+  String get repeatScope =>
+      'Perubahan berlaku untuk kejadian ini dan berikutnya.';
+
+  @override
+  String get repeatDeleteTitle => 'Hapus tugas berulang?';
+
+  @override
+  String get repeatDeleteEventTitle => 'Hapus acara berulang?';
+
+  @override
+  String get repeatThis => 'Kejadian ini';
+
+  @override
+  String get repeatThisHint => 'Pertahankan kejadian berikutnya';
+
+  @override
+  String get repeatFollowing => 'Ini dan berikutnya';
+
+  @override
+  String get repeatFollowingHint => 'Hentikan kejadian yang tersisa';
+
+  @override
+  String get wishSearchHint => 'Cari wishlist';
+
+  @override
+  String get searchTitle => 'Cari';
+
+  @override
+  String get searchHint => 'Cari tugas, acara, catatan…';
+
+  @override
+  String get searchAll => 'Semua';
+
+  @override
+  String get searchTasks => 'Tugas';
+
+  @override
+  String get searchEvents => 'Acara';
+
+  @override
+  String get searchNotes => 'Catatan';
+
+  @override
+  String get searchIntro => 'Temukan tugas, acara atau catatan.';
+
+  @override
+  String get searchNoResults => 'Tidak ada hasil. Coba kata lain.';
+
+  @override
+  String searchResults(int count) {
+    return '$count hasil';
+  }
+
+  @override
+  String get searchMoreDetail => 'Tugas, acara dan catatan';
+
+  @override
   String get appTitle => 'Sela';
 
   @override
@@ -181,6 +413,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get importFailed => 'File itu tidak bisa dibuka.';
 
   @override
+  String get importSaveFailed => 'Jadwal gagal disimpan. Silakan coba lagi.';
+
+  @override
+  String get labelEndDate => 'Tanggal selesai';
+
+  @override
+  String get navigationMenu => 'Menu';
+
+  @override
   String importPreviewTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -342,14 +583,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get onbLastTitle => 'Sentuhan terakhir';
 
   @override
+  String get onbDailyTitle => 'Pengaturan harian';
+
+  @override
   String get onbBriefingLabel => 'Ringkasan harian';
 
   @override
   String get onbCurrencyLabel => 'Mata uang';
 
   @override
+  String get onbNotifLabel => 'Notifikasi';
+
+  @override
   String get onbNotifWhy =>
-      'Setelah ini aku minta izin notifikasi supaya pengingat dan ringkasan sampai tepat waktu. Boleh ditolak kok.';
+      'Aktifkan untuk menerima pengingat dan ringkasan harian.';
 
   @override
   String get suggestLunch => 'Waktunya makan siang?';
@@ -387,6 +634,25 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get coursesTitle => 'Mata kuliah';
+
+  @override
+  String get timetableFreshSemester => 'Semester baru';
+
+  @override
+  String get timetableWeek1Starts => 'Minggu 1 dimulai';
+
+  @override
+  String get timetableDuration => 'Durasi';
+
+  @override
+  String timetableWeeks(int count) {
+    return '$count minggu';
+  }
+
+  @override
+  String timetableCourseCount(int count) {
+    return '$count mata kuliah';
+  }
 
   @override
   String courseSessionsCount(int count) {
@@ -442,6 +708,50 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get labelStart => 'Mulai';
+
+  @override
+  String get problemChangeTarget =>
+      'Pilih satu tugas, acara, atau kelas yang sudah ada. Gunakan judul tepat atau kode mata kuliah.';
+
+  @override
+  String get timeStart => 'Waktu mulai';
+
+  @override
+  String get timeEnd => 'Waktu selesai';
+
+  @override
+  String get timeSelect => 'Pilih waktu';
+
+  @override
+  String get timeHour => 'Jam';
+
+  @override
+  String get timeMinute => 'Menit';
+
+  @override
+  String get time24Hour => '24 JAM';
+
+  @override
+  String get timeErase => 'Hapus digit';
+
+  @override
+  String get timeUse => 'Gunakan waktu';
+
+  @override
+  String get timeNextEnd => 'Lanjut: akhir';
+
+  @override
+  String get timeNoEnd => 'Tanpa waktu akhir';
+
+  @override
+  String get timeCompleteDigits => 'Lengkapi kedua digit terlebih dahulu.';
+
+  @override
+  String get timeInvalid => 'Gunakan jam 00–23 dan menit 00–59.';
+
+  @override
+  String get timeEndDifferent =>
+      'Pilih waktu selesai yang berbeda dari waktu mulai.';
 
   @override
   String get labelEnd => 'Selesai';
@@ -521,10 +831,29 @@ class AppLocalizationsId extends AppLocalizations {
   String get occNewVenue => 'Ruang baru';
 
   @override
-  String get settingsSectionYou => 'Kamu';
+  String occThisWeekOnly(String date) {
+    return '$date · Minggu ini saja';
+  }
 
   @override
-  String get settingsSectionSchedule => 'Jadwal';
+  String occCancelHint(String date) {
+    return 'Tidak ada kelas pada $date';
+  }
+
+  @override
+  String get occMoveHint => 'Pilih hari atau jam lain';
+
+  @override
+  String get occRoomHint => 'Hanya kelas ini. Jadwal utamamu tetap.';
+
+  @override
+  String get occUndoHint => 'Kembali ke jadwal biasa';
+
+  @override
+  String get settingsSectionYou => 'Ruangmu';
+
+  @override
+  String get settingsSectionSchedule => 'Harimu';
 
   @override
   String get settingsSectionApp => 'Aplikasi';
@@ -759,6 +1088,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get noteUntitled => 'Tanpa judul';
 
   @override
+  String noteMoreLines(int count) {
+    return '+$count lagi';
+  }
+
+  @override
   String get noteDeleteConfirm => 'Hapus catatan ini?';
 
   @override
@@ -882,6 +1216,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get chipNoCourse => 'Tanpa matkul';
 
   @override
+  String get coursePickerHint => 'Untuk kelas apa?';
+
+  @override
+  String get chipPicked => 'Dipilih';
+
+  @override
   String get chipAddAmount => 'Tambah jumlah';
 
   @override
@@ -905,7 +1245,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get labelType => 'Jenis';
 
   @override
+  String get typePickerHint => 'Ini apa?';
+
+  @override
   String get categoryFood => 'Makanan';
+
+  @override
+  String get categoryDrink => 'Minuman';
 
   @override
   String get categoryTransport => 'Transportasi';
@@ -915,6 +1261,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get categoryBills => 'Tagihan';
+
+  @override
+  String get categoryEntertainment => 'Hiburan';
 
   @override
   String get categoryOther => 'Lainnya';
@@ -1120,7 +1469,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get closeDayDone => 'Selamat tidur';
 
   @override
-  String get settingsSectionNotifications => 'Notifikasi';
+  String get settingsSectionNotifications => 'Pengingat';
 
   @override
   String get settingsClassReminder => 'Pengingat kelas';
@@ -1156,13 +1505,91 @@ class AppLocalizationsId extends AppLocalizations {
   String get moneyMonth => 'Bulan ini';
 
   @override
-  String get moneyByCategory => 'Bulan ini per kategori';
+  String get moneyByCategory => 'Per kategori';
+
+  @override
+  String get moneyTodayDamage => 'Kerusakan hari ini';
+
+  @override
+  String get moneyAllTransactions => 'Semua transaksi';
+
+  @override
+  String get moneyAllTransactionsHint => 'Riwayat per minggu dan bulan';
+
+  @override
+  String get moneyTodaySpending => 'Pengeluaran hari ini';
+
+  @override
+  String get moneyTodayNone => 'Belum ada pengeluaran hari ini.';
+
+  @override
+  String get moneyRemaining => 'Sisa bulan ini';
+
+  @override
+  String get moneyOverBudget => 'Lewat bulan ini';
+
+  @override
+  String get moneyRemainingLow => 'Mulai menipis.';
+
+  @override
+  String get moneyRemainingCritical =>
+      'Hampir habis. Pelan-pelan minggu ini ya.';
+
+  @override
+  String moneyRemainingOver(String amount) {
+    return 'Kamu keluar $amount lebih banyak dari pemasukan.';
+  }
+
+  @override
+  String get moneyRemainingNoIncome =>
+      'Catat pemasukan untuk melihat sisa bulan ini.';
 
   @override
   String get moneyNoCategory => 'Belum ada pengeluaran bulan ini.';
 
   @override
-  String get moneyAdd => 'Catat pengeluaran';
+  String get moneyAdd => 'Tambah';
+
+  @override
+  String get moneyDefaultView => 'Tampilan awal transaksi';
+
+  @override
+  String get moneyDefaultViewHelp =>
+      'Pilih tampilan transaksi saat tab Uang dibuka.';
+
+  @override
+  String get moneyWeekHelp => 'Senin–Minggu';
+
+  @override
+  String get moneyMonthHelp => 'Bulan kalender';
+
+  @override
+  String get moneySampleTransactions => 'Contoh transaksi';
+
+  @override
+  String get moneyTransactions => 'Transaksi';
+
+  @override
+  String get moneySpent => 'Pengeluaran';
+
+  @override
+  String get moneyHistoryCategory => 'Per kategori';
+
+  @override
+  String get categoryDetailEmpty =>
+      'Tidak ada pengeluaran di kategori ini bulan ini.';
+
+  @override
+  String get moneyPreviousPeriod => 'Periode sebelumnya';
+
+  @override
+  String get moneyNextPeriod => 'Periode berikutnya';
+
+  @override
+  String get moneyPeriodEmpty => 'Tidak ada transaksi pada periode ini.';
+
+  @override
+  String get moneyMonthlyIncome => 'Pemasukan bulanan';
 
   @override
   String get moneyNewTitle => 'Pengeluaran baru';
@@ -1186,6 +1613,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get moneyDeleted => 'Pengeluaran dihapus';
 
   @override
+  String get moneyEntryChanged =>
+      'Transaksi ini sudah berubah. Buka ulang sebelum mencoba lagi.';
+
+  @override
+  String get moneyDeleteFailed => 'Transaksi gagal dihapus. Coba lagi.';
+
+  @override
   String get dayToday => 'Hari ini';
 
   @override
@@ -1201,7 +1635,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsCourses => 'Mata kuliah';
 
   @override
-  String get settingsSectionData => 'Data kamu';
+  String get settingsSectionData => 'Alat & data';
 
   @override
   String get backupExport => 'Ekspor cadangan';
@@ -1220,7 +1654,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get backupImportConfirmBody =>
-      'Semua isi Sela akan diganti dengan cadangan ini. Tidak bisa dibatalkan.';
+      'Data rencana dan pengaturan umum akan diganti dengan cadangan ini. Penyedia AI dan key tetap memakai perangkat ini; aktifkan AI sendiri jika diperlukan. Tidak bisa dibatalkan.';
 
   @override
   String get backupImportAction => 'Ganti';
@@ -1415,6 +1849,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get wishNoTime => 'Tanpa jam';
+
+  @override
+  String get wishPlanTitle => 'Rencanakan';
+
+  @override
+  String get wishPlanOptional => 'Opsional';
+
+  @override
+  String get wishPlanSave => 'Simpan Rencana';
 
   @override
   String wishPlanned(String date, String time) {
@@ -1667,7 +2110,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get aiKeyNeedsKey => 'Tempel key-mu dulu.';
 
   @override
-  String get aiKeyNeedsUrl => 'Isi alamat yang diawali http:// atau https://.';
+  String get aiKeyNeedsUrl =>
+      'Pakai HTTPS. HTTP lokal hanya tersedia pada build debug; key yang dikirim ke perangkat lain harus memakai HTTPS. Jangan sertakan kredensial, parameter query atau fragmen di alamat.';
 
   @override
   String get aiKeyNotSaved => 'Key tidak bisa disimpan di HP ini.';
@@ -1712,4 +2156,135 @@ class AppLocalizationsId extends AppLocalizations {
   String aiNowUsedUp(String name) {
     return 'Kuota $name sedang habis';
   }
+
+  @override
+  String get inputMic => 'Bicara';
+
+  @override
+  String get inputMicStop => 'Berhenti mendengarkan';
+
+  @override
+  String get inputListening => 'Mendengarkan…';
+
+  @override
+  String get inputMicUnavailable =>
+      'Sela tidak bisa mendengar. Izinkan mikrofon untuk Sela di pengaturan HP.';
+
+  @override
+  String get aiVoiceLanguage => 'Sela mendengarkan';
+
+  @override
+  String get aiVoiceLangPhone => 'Otomatis';
+
+  @override
+  String get aiVoiceLangId => 'Indonesia';
+
+  @override
+  String get aiVoiceLangEn => 'Inggris';
+
+  @override
+  String get inputListeningTapStop => 'Mendengarkan… tekan stop kalau sudah';
+
+  @override
+  String get inputVoiceRetry => 'Tidak tertangkap. Ulangi ya?';
+
+  @override
+  String aiQuotaCredits(String count) {
+    return 'Sisa $count kredit';
+  }
+
+  @override
+  String aiQuotaMinutes(int minutes) {
+    return '≈ sisa $minutes mnt';
+  }
+
+  @override
+  String aiQuotaResets(String date) {
+    return 'reset $date';
+  }
+
+  @override
+  String get aiQuotaEstimate =>
+      'Perkiraan dari sisa kredit dan biaya rekaman terakhirmu. Pemakaian sebenarnya bisa berbeda.';
+
+  @override
+  String get aiKeyNeedsModel => 'Isi model transkripsi untuk alamat ini.';
+
+  @override
+  String get aiVoiceTestHint =>
+      'Ucapkan kalimat singkat, lalu tekan stop. Tes merekam maksimal 5 detik dan mengirimkannya ke mesin ini memakai kuotamu. Tidak menyimpan item.';
+
+  @override
+  String get aiVoiceTestFailed =>
+      'Rekaman belum bisa ditranskripsi. Periksa mesin, model dan koneksi, lalu coba lagi.';
+
+  @override
+  String get termsTitle => 'Ketentuan & privasi';
+
+  @override
+  String get termsLocalTitle => 'Rencanamu disimpan di HP ini';
+
+  @override
+  String get termsLocalBody =>
+      'Tugas, catatan, jadwal dan catatan uang disimpan di perangkat ini. Sela tidak memakai akun atau sinkronisasi otomatis. Backup ekspor berisi data rencana tanpa enkripsi, jadi simpan di tempat pribadi. Key AI disimpan terpisah dalam penyimpanan terenkripsi HP dan tidak masuk backup Sela. Pemulihan tetap memakai penyedia AI perangkat ini dan tidak bisa mengaktifkan AI. Pratinjau Markdown menyembunyikan gambar untuk mencegah pelacakan dan akses file.';
+
+  @override
+  String get termsTextTitle => 'Saat meminta bantuan AI';
+
+  @override
+  String get termsTextBody =>
+      'Parser lokal membaca inputmu dulu. Jika belum yakin dan Tanya AI aktif, kalimatmu beserta konteks seperti tanggal, mata uang, nama mata kuliah dan baris Aturanku yang belum dipahami bisa dikirim ke AI teks yang dikonfigurasi. Seluruh database tidak dikirim. Tes juga mengirim permintaan kecil ke penyedia yang dipilih. Versi rilis mewajibkan HTTPS. HTTP lokal hanya tersedia saat pengembangan dan mengirim teks serta audio tanpa enkripsi. Periksa pratinjau sebelum menyimpan.';
+
+  @override
+  String get termsVoiceTitle => 'Saat memakai mikrofon';
+
+  @override
+  String get termsVoiceBody =>
+      'Layanan ucapan HP mengikuti pengaturan ucapan dan bahasa di HP dan bisa memakai internet. Pengenalan offline bergantung pada perangkat dan paket bahasa yang terpasang. Jika memilih mesin suara cloud, Sela merekam maksimal 30 detik dan mengirimkannya ke penyedia melalui akunmu. Tes suara mengirim rekaman maksimal 5 detik. Rekaman sementara dihapus setelah dibaca atau dibatalkan. Menutup perekam atau memindahkan Sela ke latar belakang membuang rekaman yang belum dikirim; permintaan yang sudah dikirim tidak bisa ditarik kembali. Suara mengisi input dan pratinjau tanpa menyimpan item otomatis. Jika transkripsi cloud gagal, percobaan berikutnya memakai ucapan HP dan kamu perlu mengulang kalimatnya.';
+
+  @override
+  String get termsUsageTitle => 'Penyedia dan pemakaianmu';
+
+  @override
+  String get termsUsageBody =>
+      'Permintaan AI opsional mengikuti kebijakan data, batas dan harga penyediamu. Periksa sebelum menambahkan key atau memakai alamat custom. Hitungan permintaan dan token Sela direset saat aplikasi dimulai ulang. Kredit ElevenLabs diambil dari akunmu; perkiraan menit memakai biaya rekaman yang terukur dan bisa berbeda dari pemakaian sebenarnya.';
+
+  @override
+  String get aiVoiceAutoHint => 'Otomatis mengikuti bahasa ponselmu.';
+
+  @override
+  String get aiVoiceIdHint => 'Sela mendengarkan bahasa Indonesia.';
+
+  @override
+  String get aiVoiceEnHint => 'Sela mendengarkan bahasa Inggris.';
+
+  @override
+  String get wishStubBuy => 'BELI';
+
+  @override
+  String get wishStubTry => 'COBA';
+
+  @override
+  String get noteTicketHeading => 'Catatan untuk disimpan';
+
+  @override
+  String get noteTicketPersonal => 'Pribadi';
+
+  @override
+  String get settingsGotIt => 'Saran Got it';
+
+  @override
+  String get settingsGotItHint =>
+      'Tampilkan saran makan dan istirahat di Today.';
+
+  @override
+  String get notifPermissionDenied =>
+      'Izin belum diberikan. Aktifkan notifikasi Sela di pengaturan ponselmu.';
+
+  @override
+  String get inputCancelHint =>
+      'Batalkan kejadian ini saja. Tanggal lain tetap seperti semula.';
+
+  @override
+  String get actionConfirm => 'Konfirmasi';
 }

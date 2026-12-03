@@ -104,8 +104,8 @@ void main() {
         (TimelineEntryKind.freeSlot, '07:00–08:00'),
         (TimelineEntryKind.classOccurrence, '08:00–10:00'),
         (TimelineEntryKind.freeSlot, '10:00–10:30'),
-        (TimelineEntryKind.task, '10:30–11:30'),
-        (TimelineEntryKind.freeSlot, '11:30–12:00'),
+        (TimelineEntryKind.task, '10:30–11:00'),
+        (TimelineEntryKind.freeSlot, '11:00–12:00'),
         (TimelineEntryKind.event, '12:00–13:00'),
         (TimelineEntryKind.freeSlot, '13:00–15:00'),
         (TimelineEntryKind.classOccurrence, '15:00–18:00'),
@@ -197,7 +197,7 @@ void main() {
   });
 
   group('itemRangeOn', () {
-    test('event without end lasts 60 min; task uses its estimate or 30', () {
+    test('event without end lasts 60 min; tasks ignore legacy estimates', () {
       expect(
         itemRangeOn(item('e', ItemType.event, startAt: at('09:00')), thu),
         r('09:00', '10:00'),
@@ -207,7 +207,7 @@ void main() {
           item('t', ItemType.task, startAt: at('09:00'), estimate: 45),
           thu,
         ),
-        r('09:00', '09:45'),
+        r('09:00', '09:30'),
       );
       expect(
         itemRangeOn(item('t', ItemType.task, startAt: at('09:00')), thu),

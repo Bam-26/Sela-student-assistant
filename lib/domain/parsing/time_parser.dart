@@ -4,7 +4,8 @@ import 'vocab.dart';
 
 enum _Period { morning, midday, afternoon, night }
 
-/// Start and optional end, minutes since midnight.
+/// Start and optional end, minutes since the start day's midnight.
+/// An end >= 1440 falls on the following day.
 typedef TimeRange = ({int start, int? end});
 
 const _ampm = r'(a\.?m\.?|p\.?m\.?)';
@@ -81,7 +82,8 @@ TimeRange? resolveUntil(UntilTime until, {TimeRange? start, int? nowMinutes}) {
   }
 
   if (start != null) {
-    final end = after(start.start);
+    var end = after(start.start);
+    if (end < start.start) end += 24 * 60;
     return (start: start.start, end: end > start.start ? end : start.end);
   }
   if (nowMinutes == null) return null;
@@ -170,7 +172,22 @@ TimeRange? _convert(RegExpMatch m, _Period? period) {
   if (ap2 == null && ap1 != null) ap2 = ap1;
   final start = _to24(h1, m1, ap1, period);
   var end = _to24(h2, m2, ap2, period);
-  if (end <= start && end + 12 * 60 > start && end < 12 * 60) end += 12 * 60;
+  final clockRange = m.group(3) != null && m.group(7) != null;
+  if (ap1 == null &&
+      ap2 == null &&
+      period == null &&
+      (clockRange || start >= 18 * 60)) {
+    end = h2 * 60 + m2;
+  }
+  if (end < start &&
+      m.group(8) == null &&
+      period == null &&
+      !clockRange &&
+      end + 12 * 60 > start &&
+      end < 12 * 60) {
+    end += 12 * 60;
+  }
+  if (end < start) end += 24 * 60;
   if (end <= start) return (start: start, end: null);
   return (start: start, end: end);
 }

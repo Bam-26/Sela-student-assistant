@@ -31,6 +31,8 @@ class TicketBorder extends ShapeBorder {
     this.radius = SelaRadii.card,
     this.notch = 6,
     this.outline,
+    this.side = BorderSide.none,
+    this.edgeNotches = false,
   });
 
   final double stubWidth;
@@ -39,6 +41,8 @@ class TicketBorder extends ShapeBorder {
 
   /// When set, a dashed outline in this color.
   final Color? outline;
+  final BorderSide side;
+  final bool edgeNotches;
 
   @override
   EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
@@ -52,7 +56,7 @@ class TicketBorder extends ShapeBorder {
     final r = Radius.circular(radius);
     final n = Radius.circular(notch);
     final x = rect.left + stubWidth;
-    return Path()
+    final path = Path()
       ..moveTo(rect.left + radius, rect.top)
       ..lineTo(x - notch, rect.top)
       ..arcToPoint(Offset(x + notch, rect.top), radius: n, clockwise: false)
@@ -67,19 +71,37 @@ class TicketBorder extends ShapeBorder {
       ..lineTo(rect.left, rect.top + radius)
       ..arcToPoint(Offset(rect.left + radius, rect.top), radius: r)
       ..close();
+    if (!edgeNotches) return path;
+    return Path.combine(
+      PathOperation.difference,
+      path,
+      Path()
+        ..addOval(Rect.fromCircle(center: rect.centerLeft, radius: notch))
+        ..addOval(Rect.fromCircle(center: rect.centerRight, radius: notch)),
+    );
   }
 
   @override
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
     final color = outline;
-    if (color == null) return;
-    canvas.drawPath(
-      _dashed(getOuterPath(rect)),
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4,
-    );
+    if (color != null) {
+      canvas.drawPath(
+        _dashed(getOuterPath(rect)),
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4,
+      );
+    }
+    if (side.style == BorderStyle.solid && side.width > 0) {
+      canvas.drawPath(
+        getOuterPath(rect.deflate(side.width / 2)),
+        Paint()
+          ..color = side.color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = side.width,
+      );
+    }
   }
 
   @override
@@ -88,6 +110,8 @@ class TicketBorder extends ShapeBorder {
     radius: radius * t,
     notch: notch * t,
     outline: outline,
+    side: side.scale(t),
+    edgeNotches: edgeNotches,
   );
 
   // Material animates shape changes; an equal shape must not count as one.
@@ -97,10 +121,13 @@ class TicketBorder extends ShapeBorder {
       other.stubWidth == stubWidth &&
       other.radius == radius &&
       other.notch == notch &&
-      other.outline == outline;
+      other.outline == outline &&
+      other.side == side &&
+      other.edgeNotches == edgeNotches;
 
   @override
-  int get hashCode => Object.hash(stubWidth, radius, notch, outline);
+  int get hashCode =>
+      Object.hash(stubWidth, radius, notch, outline, side, edgeNotches);
 }
 
 /// A tear-off ticket: a stub, a dashed tear line and a body.
@@ -123,6 +150,9 @@ class Ticket extends StatelessWidget {
     ),
     this.onTap,
     this.onLongPress,
+    this.side = BorderSide.none,
+    this.edgeNotches = false,
+    this.radius = SelaRadii.card,
   });
 
   final Color fill;
@@ -142,12 +172,21 @@ class Ticket extends StatelessWidget {
   final EdgeInsetsGeometry bodyPadding;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
+  final BorderSide side;
+  final bool edgeNotches;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
     final t = SelaTokens.of(context);
     final width = MediaQuery.textScalerOf(context).scale(stubWidth);
-    final border = TicketBorder(stubWidth: width, outline: outline);
+    final border = TicketBorder(
+      stubWidth: width,
+      outline: outline,
+      side: side,
+      edgeNotches: edgeNotches,
+      radius: radius,
+    );
     return Material(
       color: fill,
       shape: border,

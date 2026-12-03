@@ -3,14 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/sela_snack_bar.dart';
 import '../../../core/widgets/stempel.dart';
 import '../../../domain/engines/timeline_builder.dart';
 import '../../../domain/entities/item.dart';
+import '../../../domain/entities/item_change.dart';
 import '../../../domain/entities/time_types.dart';
+import '../../../domain/entities/work_session.dart';
 import '../../items/providers.dart';
 import '../../items/widgets/item_editor_sheet.dart';
 import '../../items/widgets/item_menu.dart';
 import '../../items/widgets/swipe_to_done.dart';
+import '../../items/widgets/work_session_sheet.dart';
+import '../../items/work_session_actions.dart';
 import '../../schedule/widgets/class_occurrence_sheet.dart';
 import '../day_changes.dart';
 import 'class_block.dart';
@@ -47,7 +52,8 @@ class DayTimeline extends ConsumerWidget {
     final rows = <Widget>[];
     var nowPlaced = nowMinutes == null;
     for (final (i, e) in entries.indexed) {
-      if (!nowPlaced && e.startMinutes > nowMinutes!) {
+      // Keep the marker above a row until its full time range has ended.
+      if (!nowPlaced && e.endMinutes > nowMinutes!) {
         rows.add(NowLine(minutes: nowMinutes));
         nowPlaced = true;
       }
@@ -63,6 +69,46 @@ class DayTimeline extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: rows,
     );
+  }
+
+  Future<void> _toggleSession(
+    BuildContext context,
+    WidgetRef ref,
+    Item item,
+    WorkSession session,
+  ) async {
+    try {
+      final saved = await ref
+          .read(workSessionActionsProvider)
+          .save(
+            item,
+            session.copyWith(done: !session.done),
+            allowWarnings: true,
+          );
+      if (!context.mounted) return;
+      final change = ItemChange(before: [item], after: [saved]);
+      ScaffoldMessenger.of(context).showSnackBar(
+        selaSnackBar(
+          content: Text(
+            Localizations.localeOf(context).languageCode == 'id'
+                ? (session.done ? 'Sesi dibuka kembali' : 'Sesi selesai')
+                : (session.done ? 'Session reopened' : 'Session done'),
+          ),
+          action: SnackBarAction(
+            label: AppLocalizations.of(context).actionUndo,
+            onPressed: () => ref.read(itemActionsProvider).undo(change),
+          ),
+        ),
+      );
+    } on Object {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          selaSnackBar(
+            content: Text(AppLocalizations.of(context).itemSaveFailed),
+          ),
+        );
+      }
+    }
   }
 
   Widget _block(
@@ -82,6 +128,22 @@ class DayTimeline extends ConsumerWidget {
       case TimelineEntryKind.event:
       case TimelineEntryKind.task:
         final item = e.item!;
+        if (e.session case final session?) {
+          final displayed = item.copyWith(done: item.done || session.done);
+          return SwipeToDone(
+            item: displayed,
+            gestureId: '${item.id}-${session.id}',
+            onToggle: () => _toggleSession(context, ref, item, session),
+            child: ItemBlock(
+              item: displayed,
+              range: e.range,
+              onTap: () =>
+                  showWorkSessionEditor(context, task: item, session: session),
+              onLongPress: () => showItemEditor(context, item: item),
+              onToggleDone: () => _toggleSession(context, ref, item, session),
+            ),
+          );
+        }
         return SwipeToDone(
           item: item,
           child: ItemBlock(

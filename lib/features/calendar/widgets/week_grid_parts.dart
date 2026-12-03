@@ -5,6 +5,7 @@ import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/router.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../domain/engines/stacked_week_layout.dart';
 import '../../../domain/entities/time_types.dart';
 import 'week_page.dart' show weekGutter, weekHourHeight;
 
@@ -87,24 +88,29 @@ class WeekHourGutter extends StatelessWidget {
     super.key,
     required this.startHour,
     required this.endHour,
+    this.scale,
   });
 
   final int startHour;
   final int endHour;
+  final StackedWeekLayout? scale;
 
   @override
   Widget build(BuildContext context) {
     final t = SelaTokens.of(context);
-    final style = SelaType.mono(10, color: t.inkMuted);
+    final style = SelaType.display(11, color: t.inkMuted);
+    double y(int h) => scale == null
+        ? (h - startHour) * weekHourHeight
+        : scale!.y(h * 60) - scale!.y(startHour * 60);
     return SizedBox(
       width: weekGutter,
-      height: (endHour - startHour) * weekHourHeight,
+      height: y(endHour),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           for (var h = startHour; h <= endHour; h++)
             Positioned(
-              top: (h - startHour) * weekHourHeight - 7,
+              top: y(h) - 7,
               right: SelaSpacing.xs,
               child: Text(MinutesOfDay.format(h * 60), style: style),
             ),

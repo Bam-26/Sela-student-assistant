@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
 import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/local_markdown.dart';
 import '../../../domain/entities/rule.dart';
 import '../../../domain/entities/time_types.dart';
 
@@ -32,7 +32,7 @@ class RuleLinesPreview extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                MarkdownBody(data: raw[line.index].trim()),
+                LocalMarkdown(data: raw[line.index].trim()),
                 if (line.understood) ...[
                   const SizedBox(height: SelaSpacing.xs),
                   Wrap(

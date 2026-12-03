@@ -10,6 +10,7 @@ import 'package:sela/domain/entities/item.dart';
 import 'package:sela/domain/entities/rules_doc.dart';
 import 'package:sela/domain/entities/time_types.dart';
 import 'package:sela/domain/parsing/parse_result.dart';
+import 'package:sela/features/items/widgets/item_editor_sheet.dart';
 
 import '../../helpers/fake_clock.dart';
 import '../../helpers/fake_data.dart';
@@ -48,6 +49,172 @@ Future<void> pressEnter(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets(
+    'overnight party preserves end through preview, save and title edit',
+    (tester) async {
+      useTallScreen(tester);
+      final data = FakeData(settings: const AppSettings(onboardingDone: true));
+      await pumpSelaApp(
+        tester,
+        data: data,
+        clock: FakeClock(DateTime(2026, 12, 2, 10)),
+      );
+      await type(tester, 'PARTY JAM 22 SAMPE 2 PAGI');
+      expect(find.text('22:00–02:00 (+1)'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('previewSave')));
+      await settle(tester);
+      final saved = (await data.items.getAll()).single;
+      expect(saved.endAt, DateTime(2026, 12, 3, 2));
+      await tester.pump(const Duration(seconds: 4));
+      final context = tester.element(field);
+      unawaited(showItemEditor(context, item: saved));
+      await settle(tester);
+      await tester.enterText(
+        find.byKey(const ValueKey('itemTitle')),
+        'Party updated',
+      );
+      final save = find.byKey(const ValueKey('editorSave'));
+      await tester.ensureVisible(save);
+      await settle(tester);
+      await tester.tap(save);
+      await settle(tester);
+      final edited = (await data.items.getAll()).single;
+      expect(edited.title, 'Party updated');
+      expect(edited.startAt, saved.startAt);
+      expect(edited.endAt, saved.endAt);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  for (final month in ['Desember', 'descember']) {
+    testWidgets('repeat end date $month survives preview Edit and Save', (
+      tester,
+    ) async {
+      useTallScreen(tester);
+      final data = FakeData(settings: const AppSettings(onboardingDone: true));
+      await pumpSelaApp(
+        tester,
+        data: data,
+        clock: FakeClock(DateTime(2026, 12, 2, 10)),
+      );
+      await type(tester, 'tugas baca setiap hari sampai 20 $month 2026');
+      expect(find.textContaining('Last date:'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('previewEdit')));
+      await settle(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('itemRepeat')),
+          matching: find.textContaining('Last date:'),
+        ),
+        findsOneWidget,
+      );
+      final save = find.byKey(const ValueKey('editorSave'));
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await settle(tester);
+      final item = (await data.items.getAll()).single;
+      expect(item.title, 'tugas baca');
+      expect(item.repeat?.until, const LocalDate(2026, 12, 20));
+      expect(item.repeat?.after(const LocalDate(2026, 12, 20)), isNull);
+    });
+  }
+
+  testWidgets(
+    'long preview titles wrap beside the right stamp and remain editable',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 900);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpSelaApp(tester, clock: clock());
+      const title =
+          'tugas analisis big data dan revisi laporan eksperimen untuk presentasi kelompok';
+      await type(tester, '$title tiap Kamis');
+      final titleButton = find.byKey(const ValueKey('chip-title'));
+      final stamp = find.byKey(const ValueKey('chip-type'));
+      expect(
+        tester.getTopLeft(stamp).dx,
+        greaterThan(tester.getTopRight(titleButton).dx),
+      );
+      final titleText = tester.widget<Text>(find.text(title));
+      expect(titleText.maxLines, isNull);
+      expect(titleText.overflow, isNot(TextOverflow.ellipsis));
+      expect(
+        find.byKey(const ValueKey('previewHeaderPerforation')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('previewFooterPerforation')),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(titleButton);
+      await tester.tap(titleButton);
+      await settle(tester);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const ValueKey('askTextField')))
+            .controller
+            ?.text,
+        title,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('recurrence survives preview Edit and Save for task and event', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    final data = FakeData(settings: const AppSettings(onboardingDone: true));
+    await pumpSelaApp(tester, data: data, clock: clock());
+    await settle(tester);
+    for (final input in [
+      'tugas big data setiap Kamis',
+      'rapat every Thursday jam 14',
+    ]) {
+      await type(tester, input);
+      expect(find.byKey(const ValueKey('chip-repeat')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('previewEdit')));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('itemRepeat')), findsOneWidget);
+      final save = find.byKey(const ValueKey('editorSave'));
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await settle(tester);
+    }
+    final items = await data.items.getAll();
+    expect(items, hasLength(2));
+    expect(items.every((item) => item.repeat?.weekdays.single == 4), isTrue);
+    expect(items.map((item) => item.type).toSet(), {
+      ItemType.task,
+      ItemType.event,
+    });
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Edit preserves the parsed course and place', (tester) async {
+    useTallScreen(tester);
+    final data = FakeData(settings: const AppSettings(onboardingDone: true));
+    await data.schedule.saveCourse(Sample.course());
+    await pumpSelaApp(tester, data: data, clock: clock());
+    await settle(tester);
+    await type(tester, 'meeting SWE403 besok 14:00 di A3-204');
+    await tester.tap(find.text('Edit'));
+    await settle(tester);
+    await tester.enterText(
+      find.byKey(const ValueKey('itemTitle')),
+      'Updated meeting',
+    );
+    final save = find.byKey(const ValueKey('editorSave'));
+    await tester.ensureVisible(save);
+    await tester.pump();
+    await tester.tap(save);
+    await settle(tester);
+    final saved = (await data.items.getAll()).single;
+    expect(saved.title, 'Updated meeting');
+    expect(saved.courseId, Sample.course().id);
+    expect(saved.location, 'A3-204');
+  });
   testWidgets('typing shows a preview card; Save creates the item', (
     tester,
   ) async {
@@ -77,6 +244,27 @@ void main() {
     expect(saved.source, ItemSource.parser);
     expect(card, findsNothing);
     expect(find.text('Saved · Event'), findsOneWidget);
+  });
+
+  testWidgets('saving from the input closes the keyboard', (tester) async {
+    useTallScreen(tester);
+    final data = FakeData(settings: const AppSettings(onboardingDone: true));
+    await pumpSelaApp(tester, data: data, clock: clock());
+    await settle(tester);
+    bool fieldFocused() => tester
+        .widget<EditableText>(
+          find.descendant(of: field, matching: find.byType(EditableText)),
+        )
+        .focusNode
+        .hasFocus;
+
+    await type(tester, 'meeting 10-12 sabtu @library');
+    expect(fieldFocused(), isTrue);
+    await tester.tap(find.byKey(const ValueKey('previewSave')));
+    await settle(tester);
+    expect((await data.items.getAll()), hasLength(1));
+    expect(fieldFocused(), isFalse);
+    expect(tester.testTextInput.isVisible, isFalse);
   });
 
   testWidgets('a time that already passed today is flagged', (tester) async {
@@ -221,6 +409,34 @@ void main() {
     expect(saved.type, ItemType.task);
     expect(saved.location, 'UniGym');
     expect(saved.dueAt, DateTime(2026, 10, 20, 9));
+  });
+
+  testWidgets('a task with no course shows "+ Add" and can pick one', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    final data = FakeData(settings: const AppSettings(onboardingDone: true));
+    await data.schedule.saveCourse(Sample.course());
+    await pumpSelaApp(tester, data: data, clock: clock());
+    await settle(tester);
+
+    // "data" alone must not pick Data Mining.
+    await type(tester, 'tugas big data besok');
+    final course = find.byKey(const ValueKey('chip-course'));
+    expect(course, findsOneWidget);
+    expect(
+      find.descendant(of: course, matching: find.text('+ Add')),
+      findsOneWidget,
+    );
+
+    await tester.tap(course);
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('pickCourse-course-swe403')));
+    await settle(tester);
+    expect(
+      find.descendant(of: course, matching: find.text('SWE403')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('"Data Mining batal rabu" cancels Wednesday\'s class', (

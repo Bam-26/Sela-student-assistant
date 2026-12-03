@@ -13,9 +13,7 @@ Future<void> settle(WidgetTester tester) async {
 }
 
 Future<void> openRules(WidgetTester tester) async {
-  await tester.tap(
-    find.text(tester.any(find.text('More')) ? 'More' : 'Lainnya'),
-  );
+  await openTodayMenu(tester);
   await settle(tester);
   await tester.tap(
     find.text(tester.any(find.text('My Rules')) ? 'My Rules' : 'Aturan Saya'),

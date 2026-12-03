@@ -27,7 +27,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.onDevice() => AppDatabase(driftDatabase(name: 'sela'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -46,6 +46,13 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 3) {
         await m.addColumn(expenses, expenses.kind);
+      }
+      if (from < 5) {
+        await m.addColumn(items, items.workSessionsJson);
+      }
+      if (from < 4) {
+        await m.addColumn(items, items.repeatJson);
+        await m.addColumn(items, items.seriesId);
       }
     },
   );

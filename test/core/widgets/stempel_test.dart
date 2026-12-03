@@ -10,6 +10,20 @@ Widget _app(Widget child, {double textScale = 1}) => MaterialApp(
 );
 
 void main() {
+  test('deadline tickets punch both outer edges as well as the tear line', () {
+    const border = TicketBorder(
+      stubWidth: 76,
+      edgeNotches: true,
+      side: BorderSide(width: 1.5),
+    );
+    final path = border.getOuterPath(const Rect.fromLTWH(0, 0, 300, 112));
+    expect(path.contains(const Offset(2, 56)), isFalse);
+    expect(path.contains(const Offset(298, 56)), isFalse);
+    expect(path.contains(const Offset(76, 2)), isFalse);
+    expect(path.contains(const Offset(76, 110)), isFalse);
+    expect(path.contains(const Offset(140, 56)), isTrue);
+  });
+
   test('TicketBorder punches notches on the tear line', () {
     const border = TicketBorder(stubWidth: 60);
     final path = border.getOuterPath(const Rect.fromLTWH(0, 0, 200, 80));

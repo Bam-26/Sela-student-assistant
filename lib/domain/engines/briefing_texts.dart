@@ -28,6 +28,9 @@ abstract class BriefingTexts {
   String change(ClassChange c, String Function(LocalDate) dayLabel);
   String events(List<String> entries);
 
+  /// Planned work on tasks that day ("Work sessions: Report 14:00.").
+  String workSessions(List<String> entries);
+
   /// [daysAway] counted from the day Sela is speaking (0 = today).
   String deadline(String title, int daysAway);
   String spentToday(String? amount);
@@ -107,6 +110,10 @@ class EnBriefingTexts extends BriefingTexts {
 
   @override
   String events(List<String> entries) => 'Events: ${entries.join(', ')}.';
+
+  @override
+  String workSessions(List<String> entries) =>
+      'Work sessions: ${entries.join(', ')}.';
 
   @override
   String deadline(String title, int daysAway) => switch (daysAway) {
@@ -204,6 +211,10 @@ class IdBriefingTexts extends BriefingTexts {
 
   @override
   String events(List<String> entries) => 'Acara: ${entries.join(', ')}.';
+
+  @override
+  String workSessions(List<String> entries) =>
+      'Sesi kerja: ${entries.join(', ')}.';
 
   @override
   String deadline(String title, int daysAway) => switch (daysAway) {

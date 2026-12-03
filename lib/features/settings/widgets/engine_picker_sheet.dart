@@ -100,6 +100,7 @@ Future<void> pickVoiceEngine(BuildContext context, WidgetRef ref) async {
       context,
       slot: slot,
       voice: true,
+      voiceProvider: p,
       presets: custom ? AiCatalog.voicePresets : null,
       baseUrl: custom ? current?.baseUrl : null,
       model: custom ? current?.model : null,
@@ -112,6 +113,7 @@ Future<void> pickVoiceEngine(BuildContext context, WidgetRef ref) async {
     );
     return;
   }
+  ref.read(voiceStatusProvider.notifier).clear();
   await notifier.edit((s) => s.copyWith(voiceAi: EngineChoice(p)));
 }
 

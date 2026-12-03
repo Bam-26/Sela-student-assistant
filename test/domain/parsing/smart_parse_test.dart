@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sela/data/services/disabled_ai_service.dart';
-import 'package:sela/data/services/gemini_ai_service.dart';
 import 'package:sela/domain/entities/course.dart';
 import 'package:sela/domain/entities/item.dart' show WishKind;
 import 'package:sela/domain/entities/time_types.dart';
+import 'package:sela/domain/parsing/ai_prompt.dart';
 import 'package:sela/domain/parsing/local_parser.dart';
 import 'package:sela/domain/parsing/parse_result.dart';
 import 'package:sela/domain/parsing/smart_parse.dart';
@@ -178,7 +178,7 @@ void main() {
     expect(r.date, const LocalDate(2026, 10, 30));
     expect(r.start, 17 * 60);
     expect(r.dueAt, DateTime(2026, 10, 30, 17));
-    expect(r.estimateMinutes, 90);
+    expect(r.estimateMinutes, isNull);
     expect(r.confidence, 1);
     expect(r.tags, ['uni']);
     expect(r.origin, ParseOrigin.ai);

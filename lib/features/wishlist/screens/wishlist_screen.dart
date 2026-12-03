@@ -9,6 +9,7 @@ import '../../../core/router.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/async_states.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/today_button.dart';
 import '../../../domain/engines/wishlist.dart';
 import '../../../domain/entities/item.dart';
 import '../../input/providers.dart';
@@ -27,6 +28,13 @@ class WishlistScreen extends ConsumerStatefulWidget {
 
 class _WishlistScreenState extends ConsumerState<WishlistScreen> {
   WishFilter _filter = WishFilter.all;
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   void _add() => showWishEditor(
     context,
@@ -44,9 +52,13 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final items = ref.watch(itemsOfTypeProvider(ItemType.someday));
-    final now = ref.watch(nowProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.tabSomeday)),
+      appBar: AppBar(
+        leadingWidth: 52,
+        titleSpacing: 0,
+        title: Text(l10n.tabSomeday),
+        actions: const [TodayButton()],
+      ),
       floatingActionButton: FloatingActionButton(
         key: const ValueKey('wishAdd'),
         tooltip: l10n.wishAdd,
@@ -60,20 +72,19 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
                         ref.invalidate(itemsOfTypeProvider(ItemType.someday)),
                   )
                 : const LoadingState())
-          : _list(l10n, items.requireValue, now),
+          : _list(l10n, items.requireValue),
     );
   }
 
-  Widget _list(AppLocalizations l10n, List<Item> items, DateTime now) {
+  Widget _list(AppLocalizations l10n, List<Item> items) {
     final currency = ref.watch(
       settingsProvider.select((s) => s.value?.currency ?? 'MYR'),
     );
-    final view = wishlistView(
-      items,
-      filter: _filter,
-      now: now,
-      currency: currency,
-    );
+    final view = wishlistView(items, filter: _filter, currency: currency);
+    final query = _search.text.trim().toLowerCase();
+    final results = view.active
+        .where((item) => item.title.toLowerCase().contains(query))
+        .toList();
     final t = SelaTokens.of(context);
     final showTotal =
         _filter != WishFilter.activities && view.thingsTotalMinor > 0;
@@ -85,6 +96,26 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
         96,
       ),
       children: [
+        TextField(
+          key: const ValueKey('wishSearch'),
+          controller: _search,
+          onChanged: (_) => setState(() {}),
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: l10n.wishSearchHint,
+            prefixIcon: const Icon(Icons.search, size: 20),
+            suffixIcon: _search.text.isEmpty
+                ? null
+                : IconButton(
+                    key: const ValueKey('wishSearchClear'),
+                    tooltip: MaterialLocalizations.of(context)
+                        .deleteButtonTooltip,
+                    icon: const Icon(Icons.close, size: 20),
+                    onPressed: () => setState(_search.clear),
+                  ),
+          ),
+        ),
+        const SizedBox(height: SelaSpacing.md),
         SegmentedButton<WishFilter>(
           key: const ValueKey('wishFilter'),
           showSelectedIcon: false,
@@ -120,11 +151,20 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
             ),
           ),
         const SizedBox(height: SelaSpacing.md),
-        if (view.active.isEmpty && view.bought.isEmpty)
+        if (results.isEmpty && query.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: SelaSpacing.xl),
+            child: Text(
+              l10n.searchNoResults,
+              key: const ValueKey('wishSearchEmpty'),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: t.inkMuted),
+            ),
+          )
+        else if (view.active.isEmpty)
           _empty(l10n)
         else
-          for (final item in view.active) WishRow(item: item),
-        if (view.bought.isNotEmpty) _boughtSection(l10n, view.bought),
+          for (final item in results) WishRow(item: item),
       ],
     );
   }
@@ -149,18 +189,4 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
       ],
     ),
   );
-
-  Widget _boughtSection(AppLocalizations l10n, List<Item> bought) {
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    return ExpansionTile(
-      key: const ValueKey('wishBought'),
-      title: Text('${l10n.wishBoughtSection} (${bought.length})'),
-      tilePadding: EdgeInsets.zero,
-      childrenPadding: EdgeInsets.zero,
-      shape: const Border(),
-      collapsedShape: const Border(),
-      expansionAnimationStyle: reduce ? AnimationStyle.noAnimation : null,
-      children: [for (final item in bought) WishRow(item: item)],
-    );
-  }
 }

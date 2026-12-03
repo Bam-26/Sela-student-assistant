@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/providers.dart';
 import '../../../domain/entities/item.dart';
+import '../../../domain/entities/time_types.dart';
 import '../providers.dart';
 import 'item_editor_sheet.dart';
+import 'item_feedback.dart';
 
 enum ItemMenuAction { toggleDone, edit, moveTomorrow, moveSomeday, delete }
 
@@ -16,7 +19,9 @@ Future<void> showItemMenu(
   Item item,
 ) async {
   final l10n = AppLocalizations.of(context);
-  final dated = item.type == ItemType.task || item.type == ItemType.event;
+  final dated =
+      item.type == ItemType.task ||
+      (item.type == ItemType.event && item.repeat == null);
   final action = await showModalBottomSheet<ItemMenuAction>(
     context: context,
     showDragHandle: true,
@@ -74,35 +79,40 @@ Future<void> runItemAction(
   Item item,
   ItemMenuAction action,
 ) async {
+  final occurrenceDate = item.type == ItemType.event && item.startAt != null
+      ? LocalDate.fromDateTime(item.startAt!)
+      : null;
+  if (item.type == ItemType.event &&
+      item.repeat != null &&
+      action != ItemMenuAction.edit) {
+    final saved = await ref.read(itemRepositoryProvider).getById(item.id);
+    if (saved == null || !context.mounted) return;
+    item = saved;
+  }
   final l10n = AppLocalizations.of(context);
   final actions = ref.read(itemActionsProvider);
   final messenger = ScaffoldMessenger.maybeOf(context);
-  void say(String text, {VoidCallback? undo}) {
-    messenger
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(text),
-          action: undo == null
-              ? null
-              : SnackBarAction(label: l10n.actionUndo, onPressed: undo),
-        ),
-      );
-  }
-
   switch (action) {
     case ItemMenuAction.toggleDone:
-      await actions.toggleDone(item);
+      await toggleItemWithUndo(context, ref, item);
     case ItemMenuAction.edit:
       await showItemEditor(context, item: item);
     case ItemMenuAction.moveTomorrow:
-      await actions.moveToTomorrow(item);
-      say(l10n.msgMovedTomorrow, undo: () => actions.restore(item));
+      final change = await actions.changeMove(item);
+      if (messenger != null) {
+        showItemChange(messenger, actions, change, l10n, l10n.msgMovedTomorrow);
+      }
     case ItemMenuAction.moveSomeday:
-      await actions.moveToSomeday(item);
-      say(l10n.msgMovedSomeday, undo: () => actions.restore(item));
+      final change = await actions.changeMove(item, someday: true);
+      if (messenger != null) {
+        showItemChange(messenger, actions, change, l10n, l10n.msgMovedSomeday);
+      }
     case ItemMenuAction.delete:
-      await actions.delete(item);
-      say(l10n.msgDeleted, undo: () => actions.restore(item));
+      await deleteItemWithUndo(
+        context,
+        ref,
+        item,
+        occurrenceDate: occurrenceDate,
+      );
   }
 }

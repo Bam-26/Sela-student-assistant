@@ -1,0 +1,532 @@
+<div id="sela-money-first-open-preview" class="viz-dotted-background">
+  <article class="money-screen" aria-labelledby="money-preview-title">
+    <header class="money-header">
+      <h2 id="money-preview-title">Money</h2>
+    </header>
+    <div class="money-content">
+      <section class="money-receipt" aria-label="Current spending summary">
+        <p class="money-today-label">Today</p>
+        <p class="money-today-amount">RM450.00</p>
+        <dl class="money-current">
+          <div><dt>This week</dt><dd>RM450.00</dd></div>
+          <div><dt>This month</dt><dd>RM450.00</dd></div>
+          <div><dt>Monthly income</dt><dd class="money-in">RM1,000.00</dd></div>
+        </dl>
+        <details class="money-category-details">
+          <summary class="cursor-interaction">Monthly categories <i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+          <div class="money-category">
+            <i data-lucide="shopping-bag" aria-hidden="true"></i>
+            <span>Shopping</span><span class="money-category-amount">RM450.00</span>
+          </div>
+          <div class="money-category-bar" aria-hidden="true"></div>
+        </details>
+      </section>
+      <section aria-labelledby="money-transactions-title">
+        <div class="money-transactions-header">
+          <h3 id="money-transactions-title">Transactions</h3>
+          <button type="button" class="money-view-button cursor-interaction" data-edit-view
+            aria-controls="money-view-chooser" aria-expanded="true" hidden>Month view</button>
+        </div>
+        <div id="money-view-chooser" class="money-view-chooser" role="group" aria-label="Choose a transaction view">
+          <p class="money-chooser-title">How would you like to view transactions?</p>
+          <div class="money-switch">
+            <button type="button" data-mode="week" class="cursor-interaction">
+              <span>Week</span><small>Monday–Sunday</small>
+            </button>
+            <button type="button" data-mode="month" class="cursor-interaction">
+              <span>Month</span><small>Calendar month</small>
+            </button>
+          </div>
+        </div>
+        <div class="money-history-controls" role="group" aria-label="Transaction period" data-history-controls hidden>
+          <div class="money-period">
+            <button type="button" data-step="-1" aria-label="Previous period" class="cursor-interaction">
+              <span aria-hidden="true">‹</span>
+            </button>
+            <h3 data-period aria-live="polite">December 2026</h3>
+            <button type="button" data-step="1" aria-label="Next period" class="cursor-interaction">
+              <span aria-hidden="true">›</span>
+            </button>
+          </div>
+          <dl class="money-past-summary" data-past-summary aria-label="Selected period totals" aria-live="polite">
+            <div><dt>Spent</dt><dd data-spent>RM137.30</dd></div>
+            <div><dt>Income</dt><dd class="money-in" data-income>RM100.00</dd></div>
+          </dl>
+          <details class="money-category-details money-past-categories" data-past-categories>
+            <summary class="cursor-interaction">By category <i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+            <div data-category-breakdown>
+              <dl>
+                <div><dt>Study</dt><dd>RM75.20</dd></div>
+                <div><dt>Food</dt><dd>RM62.10</dd></div>
+              </dl>
+            </div>
+          </details>
+        </div>
+        <div data-transactions hidden></div>
+      </section>
+      <div class="money-add"><i data-lucide="plus" aria-hidden="true"></i> Add</div>
+    </div>
+    <footer class="money-nav" aria-hidden="true">
+      <span><i data-lucide="sun" aria-hidden="true"></i>Today</span>
+      <span><i data-lucide="list-checks" aria-hidden="true"></i>Tasks</span>
+      <span><i data-lucide="calendar-days" aria-hidden="true"></i>Calendar</span>
+      <span class="money-nav-current"><i data-lucide="wallet" aria-hidden="true"></i>Money</span>
+    </footer>
+    <div class="money-system-nav" aria-hidden="true"></div>
+  </article>
+</div>
+
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=DM+Mono:wght@400;500&display=swap");
+
+  #sela-money-first-open-preview {
+    color-scheme: light dark;
+    --money-bg: light-dark(#dfe5ea, #0e1730);
+    --money-paper: light-dark(#fff, #1a2646);
+    --money-alt: light-dark(#eef1f3, #243256);
+    --money-ink: light-dark(#14213d, #f1f4f9);
+    --money-muted: light-dark(#4a566e, #aab6cc);
+    --money-line: light-dark(#b7c1cd, #384872);
+    --money-brand: light-dark(#14213d, #f7c548);
+    --money-on-brand: light-dark(#fff, #14213d);
+    --money-chrome: light-dark(#14213d, #07102a);
+    --money-success: light-dark(#0e7c58, #45d6a2);
+    --money-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+    --money-mono: "DM Mono", ui-monospace, monospace;
+    padding: 16px 8px;
+    font: 500 15px/1.25 Barlow, system-ui, sans-serif;
+    color: var(--money-ink);
+  }
+  #sela-money-first-open-preview * { box-sizing: border-box; }
+  #sela-money-first-open-preview h2,
+  #sela-money-first-open-preview h3,
+  #sela-money-first-open-preview p,
+  #sela-money-first-open-preview dl,
+  #sela-money-first-open-preview dd { margin: 0; }
+  #sela-money-first-open-preview .money-screen {
+    width: min(100%, 384px);
+    margin: auto;
+    background: var(--money-bg);
+    border: 1px solid var(--money-line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  #sela-money-first-open-preview .money-header {
+    display: flex;
+    align-items: center;
+    min-height: 54px;
+    padding: 8px 16px;
+  }
+  #money-preview-title { font: 700 28px/1 var(--money-display); }
+  #sela-money-first-open-preview .money-content {
+    display: grid;
+    gap: 14px;
+    padding: 0 12px 12px;
+  }
+  #sela-money-first-open-preview .money-receipt {
+    background: var(--money-paper);
+    position: relative;
+    padding: 14px 15px 8px;
+  }
+  #sela-money-first-open-preview .money-receipt::after {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 5px;
+    background: conic-gradient(from 135deg at 50% 0, var(--money-bg) 90deg, transparent 0) 0 0 / 10px 5px repeat-x;
+    content: "";
+  }
+  #sela-money-first-open-preview .money-today-label {
+    font: 700 14px/1.25 var(--money-display);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--money-muted);
+  }
+  #sela-money-first-open-preview .money-today-amount { margin-top: 2px; font: 500 34px/1.25 var(--money-mono); }
+  #sela-money-first-open-preview .money-current {
+    margin-top: 9px;
+    padding: 9px 0 0;
+    border-top: 1px dashed var(--money-line);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #sela-money-first-open-preview .money-current dt { font-size: 13px; }
+  #sela-money-first-open-preview .money-current dd {
+    margin-top: 2px;
+    overflow-wrap: anywhere;
+    font: 400 13px/1.25 var(--money-mono);
+  }
+  #sela-money-first-open-preview .money-category-details summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    list-style: none;
+    color: var(--money-muted);
+    font: 600 14px var(--money-display);
+  }
+  #sela-money-first-open-preview .money-category-details summary::-webkit-details-marker { display: none; }
+  #sela-money-first-open-preview .money-category-details summary svg { width: 15px; height: 15px; }
+  #sela-money-first-open-preview .money-category-details[open] summary svg { transform: rotate(180deg); }
+  #sela-money-first-open-preview .money-category {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+  #sela-money-first-open-preview .money-category svg { width: 15px; height: 15px; color: #f54e9d; }
+  #sela-money-first-open-preview .money-category-amount { margin-left: auto; font: 400 11px var(--money-mono); }
+  #sela-money-first-open-preview .money-category-bar {
+    height: 7px;
+    margin: 4px 0 7px;
+    border-radius: 3px;
+    background: #f54e9d;
+  }
+  #sela-money-first-open-preview .money-history-controls {
+    position: relative;
+    margin-bottom: 12px;
+    border: 1px solid var(--money-line);
+    border-radius: 3px;
+    background: var(--money-paper);
+  }
+  #sela-money-first-open-preview .money-transactions-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  #sela-money-first-open-preview .money-view-chooser {
+    padding: 10px 10px 11px;
+    border: 1px solid var(--money-line);
+    border-radius: 3px;
+    background: var(--money-paper);
+  }
+  #sela-money-first-open-preview .money-chooser-title {
+    padding: 0 1px 8px;
+    font: 600 17px/1.2 var(--money-display);
+  }
+  #sela-money-first-open-preview .money-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #sela-money-first-open-preview .money-past-summary:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    padding-inline: 12px;
+    text-align: center;
+  }
+  #sela-money-first-open-preview button {
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--money-ink);
+    font: 600 17px var(--money-display);
+  }
+  #sela-money-first-open-preview .money-switch button {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    min-height: 54px;
+    padding: 5px;
+    border: 1px solid var(--money-line);
+    border-radius: 3px;
+    background: var(--money-alt);
+    text-align: center;
+  }
+  #sela-money-first-open-preview .money-switch small {
+    color: var(--money-muted);
+    font: 500 12px/1.2 Barlow, system-ui, sans-serif;
+  }
+  #sela-money-first-open-preview .money-view-button {
+    padding: 0 8px;
+    color: var(--money-ink);
+    font-size: 15px;
+  }
+  #sela-money-first-open-preview .money-period {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    text-align: center;
+    border-radius: 2px 2px 0 0;
+    background: var(--money-chrome);
+    color: #f1f4f9;
+  }
+  #sela-money-first-open-preview .money-period button {
+    color: #f1f4f9;
+    font: 500 26px/1 var(--money-display);
+  }
+  #sela-money-first-open-preview .money-period h3 {
+    padding: 5px 0;
+    font: 700 21px/1.1 var(--money-display);
+  }
+  #sela-money-first-open-preview .money-past-summary:not([hidden]) {
+    position: relative;
+    border-top: 1px dashed var(--money-line);
+    padding-block: 10px 12px;
+  }
+  #sela-money-first-open-preview .money-past-summary::before,
+  #sela-money-first-open-preview .money-past-summary::after {
+    position: absolute;
+    top: -5px;
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--money-line);
+    border-radius: 50%;
+    background: var(--money-bg);
+    content: "";
+  }
+  #sela-money-first-open-preview .money-past-summary::before { left: -5px; border-left-color: transparent; }
+  #sela-money-first-open-preview .money-past-summary::after { right: -5px; border-right-color: transparent; }
+  #sela-money-first-open-preview .money-past-summary > div { min-width: 0; }
+  #sela-money-first-open-preview .money-past-summary dd {
+    margin-top: 3px;
+    font: 500 16px/1.25 var(--money-mono);
+    overflow-wrap: anywhere;
+  }
+  #sela-money-first-open-preview .money-past-categories {
+    border-top: 1px solid var(--money-line);
+    background: var(--money-alt);
+    padding: 0 12px;
+  }
+  #sela-money-first-open-preview [data-category-breakdown] { padding: 0 0 9px; }
+  #sela-money-first-open-preview [data-category-breakdown] dl > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 3px 0;
+  }
+  #sela-money-first-open-preview [data-category-breakdown] dd { font: 400 13px var(--money-mono); }
+  #sela-money-first-open-preview [data-category-breakdown] p { color: var(--money-muted); font-size: 13px; }
+  #sela-money-first-open-preview dt {
+    color: var(--money-muted);
+    font: 600 15px var(--money-display);
+  }
+  #sela-money-first-open-preview .money-in { color: var(--money-success); }
+  #sela-money-first-open-preview #money-transactions-title { font: 700 22px var(--money-display); }
+  #sela-money-first-open-preview [data-transactions]:not([hidden]) { display: grid; gap: 10px; }
+  #sela-money-first-open-preview .money-day-ticket {
+    display: grid;
+    grid-template-columns: 53px minmax(0, 1fr);
+    border: 1px solid var(--money-line);
+    border-radius: 3px;
+    background: var(--money-paper);
+  }
+  #sela-money-first-open-preview .money-day {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    margin: 0;
+    min-height: 52px;
+    padding: 4px;
+    border-right: 1px dashed var(--money-line);
+    border-radius: 2px 0 0 2px;
+    background: var(--money-alt);
+    color: var(--money-muted);
+    font: 600 13px/1.15 var(--money-display);
+    text-transform: uppercase;
+  }
+  #sela-money-first-open-preview .money-day b {
+    font: 700 23px/1 var(--money-display);
+    color: var(--money-ink);
+  }
+  #sela-money-first-open-preview .money-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  #sela-money-first-open-preview .money-items li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 6px 9px;
+  }
+  #sela-money-first-open-preview .money-items li + li { border-top: 1px dashed var(--money-line); }
+  #sela-money-first-open-preview .money-items strong { display: block; overflow-wrap: anywhere; font-weight: 600; }
+  #sela-money-first-open-preview .money-meta { color: var(--money-muted); font-size: 12px; }
+  #sela-money-first-open-preview .money-amount { white-space: nowrap; font: 400 13px var(--money-mono); }
+  #sela-money-first-open-preview .money-empty { padding: 12px; color: var(--money-muted); }
+  #sela-money-first-open-preview .money-add {
+    display: inline-flex;
+    justify-self: end;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 15px;
+    border-radius: 3px;
+    background: var(--money-brand);
+    color: var(--money-on-brand);
+    font: 700 18px var(--money-display);
+  }
+  #sela-money-first-open-preview .money-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 0 4px 4px;
+    background: var(--money-chrome);
+    color: #b4bed1;
+  }
+  #sela-money-first-open-preview .money-nav span {
+    display: grid;
+    justify-items: center;
+    align-content: space-between;
+    gap: 6px;
+    min-height: 53px;
+    padding: 8px 2px 4px;
+    font: 600 12px var(--money-display);
+    letter-spacing: .5px;
+    text-transform: uppercase;
+  }
+  #sela-money-first-open-preview .money-nav svg,
+  #sela-money-first-open-preview .money-add svg { width: 17px; height: 17px; }
+  #sela-money-first-open-preview .money-nav .money-nav-current {
+    border-radius: 0 0 8px 8px;
+    background: #f7c548;
+    color: #14213d;
+  }
+  #sela-money-first-open-preview .money-system-nav {
+    display: grid;
+    justify-items: center;
+    padding: 5px 0 4px;
+    background: #070b14;
+  }
+  #sela-money-first-open-preview .money-system-nav::after {
+    width: 88px;
+    height: 3px;
+    border-radius: 999px;
+    background: #fff;
+    content: "";
+  }
+</style>
+
+<script>
+(() => {
+  const root = document.getElementById("sela-money-first-open-preview");
+  const modes = [...root.querySelectorAll("[data-mode]")];
+  const chooser = root.querySelector("#money-view-chooser");
+  const editView = root.querySelector("[data-edit-view]");
+  const historyControls = root.querySelector("[data-history-controls]");
+  const steps = root.querySelectorAll("[data-step]");
+  const period = root.querySelector("[data-period]");
+  const pastSummary = root.querySelector("[data-past-summary]");
+  const spentAmount = root.querySelector("[data-spent]");
+  const incomeAmount = root.querySelector("[data-income]");
+  const pastCategories = root.querySelector("[data-past-categories]");
+  const categoryBreakdown = root.querySelector("[data-category-breakdown]");
+  const transactions = root.querySelector("[data-transactions]");
+  const today = new Date(2026, 11, 2);
+  const records = [
+    ["2026-12-02", "13:24", "Headphones", "Shopping", "MYR", -45000],
+    ["2026-12-02", "09:15", "Part-time pay", "Income", "MYR", 100000],
+    ["2026-11-30", "19:15", "Online reference", "Study", "USD", -499],
+    ["2026-11-29", "10:15", "Groceries", "Food", "MYR", -4830],
+    ["2026-11-25", "12:20", "Lunch", "Food", "MYR", -1380],
+    ["2026-11-12", "16:05", "Stationery", "Study", "MYR", -7520],
+    ["2026-11-05", "15:45", "Tutoring", "Income", "MYR", 10000],
+  ];
+  const month = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
+  const shortDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+  const fullDay = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const monthName = new Intl.DateTimeFormat("en-GB", { month: "short" });
+  const amounts = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const cash = (value, currency = "MYR") =>
+    (currency === "MYR" ? "RM" : currency + " ") + amounts.format(Math.abs(value) / 100);
+  const localDate = (date) => new Date(date + "T00:00:00");
+  const plusDays = (date, days) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+  const offsets = { week: 0, month: 0 };
+  let mode;
+
+  function describePeriod(type) {
+    const offset = offsets[type];
+    if (type === "week") {
+      const start = plusDays(today, -((today.getDay() + 6) % 7) + offset * 7);
+      const end = plusDays(start, 7);
+      const last = plusDays(end, -1);
+      const sameYear = start.getFullYear() === last.getFullYear();
+      const firstLabel = shortDate.format(start) + (sameYear ? "" : " " + start.getFullYear());
+      const range = firstLabel + " – " + shortDate.format(last);
+      const heading = range + " " + last.getFullYear();
+      return { start, end, heading };
+    }
+    const start = new Date(today.getFullYear(), today.getMonth() + offset, 1);
+    const end = new Date(start.getFullYear(), start.getMonth() + 1, 1);
+    const heading = month.format(start);
+    return { start, end, heading };
+  }
+
+  function render() {
+    const { start, end, heading } = describePeriod(mode);
+    const offset = offsets[mode];
+    period.textContent = heading;
+
+    const byDate = new Map();
+    const byCategory = new Map();
+    let spent = 0;
+    let income = 0;
+    for (const [date, time, title, category, currency, value] of records) {
+      const when = localDate(date);
+      if (when < start || when >= end) continue;
+      if (!byDate.has(date)) byDate.set(date, []);
+      byDate.get(date).push({ time, title, category, currency, value });
+      if (currency === "MYR") {
+        if (value < 0) {
+          spent -= value;
+          byCategory.set(category, (byCategory.get(category) ?? 0) - value);
+        } else {
+          income += value;
+        }
+      }
+    }
+    pastSummary.hidden = offset >= 0;
+    spentAmount.textContent = cash(spent);
+    incomeAmount.textContent = cash(income);
+    pastCategories.hidden = mode !== "month" || offset >= 0;
+    pastCategories.open = false;
+    const ranked = [...byCategory].sort((a, b) => b[1] - a[1]);
+    categoryBreakdown.innerHTML = ranked.length
+      ? '<dl>' + ranked.map(([category, amount]) =>
+          '<div><dt>' + category + '</dt><dd>' + cash(amount) + '</dd></div>'
+        ).join("") + '</dl>'
+      : '<p>No MYR expenses this month.</p>';
+    transactions.innerHTML = byDate.size
+      ? [...byDate].map(([date, rows]) => {
+          const items = rows.map(({ time, title, category, currency, value }) => {
+            const amountClass = value > 0 ? "money-amount money-in" : "money-amount";
+            return '<li><div><strong>' + title + '</strong><span class="money-meta">' + category +
+              ' · ' + time + '</span></div><span class="' + amountClass + '">' +
+              (value > 0 ? "+" : "−") + cash(value, currency) + '</span></li>';
+          }).join("");
+          const day = localDate(date);
+          return '<div class="money-day-ticket"><time class="money-day" datetime="' + date +
+            '" aria-label="' + fullDay.format(day) + '"><b>' + day.getDate() + '</b><span>' +
+            monthName.format(day) + '</span></time><ul class="money-items" role="list">' + items + '</ul></div>';
+        }).join("")
+      : '<p class="money-empty">No transactions in this period.</p>';
+  }
+
+  modes.forEach((button) => button.addEventListener("click", () => {
+    mode = button.dataset.mode;
+    chooser.hidden = true;
+    editView.hidden = false;
+    editView.textContent = mode === "week" ? "Week view ⌄" : "Month view ⌄";
+    editView.setAttribute("aria-expanded", "false");
+    historyControls.hidden = false;
+    transactions.hidden = false;
+    render();
+    editView.focus();
+  }));
+  editView.addEventListener("click", () => {
+    chooser.hidden = !chooser.hidden;
+    editView.setAttribute("aria-expanded", String(!chooser.hidden));
+    if (!chooser.hidden) modes.find((button) => button.dataset.mode === mode).focus();
+  });
+  steps.forEach((button) => button.addEventListener("click", () => {
+    offsets[mode] += Number(button.dataset.step);
+    render();
+  }));
+})();
+</script>

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sela/core/theme/tokens.dart';
 import 'package:sela/core/widgets/sela_mascot.dart';
+import 'package:sela/core/widgets/stempel.dart';
 import 'package:sela/domain/entities/app_settings.dart';
 import 'package:sela/domain/entities/item.dart';
 import 'package:sela/domain/entities/time_types.dart';
@@ -67,6 +69,87 @@ void main() {
     await pumpSelaApp(tester, clock: FakeClock(now));
     await tester.pump();
     expect(find.byKey(const ValueKey('inspirationText')), findsOneWidget);
+  });
+
+  testWidgets('suggested Rest uses paper without recoloring ordinary events', (
+    tester,
+  ) async {
+    const restId = 'sela-2026-12-02-rest-1360';
+    final start = DateTime(2026, 12, 2, 22, 40);
+    final rest = Item(
+      id: restId,
+      type: ItemType.event,
+      title: 'Rest',
+      createdAt: start,
+      updatedAt: start,
+      startAt: start,
+      endAt: DateTime(2026, 12, 2, 23),
+    );
+    final data = FakeData(settings: const AppSettings(onboardingDone: true));
+    await data.items.save(rest);
+    await data.items.save(
+      rest.copyWith(
+        id: 'ordinary-event',
+        title: 'Call',
+        startAt: DateTime(2026, 12, 2, 22),
+        endAt: DateTime(2026, 12, 2, 22, 30),
+      ),
+    );
+    await pumpSelaApp(
+      tester,
+      data: data,
+      clock: FakeClock(DateTime(2026, 12, 2, 22, 36)),
+    );
+    final restTicket = find.byKey(const ValueKey('item-$restId'));
+    final eventTicket = find.byKey(const ValueKey('item-ordinary-event'));
+    expect(tester.widget<Ticket>(restTicket).fill, SelaTokens.light.surface);
+    expect(tester.widget<Ticket>(eventTicket).fill, SelaTokens.light.ink);
+    expect(
+      tester.widget<Text>(find.text('Rest')).style?.color,
+      SelaTokens.light.ink,
+    );
+  });
+
+  testWidgets('evening quote uses the page width below header actions', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpSelaApp(tester, clock: FakeClock(DateTime(2026, 10, 19, 21)));
+    await tester.pump();
+    final quote = find.byKey(const ValueKey('inspirationText'));
+    final line = find.byKey(const ValueKey('inspirationLine'));
+    expect(find.byKey(const ValueKey('inspirationFrame')), findsOneWidget);
+    final menu = tester.getCenter(find.byKey(const ValueKey('todayMenu')));
+    final search = tester.getCenter(find.byKey(const ValueKey('todaySearch')));
+    final night = tester.getCenter(
+      find.byKey(const ValueKey('closeDayButton')),
+    );
+    final mascot = tester.getCenter(
+      find.byKey(const ValueKey('todayHeaderMascot')),
+    );
+    expect(search.dy, menu.dy);
+    expect(night.dy, menu.dy);
+    expect(mascot.dy, menu.dy);
+    expect(menu, mascot);
+    expect(find.byIcon(Icons.menu), findsNothing);
+    expect(search.dx, lessThan(night.dx));
+    expect(night.dx, lessThan(mascot.dx));
+    expect(tester.getSize(line).width, greaterThan(320));
+    expect(
+      tester.getTopLeft(quote).dy,
+      greaterThan(
+        tester.getBottomLeft(find.byKey(const ValueKey('weekLabel'))).dy,
+      ),
+    );
+    expect(
+      tester.getTopLeft(quote).dy,
+      greaterThan(
+        tester.getBottomLeft(find.byKey(const ValueKey('closeDayButton'))).dy,
+      ),
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Today shows no line when switched off', (tester) async {

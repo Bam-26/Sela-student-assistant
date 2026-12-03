@@ -44,7 +44,7 @@ class _SelaAppState extends ConsumerState<SelaApp> {
     ref
         .read(suggestionFeedbackRepositoryProvider)
         .deleteBefore(today)
-        .catchError((Object e) => debugPrint('Feedback cleanup failed: $e'));
+        .catchError((Object _) => debugPrint('Feedback cleanup failed'));
   }
 
   @override

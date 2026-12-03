@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../core/widgets/pickers.dart';
+import '../../../core/widgets/sela_date_picker.dart';
+import '../../../core/widgets/stempel.dart';
 import '../../../domain/engines/week_list.dart';
 import '../../../domain/entities/semester.dart';
+import '../../../domain/entities/time_types.dart';
 
 /// Name, Monday of week 1, number of weeks and break weeks of a semester.
 /// Reports every change through [onChanged].
@@ -44,48 +47,85 @@ class _SemesterFormState extends State<SemesterForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TextField(
-          key: const ValueKey('semesterName'),
-          controller: _name,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(
-            labelText: l10n.semesterName,
-            hintText: l10n.semesterNameHint,
+    final t = SelaTokens.of(context);
+    final label = SelaType.mono(11, color: t.inkMuted);
+    final date = Padding(
+      padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.semesterWeek1.toUpperCase(), style: label),
+          const SizedBox(height: 9),
+          TextButton(
+            key: const ValueKey('semesterWeek1'),
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size.fromHeight(44),
+            ),
+            onPressed: () async {
+              final initial = _value.week1Monday.toDateTime();
+              final picked = await showSelaDatePicker(
+                context: context,
+                initialDate: initial,
+                firstDate: DateTime(initial.year - 2),
+                lastDate: DateTime(initial.year + 3),
+                selectableDayPredicate: (d) => d.weekday == DateTime.monday,
+              );
+              if (picked != null && mounted) {
+                _set(
+                  _value.copyWith(
+                    week1Monday: LocalDate.fromDateTime(picked).mondayOfWeek,
+                  ),
+                );
+              }
+            },
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    Fmt.date(context, _value.week1Monday),
+                    style: SelaType.display(24, color: t.ink),
+                  ),
+                ),
+                const Icon(Icons.chevron_right, size: 16),
+              ],
+            ),
           ),
-          onChanged: (text) => _set(_value.copyWith(name: text.trim())),
-        ),
-        const SizedBox(height: SelaSpacing.sm),
-        DateTile(
-          label: l10n.semesterWeek1,
-          date: _value.week1Monday,
-          selectable: (d) => d.weekday == DateTime.monday,
-          onChanged: (d) => _set(_value.copyWith(week1Monday: d.mondayOfWeek)),
-        ),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.date_range_outlined),
-          title: Text(l10n.semesterWeeks),
-          trailing: Row(
+        ],
+      ),
+    );
+    final weeks = Padding(
+      padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.semesterWeeks.toUpperCase(), style: label),
+          const SizedBox(height: 9),
+          Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
                 tooltip: l10n.semesterWeeksFewer,
-                icon: const Icon(Icons.remove_circle_outline),
+                icon: const Icon(Icons.remove, size: 18),
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                padding: EdgeInsets.zero,
                 onPressed: _value.weekCount > 1
                     ? () =>
                           _set(_value.copyWith(weekCount: _value.weekCount - 1))
                     : null,
               ),
-              Text(
-                '${_value.weekCount}',
-                style: Theme.of(context).textTheme.titleMedium,
+              Expanded(
+                child: Text(
+                  '${_value.weekCount}',
+                  textAlign: TextAlign.center,
+                  style: SelaType.display(28, color: t.ink),
+                ),
               ),
               IconButton(
                 tooltip: l10n.semesterWeeksMore,
-                icon: const Icon(Icons.add_circle_outline),
+                icon: const Icon(Icons.add, size: 18),
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                padding: EdgeInsets.zero,
                 onPressed: _value.weekCount < 30
                     ? () =>
                           _set(_value.copyWith(weekCount: _value.weekCount + 1))
@@ -93,16 +133,86 @@ class _SemesterFormState extends State<SemesterForm> {
               ),
             ],
           ),
-        ),
-        TextField(
-          controller: _breaks,
-          keyboardType: TextInputType.text,
-          decoration: InputDecoration(
-            labelText: l10n.semesterBreaks,
-            hintText: l10n.semesterBreaksHint,
+        ],
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.semesterName.toUpperCase(), style: label),
+              TextField(
+                key: const ValueKey('semesterName'),
+                controller: _name,
+                textCapitalization: TextCapitalization.sentences,
+                style: SelaType.display(27, color: t.ink),
+                decoration: InputDecoration(
+                  hintText: l10n.semesterNameHint,
+                  filled: false,
+                  contentPadding: const EdgeInsets.fromLTRB(0, 6, 0, 10),
+                  border: UnderlineInputBorder(
+                    borderSide: BorderSide(color: t.line),
+                  ),
+                  enabledBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(color: t.line),
+                  ),
+                ),
+                onChanged: (text) => _set(_value.copyWith(name: text.trim())),
+              ),
+            ],
           ),
-          onChanged: (text) =>
-              _set(_value.copyWith(breakWeeks: parseWeekList(text))),
+        ),
+        const DashedLine(),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth < 300 ||
+                MediaQuery.textScalerOf(context).scale(14) > 17) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [date, const DashedLine(), weeks],
+              );
+            }
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(flex: 6, child: date),
+                  SizedBox(
+                    width: 1,
+                    child: CustomPaint(
+                      painter: PerforationPainter(
+                        color: t.line,
+                        vertical: true,
+                      ),
+                    ),
+                  ),
+                  Expanded(flex: 5, child: weeks),
+                ],
+              ),
+            );
+          },
+        ),
+        const DashedLine(),
+        Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.semesterBreaks.toUpperCase(), style: label),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _breaks,
+                keyboardType: TextInputType.text,
+                decoration: InputDecoration(hintText: l10n.semesterBreaksHint),
+                onChanged: (text) =>
+                    _set(_value.copyWith(breakWeeks: parseWeekList(text))),
+              ),
+            ],
+          ),
         ),
       ],
     );

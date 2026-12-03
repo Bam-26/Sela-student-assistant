@@ -13,7 +13,6 @@ import '../data/repositories/drift_settings_repository.dart';
 import '../data/repositories/drift_suggestion_feedback_repository.dart';
 import '../data/services/byok_text_ai.dart';
 import '../data/services/disabled_ai_service.dart';
-import '../data/services/gemini_ai_service.dart';
 import '../data/services/json_backup_service.dart';
 import '../data/services/local_notification_scheduler.dart';
 import '../data/services/platform_backup_file_service.dart';
@@ -147,8 +146,12 @@ final suggestionFeedbackRepositoryProvider =
       (ref) => DriftSuggestionFeedbackRepository(ref.watch(databaseProvider)),
     );
 
-/// Not wrapped in a DB transaction by default (each repository's
-/// `replaceAll` is atomic on its own); see DECISIONS.
+final transactionRunnerProvider = Provider<TransactionRunner>((ref) {
+  final db = ref.watch(databaseProvider);
+  return (action) => db.transaction(action);
+});
+
+/// Restore/reset commits all tables together. Fakes override the runner.
 final backupServiceProvider = Provider<BackupService>(
   (ref) => JsonBackupService(
     items: ref.watch(itemRepositoryProvider),
@@ -158,6 +161,15 @@ final backupServiceProvider = Provider<BackupService>(
     settings: ref.watch(settingsRepositoryProvider),
     feedback: ref.watch(suggestionFeedbackRepositoryProvider),
     clock: ref.watch(clockProvider),
+    transaction: ref.watch(transactionRunnerProvider),
+    clearSecrets: () async {
+      if (!await ref.read(aiKeyStoreProvider).clear()) {
+        throw StateError('Key cleanup failed');
+      }
+      ref.invalidate(aiKeySlotsProvider);
+      ref.read(aiUsageProvider.notifier).clearProblem();
+      ref.read(voiceStatusProvider.notifier).clear();
+    },
   ),
 );
 
@@ -185,13 +197,8 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
   }
 }
 
-/// Whether `Firebase.initializeApp` succeeded at startup (main.dart
-/// overrides it). False until the user runs `flutterfire configure`.
-final firebaseReadyProvider = Provider<bool>((ref) => false);
-
 /// The user's own text AI when one is chosen (Settings → AI & Voice),
-/// else Gemini through Firebase when that is set up, else a service that
-/// never answers. Tests override it with a fake.
+/// otherwise a service that never answers. Tests override it with a fake.
 final aiServiceProvider = Provider<AiService>((ref) {
   final choice = ref.watch(settingsProvider.select((s) => s.value?.textAi));
   if (choice != null) {
@@ -204,9 +211,7 @@ final aiServiceProvider = Provider<AiService>((ref) {
       onReport: ref.read(aiUsageProvider.notifier).record,
     );
   }
-  return ref.watch(firebaseReadyProvider)
-      ? GeminiAiService()
-      : const DisabledAiService();
+  return const DisabledAiService();
 });
 
 /// The user's own AI keys (encrypted on the phone). Tests override it.

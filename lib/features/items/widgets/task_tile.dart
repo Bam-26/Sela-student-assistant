@@ -4,26 +4,36 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/item.dart';
-import '../providers.dart';
 import 'done_check.dart';
 import 'item_editor_sheet.dart';
+import 'item_feedback.dart';
 import 'item_menu.dart';
+import 'repeat_summary.dart';
 import 'swipe_to_done.dart';
 
 /// A task row for lists: done check, title, optional subtitle. Tap edits,
 /// swipe right toggles done, long-press opens the item menu.
 class TaskTile extends ConsumerWidget {
-  const TaskTile({super.key, required this.item, this.subtitle});
+  const TaskTile({
+    super.key,
+    required this.item,
+    this.subtitle,
+    this.overdue = false,
+  });
 
   final Item item;
   final String? subtitle;
+  final bool overdue;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = SelaTokens.of(context);
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final sub = subtitle;
+    final sub = [
+      if (subtitle?.isNotEmpty ?? false) subtitle!,
+      if (item.repeat != null) repeatSummary(context, item.repeat),
+    ].join(' · ');
     return Padding(
       padding: const EdgeInsets.only(bottom: SelaSpacing.sm),
       child: SwipeToDone(
@@ -46,8 +56,7 @@ class TaskTile extends ConsumerWidget {
                   DoneCheck(
                     done: item.done,
                     semanticLabel: l10n.actionMarkDone,
-                    onChanged: () =>
-                        ref.read(itemActionsProvider).toggleDone(item),
+                    onChanged: () => toggleItemWithUndo(context, ref, item),
                   ),
                   Expanded(
                     child: Padding(
@@ -66,11 +75,11 @@ class TaskTile extends ConsumerWidget {
                                   : null,
                             ),
                           ),
-                          if (sub != null && sub.isNotEmpty)
+                          if (sub.isNotEmpty)
                             Text(
                               sub,
                               style: text.bodySmall?.copyWith(
-                                color: t.inkMuted,
+                                color: overdue ? t.danger : t.inkMuted,
                               ),
                             ),
                         ],

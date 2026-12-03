@@ -48,7 +48,7 @@ This repository is built **unattended, overnight**, one increment at a time, by 
 - Never delete the user's data or folders outside the repo. No global installs except
   `dart pub global activate` for dev tools if truly needed.
 - Tests must not use the network. Mock/fake anything that would (AI, notifications, fonts).
-- No real secrets in the repo. Firebase is configured by the user later (see DECISIONS).
+- No real secrets in the repo. There is no Firebase: AI uses the user's own key, stored on the device (see DECISIONS 2026-12-01 firebase-removal).
 - Keep Android as the primary target. Do not add platform folders other than android/ios.
 - Prefer small, readable files (< ~300 lines). Domain logic in pure Dart with unit tests.
 - UI strings go through localization (English + Bahasa Indonesia). No hard-coded UI text.

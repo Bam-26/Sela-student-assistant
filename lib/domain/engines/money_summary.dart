@@ -1,3 +1,4 @@
+import '../entities/app_settings.dart';
 import '../entities/expense.dart';
 import '../entities/time_types.dart';
 
@@ -43,6 +44,62 @@ class ExpenseDay {
   final LocalDate date;
   final List<Expense> expenses;
   final int totalMinor;
+}
+
+typedef MoneyHistory = ({
+  LocalDate start,
+  LocalDate last,
+  int spent,
+  int income,
+  List<CategoryTotal> categories,
+  List<ExpenseDay> days,
+});
+
+/// Transaction history for the selected calendar period. All currencies
+/// remain visible. Totals and categories use the settings currency.
+MoneyHistory moneyHistory(
+  List<Expense> expenses,
+  LocalDate today,
+  MoneyPeriod period,
+  int offset,
+  String currency,
+) {
+  final start = switch (period) {
+    MoneyPeriod.week => today.mondayOfWeek.addDays(offset * 7),
+    MoneyPeriod.month => LocalDate.fromDateTime(
+      DateTime(today.year, today.month + offset),
+    ),
+  };
+  final end = switch (period) {
+    MoneyPeriod.week => start.addDays(7),
+    MoneyPeriod.month => LocalDate.fromDateTime(
+      DateTime(start.year, start.month + 1),
+    ),
+  };
+  final selected = <Expense>[];
+  var spent = 0;
+  var income = 0;
+  for (final expense in expenses) {
+    final date = LocalDate.fromDateTime(expense.spentAt);
+    if (date.isBefore(start) || !date.isBefore(end)) continue;
+    selected.add(expense);
+    if (!_sameCurrency(expense, currency)) continue;
+    if (expense.isIncome) {
+      income += expense.amountMinor;
+    } else {
+      spent += expense.amountMinor;
+    }
+  }
+  return (
+    start: start,
+    last: end.addDays(-1),
+    spent: spent,
+    income: income,
+    categories: period == MoneyPeriod.month
+        ? monthByCategory(selected, start, currency)
+        : const [],
+    days: groupByDay(selected, currency),
+  );
 }
 
 bool _sameCurrency(Expense e, String currency) =>
@@ -91,6 +148,13 @@ MoneyTotals moneyTotals(
   );
 }
 
+/// Spending (not income) logged on [today], newest first. Every currency is
+/// listed, as in the transaction history.
+List<Expense> todaySpending(List<Expense> expenses, LocalDate today) => [
+  for (final e in expenses)
+    if (!e.isIncome && LocalDate.fromDateTime(e.spentAt) == today) e,
+]..sort(_newestFirst);
+
 /// Spending per category in [today]'s month (main currency only), largest
 /// first; categories with nothing spent are left out. Ties keep the enum
 /// order.
@@ -121,6 +185,24 @@ List<CategoryTotal> monthByCategory(
   });
   return list;
 }
+
+/// The spending behind one category bar: expenses (not income) in
+/// [category] during [month]'s calendar month, grouped by day like the
+/// transaction list. Every currency is listed; day totals count only
+/// [currency], as the bar does.
+List<ExpenseDay> categoryDays(
+  List<Expense> expenses,
+  LocalDate month,
+  ExpenseCategory category,
+  String currency,
+) => groupByDay([
+  for (final e in expenses)
+    if (!e.isIncome &&
+        e.category == category &&
+        e.spentAt.year == month.year &&
+        e.spentAt.month == month.month)
+      e,
+], currency);
 
 /// Expenses grouped by local day, newest day first, newest expense first
 /// inside a day. Day totals count only spending in [currency].

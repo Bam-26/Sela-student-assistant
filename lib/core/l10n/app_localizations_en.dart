@@ -10,6 +10,249 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get tabTasks => 'Tasks';
+
+  @override
+  String dueInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Due in $count days',
+      one: 'Due in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dueLateDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Overdue · $count days',
+      one: 'Overdue · 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dateUse => 'Use date';
+
+  @override
+  String get inboxTitle => 'Inbox';
+
+  @override
+  String get markdownImageHidden => 'Image hidden for privacy';
+
+  @override
+  String get aiKeyNotRemoved =>
+      'The key couldn\'t be removed. Please try again.';
+
+  @override
+  String get inboxAllTasks => 'All tasks';
+
+  @override
+  String get inboxOpen => 'Open';
+
+  @override
+  String get inboxNoDate => 'No date';
+
+  @override
+  String get inboxUpcoming => 'Upcoming';
+
+  @override
+  String get inboxOverdue => 'Overdue';
+
+  @override
+  String get inboxDone => 'Done';
+
+  @override
+  String get inboxToday => 'Today';
+
+  @override
+  String get inboxCompleted => 'Completed';
+
+  @override
+  String inboxCounts(int open, int undated) {
+    return '$open open · $undated without a date';
+  }
+
+  @override
+  String get inboxEmpty => 'No tasks here yet.';
+
+  @override
+  String get inboxEmptyUndated => 'No undated tasks.';
+
+  @override
+  String get inboxCaughtUp => 'You\'re all caught up.';
+
+  @override
+  String get inboxEmptyDone => 'Completed tasks will appear here.';
+
+  @override
+  String get inboxUndatedSummary => 'Your undated to-dos are kept in Inbox.';
+
+  @override
+  String inboxView(int count) {
+    return 'View $count';
+  }
+
+  @override
+  String get inboxMoreDetail => 'All tasks, including those without a date';
+
+  @override
+  String get taskCompleted => 'Task completed';
+
+  @override
+  String get taskReopened => 'Task reopened';
+
+  @override
+  String taskNext(String date) {
+    return 'Done · next $date';
+  }
+
+  @override
+  String get itemChanged => 'This item changed. Open it again to try.';
+
+  @override
+  String get itemSaveFailed => 'Couldn\'t save the item. Please try again.';
+
+  @override
+  String get itemUndoFailed =>
+      'Couldn\'t undo: this item has changed since then.';
+
+  @override
+  String get repeatLabel => 'Repeat';
+
+  @override
+  String get repeatScheduleDate => 'Scheduled date';
+
+  @override
+  String get repeatTitle => 'Repeat task';
+
+  @override
+  String get repeatNone => 'Doesn\'t repeat';
+
+  @override
+  String get repeatDaily => 'Daily';
+
+  @override
+  String get repeatWeekdays => 'Weekdays · Mon–Fri';
+
+  @override
+  String get repeatWeekly => 'Weekly';
+
+  @override
+  String get repeatMonthly => 'Monthly';
+
+  @override
+  String get repeatEvery => 'Every';
+
+  @override
+  String get repeatDaysUnit => 'day(s)';
+
+  @override
+  String get repeatWeeksUnit => 'week(s)';
+
+  @override
+  String get repeatMonthsUnit => 'month(s)';
+
+  @override
+  String get repeatOn => 'On';
+
+  @override
+  String get repeatEnds => 'Ends';
+
+  @override
+  String get repeatNever => 'Never';
+
+  @override
+  String get repeatOnDate => 'On a date';
+
+  @override
+  String get repeatLastDate => 'Last date';
+
+  @override
+  String repeatDailySummary(int count) {
+    return 'Every $count day(s)';
+  }
+
+  @override
+  String repeatWeeklySummary(int count, String days) {
+    return 'Every $count week(s) · $days';
+  }
+
+  @override
+  String repeatMonthlySummary(int count, int day) {
+    return 'Every $count month(s) · day $day';
+  }
+
+  @override
+  String get repeatMonthlyHint => 'Shorter months use their last day.';
+
+  @override
+  String get repeatNeedsDate =>
+      'Choose the first due date for this repeating task.';
+
+  @override
+  String get repeatInvalid => 'Check the repeat days and end date.';
+
+  @override
+  String get repeatScope => 'Changes apply to this and following occurrences.';
+
+  @override
+  String get repeatDeleteTitle => 'Delete repeating task?';
+
+  @override
+  String get repeatDeleteEventTitle => 'Delete repeating event?';
+
+  @override
+  String get repeatThis => 'This occurrence';
+
+  @override
+  String get repeatThisHint => 'Keep the next ones';
+
+  @override
+  String get repeatFollowing => 'This and following';
+
+  @override
+  String get repeatFollowingHint => 'Stop the remaining occurrences';
+
+  @override
+  String get wishSearchHint => 'Search wishlist';
+
+  @override
+  String get searchTitle => 'Search';
+
+  @override
+  String get searchHint => 'Search tasks, events, notes…';
+
+  @override
+  String get searchAll => 'All';
+
+  @override
+  String get searchTasks => 'Tasks';
+
+  @override
+  String get searchEvents => 'Events';
+
+  @override
+  String get searchNotes => 'Notes';
+
+  @override
+  String get searchIntro => 'Find a task, event or note.';
+
+  @override
+  String get searchNoResults => 'No matches. Try another word.';
+
+  @override
+  String searchResults(int count) {
+    return '$count results';
+  }
+
+  @override
+  String get searchMoreDetail => 'Tasks, events and notes';
+
+  @override
   String get appTitle => 'Sela';
 
   @override
@@ -181,6 +424,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'I couldn\'t open that file. Could you try another one?';
 
   @override
+  String get importSaveFailed =>
+      'Couldn\'t save the timetable. Please try again.';
+
+  @override
+  String get labelEndDate => 'End date';
+
+  @override
+  String get navigationMenu => 'Menu';
+
+  @override
   String importPreviewTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -348,14 +601,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onbLastTitle => 'Last touches';
 
   @override
+  String get onbDailyTitle => 'Daily setup';
+
+  @override
   String get onbBriefingLabel => 'Daily briefings';
 
   @override
   String get onbCurrencyLabel => 'Currency';
 
   @override
-  String get onbNotifWhy =>
-      'One last thing! Can I send you reminders and daily briefings? You can always say no.';
+  String get onbNotifLabel => 'Notifications';
+
+  @override
+  String get onbNotifWhy => 'Turn on to allow reminders and daily briefings.';
 
   @override
   String get suggestLunch => 'Time for a lunch break?';
@@ -393,6 +651,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coursesTitle => 'Courses';
+
+  @override
+  String get timetableFreshSemester => 'A fresh semester';
+
+  @override
+  String get timetableWeek1Starts => 'Week 1 starts';
+
+  @override
+  String get timetableDuration => 'Duration';
+
+  @override
+  String timetableWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks',
+      one: '1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timetableCourseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '1 course',
+    );
+    return '$_temp0';
+  }
 
   @override
   String courseSessionsCount(int count) {
@@ -449,6 +738,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get labelStart => 'Start';
+
+  @override
+  String get problemChangeTarget =>
+      'Choose one existing task, event or class to change. Use its exact title or course code.';
+
+  @override
+  String get timeStart => 'Start time';
+
+  @override
+  String get timeEnd => 'End time';
+
+  @override
+  String get timeSelect => 'Select time';
+
+  @override
+  String get timeHour => 'Hour';
+
+  @override
+  String get timeMinute => 'Minute';
+
+  @override
+  String get time24Hour => '24 HOUR';
+
+  @override
+  String get timeErase => 'Erase digit';
+
+  @override
+  String get timeUse => 'Use time';
+
+  @override
+  String get timeNextEnd => 'Next: end';
+
+  @override
+  String get timeNoEnd => 'No end time';
+
+  @override
+  String get timeCompleteDigits => 'Complete both digits first.';
+
+  @override
+  String get timeInvalid => 'Use hours 00–23 and minutes 00–59.';
+
+  @override
+  String get timeEndDifferent => 'Choose an end time different from the start.';
 
   @override
   String get labelEnd => 'End';
@@ -528,10 +860,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get occNewVenue => 'New room';
 
   @override
-  String get settingsSectionYou => 'You';
+  String occThisWeekOnly(String date) {
+    return '$date · This week only';
+  }
 
   @override
-  String get settingsSectionSchedule => 'Schedule';
+  String occCancelHint(String date) {
+    return 'No class on $date';
+  }
+
+  @override
+  String get occMoveHint => 'Pick another day or time';
+
+  @override
+  String get occRoomHint => 'Only this class. Your timetable stays the same.';
+
+  @override
+  String get occUndoHint => 'Back to the usual timetable';
+
+  @override
+  String get settingsSectionYou => 'Your space';
+
+  @override
+  String get settingsSectionSchedule => 'Your day';
 
   @override
   String get settingsSectionApp => 'App';
@@ -772,6 +1123,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noteUntitled => 'Untitled';
 
   @override
+  String noteMoreLines(int count) {
+    return '+$count more';
+  }
+
+  @override
   String get noteDeleteConfirm => 'Delete this note?';
 
   @override
@@ -896,6 +1252,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chipNoCourse => 'No course';
 
   @override
+  String get coursePickerHint => 'Which class is it for?';
+
+  @override
+  String get chipPicked => 'Picked';
+
+  @override
   String get chipAddAmount => 'Add amount';
 
   @override
@@ -919,7 +1281,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelType => 'Type';
 
   @override
+  String get typePickerHint => 'What is it?';
+
+  @override
   String get categoryFood => 'Food';
+
+  @override
+  String get categoryDrink => 'Drink';
 
   @override
   String get categoryTransport => 'Transport';
@@ -931,7 +1299,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryBills => 'Bills';
 
   @override
-  String get categoryOther => 'Other';
+  String get categoryEntertainment => 'Entertainment';
+
+  @override
+  String get categoryOther => 'Others';
 
   @override
   String get problemNeedsTitle => 'What should we call it?';
@@ -1134,7 +1505,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeDayDone => 'Good night. Rest well!';
 
   @override
-  String get settingsSectionNotifications => 'Notifications';
+  String get settingsSectionNotifications => 'Reminders';
 
   @override
   String get settingsClassReminder => 'Class reminder';
@@ -1170,13 +1541,89 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moneyMonth => 'This month';
 
   @override
-  String get moneyByCategory => 'This month by category';
+  String get moneyByCategory => 'By category';
+
+  @override
+  String get moneyTodayDamage => 'Today\'s damage';
+
+  @override
+  String get moneyAllTransactions => 'All transactions';
+
+  @override
+  String get moneyAllTransactionsHint => 'Week and month history';
+
+  @override
+  String get moneyTodaySpending => 'Today\'s spending';
+
+  @override
+  String get moneyTodayNone => 'Nothing spent yet today.';
+
+  @override
+  String get moneyRemaining => 'Remaining this month';
+
+  @override
+  String get moneyOverBudget => 'Over budget this month';
+
+  @override
+  String get moneyRemainingLow => 'Getting low.';
+
+  @override
+  String get moneyRemainingCritical => 'Almost gone. Go easy this week.';
+
+  @override
+  String moneyRemainingOver(String amount) {
+    return 'You spent $amount more than you earned.';
+  }
+
+  @override
+  String get moneyRemainingNoIncome =>
+      'Log your income to see what\'s left this month.';
 
   @override
   String get moneyNoCategory => 'No spending recorded this month.';
 
   @override
-  String get moneyAdd => 'Add expense';
+  String get moneyAdd => 'Add';
+
+  @override
+  String get moneyDefaultView => 'Default transaction view';
+
+  @override
+  String get moneyDefaultViewHelp =>
+      'Choose the transaction view Money opens with.';
+
+  @override
+  String get moneyWeekHelp => 'Monday–Sunday';
+
+  @override
+  String get moneyMonthHelp => 'Calendar month';
+
+  @override
+  String get moneySampleTransactions => 'Sample transactions';
+
+  @override
+  String get moneyTransactions => 'Transactions';
+
+  @override
+  String get moneySpent => 'Spent';
+
+  @override
+  String get moneyHistoryCategory => 'By category';
+
+  @override
+  String get categoryDetailEmpty => 'Nothing in this category this month.';
+
+  @override
+  String get moneyPreviousPeriod => 'Previous period';
+
+  @override
+  String get moneyNextPeriod => 'Next period';
+
+  @override
+  String get moneyPeriodEmpty => 'No transactions in this period.';
+
+  @override
+  String get moneyMonthlyIncome => 'Monthly income';
 
   @override
   String get moneyNewTitle => 'New expense';
@@ -1200,6 +1647,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moneyDeleted => 'Expense deleted';
 
   @override
+  String get moneyEntryChanged =>
+      'This transaction has changed. Reopen it before trying again.';
+
+  @override
+  String get moneyDeleteFailed =>
+      'Couldn\'t delete the transaction. Please try again.';
+
+  @override
   String get dayToday => 'Today';
 
   @override
@@ -1215,7 +1670,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCourses => 'Courses';
 
   @override
-  String get settingsSectionData => 'Your data';
+  String get settingsSectionData => 'Tools & data';
 
   @override
   String get backupExport => 'Export backup';
@@ -1234,7 +1689,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupImportConfirmBody =>
-      'Restoring this backup will replace everything currently in Sela. This can\'t be undone.';
+      'Restoring this backup will replace your planning data and general settings. Your AI providers and keys stay on this device; enable AI yourself if needed. This can\'t be undone.';
 
   @override
   String get backupImportAction => 'Replace';
@@ -1430,6 +1885,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wishNoTime => 'No set time';
+
+  @override
+  String get wishPlanTitle => 'Plan It';
+
+  @override
+  String get wishPlanOptional => 'Optional';
+
+  @override
+  String get wishPlanSave => 'Save Plan';
 
   @override
   String wishPlanned(String date, String time) {
@@ -1683,7 +2147,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiKeyNeedsUrl =>
-      'Enter an address that starts with http:// or https://.';
+      'Use HTTPS. Local HTTP is available only in debug builds; keys sent to another device require HTTPS. Leave credentials, query parameters and fragments out of the address.';
 
   @override
   String get aiKeyNotSaved => 'The key couldn\'t be saved on this phone.';
@@ -1728,4 +2192,135 @@ class AppLocalizationsEn extends AppLocalizations {
   String aiNowUsedUp(String name) {
     return '$name is used up for now';
   }
+
+  @override
+  String get inputMic => 'Speak';
+
+  @override
+  String get inputMicStop => 'Stop listening';
+
+  @override
+  String get inputListening => 'Listening…';
+
+  @override
+  String get inputMicUnavailable =>
+      'Sela can\'t hear you. Allow the microphone for Sela in your phone settings.';
+
+  @override
+  String get aiVoiceLanguage => 'I listen for';
+
+  @override
+  String get aiVoiceLangPhone => 'Auto';
+
+  @override
+  String get aiVoiceLangId => 'Indonesian';
+
+  @override
+  String get aiVoiceLangEn => 'English';
+
+  @override
+  String get inputListeningTapStop => 'Listening… tap stop when done';
+
+  @override
+  String get inputVoiceRetry => 'Didn\'t catch that. Say it again?';
+
+  @override
+  String aiQuotaCredits(String count) {
+    return '$count credits left';
+  }
+
+  @override
+  String aiQuotaMinutes(int minutes) {
+    return '≈ $minutes min left';
+  }
+
+  @override
+  String aiQuotaResets(String date) {
+    return 'resets $date';
+  }
+
+  @override
+  String get aiQuotaEstimate =>
+      'An estimate from your remaining credits and what your last clip cost. Actual use can differ.';
+
+  @override
+  String get aiKeyNeedsModel =>
+      'Enter the transcription model for this address.';
+
+  @override
+  String get aiVoiceTestHint =>
+      'Say a short line, then tap stop. Test records up to 5 seconds and sends it to this engine using your quota. It does not save an item.';
+
+  @override
+  String get aiVoiceTestFailed =>
+      'Couldn\'t transcribe the clip. Check the engine, model and connection, then try again.';
+
+  @override
+  String get termsTitle => 'Terms & privacy';
+
+  @override
+  String get termsLocalTitle => 'Your plans stay on this phone';
+
+  @override
+  String get termsLocalBody =>
+      'Tasks, notes, timetable and money entries are stored on this device. Sela has no account or automatic sync. Exported backups contain unencrypted planning data, so keep them somewhere private. AI keys are stored separately in encrypted phone storage and are excluded from Sela backups. Restore keeps this device\'s AI providers and cannot switch AI on. Markdown previews hide images to prevent tracking and file access.';
+
+  @override
+  String get termsTextTitle => 'When you ask AI';
+
+  @override
+  String get termsTextBody =>
+      'The local parser reads your input first. If it is unsure and Ask AI is on, your line and context such as the date, currency, course names and unrecognized My Rules lines can be sent to the configured text AI. Your whole database is not sent. Test also sends a small request to the selected provider. Released versions require HTTPS. Local HTTP is available only during development and sends text and audio without encryption. Check the preview before saving.';
+
+  @override
+  String get termsVoiceTitle => 'When you use the microphone';
+
+  @override
+  String get termsVoiceBody =>
+      'The phone\'s speech service follows your phone\'s speech and language settings; it may use the internet. Offline recognition depends on your device and installed language packs. If you select a cloud voice engine, Sela records up to 30 seconds and sends the clip to that provider under your account. Voice Test sends a clip of up to 5 seconds. Temporary recordings are deleted after reading or cancellation. Closing a recorder or putting Sela in the background discards an unsent clip; a request already sent cannot be recalled. Voice fills the input and preview, without saving an item automatically. If cloud transcription fails, the next attempt uses phone speech and you need to say the line again.';
+
+  @override
+  String get termsUsageTitle => 'Your provider and usage';
+
+  @override
+  String get termsUsageBody =>
+      'Optional AI requests follow your provider\'s data practices, limits and pricing. Check those before adding a key or using a custom address. Sela\'s request and token counts reset when the app restarts. ElevenLabs credits come from your account; estimated minutes use the measured cost of a clip and can differ from actual use.';
+
+  @override
+  String get aiVoiceAutoHint => 'Auto follows your phone’s language.';
+
+  @override
+  String get aiVoiceIdHint => 'Sela listens for Indonesian.';
+
+  @override
+  String get aiVoiceEnHint => 'Sela listens for English.';
+
+  @override
+  String get wishStubBuy => 'BUY';
+
+  @override
+  String get wishStubTry => 'TRY';
+
+  @override
+  String get noteTicketHeading => 'A note to keep';
+
+  @override
+  String get noteTicketPersonal => 'Personal';
+
+  @override
+  String get settingsGotIt => 'Got it suggestions';
+
+  @override
+  String get settingsGotItHint => 'Show meal and rest suggestions on Today.';
+
+  @override
+  String get notifPermissionDenied =>
+      'Permission was not granted. Enable Sela notifications in your phone’s settings.';
+
+  @override
+  String get inputCancelHint =>
+      'Cancel only this occurrence. Other dates stay unchanged.';
+
+  @override
+  String get actionConfirm => 'Confirm';
 }

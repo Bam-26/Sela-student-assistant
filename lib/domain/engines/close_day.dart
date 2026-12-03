@@ -2,6 +2,7 @@ import '../entities/expense.dart';
 import '../entities/item.dart';
 import '../entities/time_types.dart';
 import 'class_occurrence.dart';
+import 'event_recurrence.dart';
 
 /// Tasks for the "Close the day" checklist (SPEC F10): tasks scheduled or
 /// due on [date], tasks finished that day, and unfinished overdue ones —
@@ -16,7 +17,8 @@ List<Item> closeDayTasks(List<Item> items, LocalDate date) {
   final tasks = [
     for (final i in items)
       if (i.type == ItemType.task &&
-          (on(i.startAt) ||
+          (i.sessions.any((s) => on(s.startAt)) ||
+              on(i.startAt) ||
               on(i.dueAt) ||
               (i.done && on(i.doneAt)) ||
               overdue(i)))
@@ -76,17 +78,25 @@ List<TomorrowRow> tomorrowRows({
   int minutesOf(DateTime t) => MinutesOfDay.fromDateTime(t);
   const noSetTime = 23 * 60 + 59;
 
+  // Repeating events expand to tomorrow's instance, as in the briefing
+  // and the calendar.
   final rows = <TomorrowRow>[
     for (final o in occurrences) TomorrowClass(o),
-    for (final i in items)
-      if (i.type == ItemType.event && on(i.startAt))
-        TomorrowEvent(i, minutesOf(i.startAt!)),
+    for (final original in items)
+      if (original.type == ItemType.event)
+        for (final i in eventInstances(original, tomorrow, tomorrow.addDays(1)))
+          if (on(i.startAt)) TomorrowEvent(i, minutesOf(i.startAt!)),
   ];
   for (final i in items) {
     if (i.type != ItemType.task || i.done) continue;
     final due = i.dueAt;
     final overdue = due != null && due.isBefore(now);
-    if (!on(i.startAt) && !on(due) && !overdue) continue;
+    if (!i.sessions.any((s) => on(s.startAt)) &&
+        !on(i.startAt) &&
+        !on(due) &&
+        !overdue) {
+      continue;
+    }
     final dueMinutes = on(due) && minutesOf(due!) != noSetTime
         ? minutesOf(due)
         : null;

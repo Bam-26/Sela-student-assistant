@@ -2,7 +2,7 @@ import '../../domain/parsing/parse_context.dart';
 import '../../domain/parsing/parse_result.dart';
 import '../../domain/services/ai_service.dart';
 
-/// Used while Firebase is not configured: never answers.
+/// Used when the user has no configured text AI provider.
 class DisabledAiService implements AiService {
   const DisabledAiService();
 

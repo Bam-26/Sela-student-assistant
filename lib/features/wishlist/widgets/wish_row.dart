@@ -3,23 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/theme/course_palette.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/stempel.dart';
 import '../../../domain/entities/item.dart';
-import '../../items/providers.dart';
+import '../../items/widgets/item_feedback.dart';
 import '../wish_actions.dart';
 import 'wish_editor_sheet.dart';
 
-/// One wish: a square kind tile in its color, title, meta line, then star, price and the action.
-/// Title and controls sit on separate lines so nothing squeezes the title
-/// at 360 dp and text scale 1.3. Swipe left deletes, tap edits.
+/// A compact wish ticket with its action alongside the title and optional details.
+/// Swipe left deletes, tap edits; purchase and planning use the existing actions.
 class WishRow extends ConsumerWidget {
   const WishRow({super.key, required this.item});
 
   final Item item;
-
-  static const _bubblegum = 6;
-  static const _mint = 3;
 
   String _meta(AppLocalizations l10n) {
     final minutes = item.estimateMinutes;
@@ -34,10 +30,7 @@ class WishRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final t = SelaTokens.of(context);
-    final text = Theme.of(context).textTheme;
     final meta = _meta(l10n);
-    final bought = item.boughtAt != null;
-    final color = CoursePalette.colors[item.isThing ? _bubblegum : _mint];
     return Dismissible(
       key: ValueKey('wish-${item.id}'),
       direction: DismissDirection.endToStart,
@@ -50,64 +43,78 @@ class WishRow extends ConsumerWidget {
         ),
         child: Icon(Icons.delete_outline, color: t.danger),
       ),
-      onDismissed: (_) => deleteWish(context, ref, item),
-      child: Card(
-        margin: const EdgeInsets.only(bottom: SelaSpacing.sm),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
+      confirmDismiss: (_) async {
+        if (await confirmWishDelete(context, item) && context.mounted) {
+          await deleteWish(context, ref, item);
+        }
+        return false;
+      },
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Ticket(
+          fill: t.surface,
+          stubColor: t.surfaceAlt,
+          stubWidth: 40,
+          minHeight: 68,
+          side: BorderSide(color: t.ink),
+          tearColor: t.line,
+          radius: 3,
+          stub: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                item.isThing
+                    ? Icons.shopping_bag_outlined
+                    : Icons.explore_outlined,
+                size: 16,
+                color: t.inkMuted,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                item.isThing ? l10n.wishStubBuy : l10n.wishStubTry,
+                style: SelaType.display(11, color: t.inkMuted),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+          bodyPadding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
           onTap: () => showWishEditor(context, item: item),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              SelaSpacing.md,
-              SelaSpacing.md,
-              SelaSpacing.xs,
-              SelaSpacing.xs,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(6),
-                    color: bought ? t.surfaceAlt : color,
-                  ),
-                  child: Icon(
-                    item.isThing
-                        ? Icons.shopping_bag_outlined
-                        : Icons.explore_outlined,
-                    size: 20,
-                    color: bought ? t.inkMuted : CoursePalette.onColor(color),
-                    semanticLabel: item.isThing
-                        ? l10n.wishKindThing
-                        : l10n.wishKindActivity,
-                  ),
-                ),
-                const SizedBox(width: SelaSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(right: SelaSpacing.sm),
-                        child: Text(item.title, style: text.titleSmall),
-                      ),
-                      if (meta.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            top: 2,
-                            right: SelaSpacing.sm,
-                          ),
-                          child: Text(meta, style: text.bodySmall),
+          body: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(item.title, style: SelaType.display(22, color: t.ink)),
+                    if (item.isThing &&
+                        item.priceMinor != null &&
+                        item.priceCurrency != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        Fmt.money(
+                          context,
+                          item.priceMinor!,
+                          item.priceCurrency!,
                         ),
-                      if (item.link != null) _linkButton(context, l10n),
-                      _controls(context, ref, l10n, bought),
+                        key: ValueKey('wishPrice-${item.id}'),
+                        style: SelaType.mono(11, color: t.ink),
+                      ),
                     ],
-                  ),
+                    if (meta.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        meta,
+                        style: TextStyle(color: t.inkMuted, fontSize: 12),
+                      ),
+                    ],
+                    if (item.link != null) _linkButton(context, l10n),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 8),
+              _controls(context, ref, l10n),
+            ],
           ),
         ),
       ),
@@ -136,63 +143,32 @@ class WishRow extends ConsumerWidget {
     );
   }
 
-  Widget _controls(
-    BuildContext context,
-    WidgetRef ref,
-    AppLocalizations l10n,
-    bool bought,
-  ) {
+  Widget _controls(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
     final t = SelaTokens.of(context);
-    final actions = ref.read(itemActionsProvider);
-    final price = item.priceMinor;
-    final currency = item.priceCurrency;
-    final actionStyle = TextButton.styleFrom(
-      minimumSize: const Size(48, 48),
-      tapTargetSize: MaterialTapTargetSize.padded,
-    );
-    return Row(
-      children: [
-        if (!bought)
-          IconButton(
-            key: ValueKey('wishStar-${item.id}'),
-            tooltip: item.starred ? l10n.wishUnstar : l10n.wishStar,
-            onPressed: () => actions.toggleStar(item),
-            icon: Icon(
-              item.starred ? Icons.star : Icons.star_border,
-              color: item.starred ? t.sunny : t.inkMuted,
-            ),
-          ),
-        const Spacer(),
-        if (item.isThing && price != null && currency != null)
-          Flexible(
-            flex: 4,
-            child: Text(
-              Fmt.money(context, price, currency),
-              key: ValueKey('wishPrice-${item.id}'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: SelaType.mono(15, color: t.ink, weight: FontWeight.w500),
-            ),
-          ),
-        if (bought)
-          TextButton(
-            key: ValueKey('wishUnbuy-${item.id}'),
-            style: actionStyle,
-            onPressed: () => actions.setBought(item, bought: false),
-            child: Text(l10n.wishNotBought),
-          )
-        else
-          TextButton(
-            key: ValueKey('wishAction-${item.id}'),
-            style: actionStyle,
-            onPressed: () => item.isThing
-                ? runBought(context, ref, item)
-                : runPlan(context, ref, item),
-            child: Text(
-              item.isThing ? l10n.wishBoughtAction : l10n.wishPlanAction,
-            ),
-          ),
-      ],
+    return Transform.rotate(
+      angle: -.035,
+      child: OutlinedButton(
+        key: ValueKey('wishAction-${item.id}'),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: t.ink,
+          side: BorderSide(color: t.ink),
+          minimumSize: const Size(94, 44),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3)),
+        ),
+        onPressed: () => item.isThing
+            ? runBought(context, ref, item)
+            : runPlan(context, ref, item),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(item.isThing ? l10n.wishBoughtAction : l10n.wishPlanAction),
+            const SizedBox(width: 6),
+            Icon(item.isThing ? Icons.check : Icons.north_east, size: 14),
+          ],
+        ),
+      ),
     );
   }
 }

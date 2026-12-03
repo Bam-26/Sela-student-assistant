@@ -12,8 +12,10 @@ import '../../../domain/entities/item.dart';
 import '../../../domain/parsing/wish_link.dart';
 import '../../input/widgets/chip_editors.dart';
 import '../../items/providers.dart';
-import '../../items/widgets/item_editor_sheet.dart' show estimateChoices;
+import '../../items/widgets/item_feedback.dart';
 import '../wish_actions.dart';
+
+const activityDurationChoices = <int?>[null, 15, 30, 60, 90, 120, 180];
 
 /// Opens the add/edit wish sheet. [item] edits it; [prefill] presets a new
 /// wish (from the input bar's preview). Returns the saved item.
@@ -140,6 +142,19 @@ class _WishEditorState extends ConsumerState<WishEditorSheet> {
     return EditorSheet(
       title: widget.item == null ? l10n.wishNewTitle : l10n.wishEditTitle,
       onSave: _save,
+      leadingAction: widget.item == null
+          ? null
+          : DeleteStampButton(
+              onPressed: () async {
+                final navigator = Navigator.of(context);
+                final deleted = await deleteItemWithUndo(
+                  context,
+                  ref,
+                  widget.item!,
+                );
+                if (deleted && navigator.mounted) navigator.pop();
+              },
+            ),
       children: [
         SegmentedButton<WishKind>(
           key: const ValueKey('wishKind'),
@@ -212,7 +227,7 @@ class _WishEditorState extends ConsumerState<WishEditorSheet> {
             spacing: SelaSpacing.sm,
             runSpacing: SelaSpacing.sm,
             children: [
-              for (final m in estimateChoices)
+              for (final m in activityDurationChoices)
                 ChoiceChip(
                   key: ValueKey('estimate-$m'),
                   label: Text(

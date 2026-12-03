@@ -6,6 +6,7 @@ import 'package:sela/domain/entities/app_settings.dart';
 import 'package:sela/domain/entities/class_exception.dart';
 import 'package:sela/domain/entities/item.dart';
 import 'package:sela/domain/entities/planned_notification.dart';
+import 'package:sela/domain/entities/task_repeat.dart';
 import 'package:sela/domain/entities/time_types.dart';
 
 import 'fixture_schedule.dart';
@@ -45,6 +46,38 @@ Iterable<PlannedNotification> _on(
 );
 
 void main() {
+  test('master notification switch suppresses all reminders', () {
+    final now = DateTime(2026, 10, 19, 6);
+    expect(_plan(now), isNotEmpty);
+    expect(
+      _plan(now, settings: _settings.copyWith(notificationsEnabled: false)),
+      isEmpty,
+    );
+  });
+  test('recurring events have distinct reminders and daily briefing facts', () {
+    final start = DateTime(2026, 10, 19, 14);
+    final item = Item(
+      id: 'repeat-event',
+      type: ItemType.event,
+      title: 'Daily standup',
+      startAt: start,
+      endAt: start.add(const Duration(hours: 1)),
+      createdAt: start,
+      updatedAt: start,
+      repeat: const TaskRepeat(
+        kind: RepeatKind.daily,
+        anchor: LocalDate(2026, 10, 19),
+        until: LocalDate(2026, 10, 21),
+      ),
+    );
+    final plan = _plan(DateTime(2026, 10, 19, 6), items: [item]);
+    final reminders = plan
+        .where((n) => n.channel == NotificationChannel.tasks)
+        .toList();
+    expect(reminders, hasLength(3));
+    expect(reminders.map((n) => n.id).toSet(), hasLength(3));
+    expect(reminders.last.at, DateTime(2026, 10, 21, 13, 45));
+  });
   // Monday of week 7 (19 Oct 2026), 06:00: SWE403 08:00–10:00 today.
   final mon = FixtureSchedule.day(7, 1);
   final early = mon.toDateTime(6 * 60);

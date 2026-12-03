@@ -112,7 +112,7 @@ void main() {
     });
 
     test('everyday spending has a category', () {
-      expect(parser.parse('ngopi 12').category, ExpenseCategory.food);
+      expect(parser.parse('ngopi 12').category, ExpenseCategory.drink);
       expect(parser.parse('kuota 30').category, ExpenseCategory.bills);
     });
   });

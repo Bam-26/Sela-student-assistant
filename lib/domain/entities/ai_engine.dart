@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'ai_endpoint.dart';
+
 /// Who reads lines Sela's own parser is unsure about (with the user's key).
 enum TextAiProvider { gemini, openai, claude, openRouter, custom }
 
@@ -80,10 +82,17 @@ EngineStatus engineStatusOf({
   required bool custom,
   required bool hasKey,
   required String? baseUrl,
+  bool allowLocalHttp = allowDevelopmentAiHttp,
 }) {
   if (!chosen) return EngineStatus.off;
   if (custom) {
-    return (baseUrl ?? '').trim().isEmpty
+    final uri = Uri.tryParse((baseUrl ?? '').trim());
+    return uri == null ||
+            !validAiEndpoint(
+              uri,
+              hasKey: hasKey,
+              allowLocalHttp: allowLocalHttp,
+            )
         ? EngineStatus.needsKey
         : EngineStatus.ready;
   }

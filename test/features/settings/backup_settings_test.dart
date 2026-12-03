@@ -27,7 +27,7 @@ Future<FakeData> _data() async {
 }
 
 Future<void> _openSettingsAt(WidgetTester tester, String key) async {
-  await tester.tap(find.text('More'));
+  await openTodayMenu(tester);
   await _settle(tester);
   await tester.tap(find.text('Settings'));
   await _settle(tester);

@@ -8,6 +8,7 @@ import 'date_parser.dart';
 import 'money_parser.dart';
 import 'parse_context.dart';
 import 'parse_result.dart';
+import 'repeat_parser.dart';
 import 'text_scan.dart';
 import 'time_parser.dart';
 import 'venue_parser.dart';
@@ -45,10 +46,9 @@ class LocalParser {
     if (text.isEmpty) return const ParseResult(type: ParseType.task, title: '');
     final now = clock.now();
     final today = LocalDate.fromDateTime(now);
-    final scan = TextScan(text);
-
-    final note = _notePrefix(scan);
+    final note = _notePrefix(TextScan(text));
     if (note != null) return note;
+    var scan = TextScan.spoken(text);
 
     final tags = _tags(scan);
     if (_cue(scan, thingWishWords, remove: true)) {
@@ -56,6 +56,24 @@ class LocalParser {
     }
     final tryCue = _cue(scan, tryWishWords, remove: true);
     final intent = !tryCue && _dropIntent(scan);
+    // A comma before an instruction explicitly ends the title. Keep the
+    // original offsets so date/time highlights still refer to the input.
+    final separator = !tryCue
+        ? rx(
+            r',\s*(?=(?:deadline|due|tenggat|jam|pukul|at|diundur|undur|dipindah|pindah|reschedule|postpone)\b)',
+          ).firstMatch(text)
+        : null;
+    TextScan? titleScan;
+    if (separator != null &&
+        text.substring(0, separator.start).trim().isNotEmpty) {
+      titleScan = TextScan(text.substring(0, separator.start));
+      _tags(titleScan);
+      _dropIntent(titleScan);
+      scan = TextScan.spoken(
+        '${' ' * separator.end}${text.substring(separator.end)}',
+      );
+      _tags(scan);
+    }
     // Claimed first so a URL's digits are never read as money or a time; it
     // only leaves the title if this turns out to be a wish.
     final wishLink = tryCue || rx('$wb(${alt(somedayWords)})$we').hasMatch(text)
@@ -67,15 +85,45 @@ class LocalParser {
         ? null
         : parseExplicitMoney(scan, settings.currency);
     final explicitMoney = money != null;
+    final deadlineDates = alt([
+      ...weekdayNames.values.expand((names) => names),
+      ...monthNames.values.expand((names) => names),
+    ]);
+    final deadline = scan.firstFree(
+      rx(
+        '\\b(?:deadline|due|tenggat)\\b\\s*[:=]?\\s*'
+        '(?=(?:jam|pukul|pkl|at|by|before|besok|tomorrow|today|tonight|hari|tanggal|tgl|lusa|next|this|$deadlineDates)\\b|\\d)',
+      ),
+    );
+    if (deadline != null) {
+      scan.claim(deadline.start, deadline.end, SpanKind.type);
+    }
+    var repeat = money == null && !tryCue ? parseRepeat(scan, today) : null;
     final duration = parseDuration(scan);
     final until = parseUntil(scan);
     final startTime = parseTime(scan);
-    final date = parseDate(scan, today);
+    final explicitDate = parseDate(scan, today);
+    if (repeat != null && explicitDate != null) {
+      repeat = repeat.reanchor(explicitDate);
+    }
+    var first = explicitDate ?? today;
+    if (repeat != null &&
+        explicitDate == null &&
+        startTime != null &&
+        startTime.start < MinutesOfDay.fromDateTime(now)) {
+      first = today.addDays(1);
+    }
+    final date = repeat?.onOrAfter(first) ?? explicitDate;
 
     final cancel = _cue(scan, cancelWords);
     final extra = _cue(scan, extraWords);
-    final classCue = _cue(scan, classWords);
-    final taskCue = _cue(scan, taskWords);
+    final classCue =
+        _cue(scan, classWords) ||
+        (titleScan != null && _cue(titleScan, classWords));
+    final taskCue =
+        deadline != null ||
+        _cue(scan, taskWords) ||
+        (titleScan != null && _cue(titleScan, taskWords));
     final hasClassCue = cancel || extra || classCue;
     final income =
         !tryCue &&
@@ -118,17 +166,26 @@ class LocalParser {
     }
     if (until != null) dropPeriodWord(scan);
 
-    final course = matchCourse(scan, courses);
+    final course =
+        matchCourse(scan, courses, oneWord: hasClassCue) ??
+        (titleScan == null
+            ? null
+            : matchCourse(titleScan, courses, oneWord: hasClassCue));
     final venue = parseVenue(scan);
     final someday = _cue(scan, somedayWords, remove: true);
-    final title = scan.remainder(edgeFillers: titleFillers);
+    final title = (titleScan ?? scan).remainder(edgeFillers: titleFillers);
 
     ParseResult result(ParseType type, double confidence) => ParseResult(
       type: type,
       title: title,
       tags: tags,
-      confidence: confidence,
-      matchedSpans: scan.sortedSpans(),
+      confidence: repeat != null ? 0.8 : confidence,
+      repeat: type == ParseType.task || type == ParseType.event ? repeat : null,
+      repeatIssue:
+          (type == ParseType.task || type == ParseType.event) &&
+          (scan.invalidRepeatEnd ||
+              rx(r'\b(?:tiap|setiap|every)\b').hasMatch(title)),
+      matchedSpans: [...?titleScan?.sortedSpans(), ...scan.sortedSpans()],
       venue: venue,
       courseId: course?.id,
     );
@@ -143,7 +200,7 @@ class LocalParser {
 
     int? endFor(TimeRange t) {
       final end = t.end ?? (duration == null ? null : t.start + duration);
-      return end?.clamp(0, MinutesOfDay.perDay);
+      return end;
     }
 
     if (income) {
@@ -165,11 +222,16 @@ class LocalParser {
         date: date,
       );
     }
-    if (cancel && course != null) {
+    if (cancel && (course != null || classCue)) {
+      // The typed time picks which of the day's sessions is cancelled.
       return result(
         ParseType.classCancel,
         date == null ? 0.8 : 0.9,
-      ).copyWith(title: course.title, date: date);
+      ).copyWith(
+        title: course?.title ?? title,
+        date: date,
+        start: time?.start,
+      );
     }
     if (extra && (classCue || course != null)) {
       final day = dayFor(time) ?? date;
@@ -189,8 +251,8 @@ class LocalParser {
       return result(ParseType.task, day == null ? 0.75 : 0.85).copyWith(
         title: title.isEmpty ? text : title,
         date: day,
+        start: time?.start,
         dueAt: day?.toDateTime(time?.start ?? MinutesOfDay.of(23, 59)),
-        estimateMinutes: duration,
       );
     }
     if ((someday || tryCue) && date == null && time == null && until == null) {
@@ -225,7 +287,6 @@ class LocalParser {
         title: title.isEmpty ? text : title,
         date: date,
         dueAt: date.toDateTime(MinutesOfDay.of(23, 59)),
-        estimateMinutes: duration,
       );
     }
     // Sela didn't get it: a plain task named after the whole text.
@@ -234,7 +295,7 @@ class LocalParser {
       ParseType.task,
       // "mau makan" clearly is something to do, it just has no details yet.
       intent ? 0.7 : (hints ? 0.5 : 0.4),
-    ).copyWith(title: title.isEmpty ? text : title, estimateMinutes: duration);
+    ).copyWith(title: title.isEmpty ? text : title);
   }
 
   /// Drops a leading "mau", "harus", "need to"… from the title.
@@ -305,10 +366,22 @@ class LocalParser {
     );
   }
 
+  static final _notePrefixPattern = rx(
+    '^(?:(?:${alt(notePrefixes)})\\s*[:\\-]|catat(?:an)?$we)\\s*',
+  );
+
+  /// Text that is explicitly a note (`note: …`, `catat …`) or a wishlist
+  /// entry: its words ("ubah", "batal", "kerjakan") are content, never
+  /// commands on existing items.
+  static bool isNoteOrWishEntry(String text) {
+    final trimmed = text.trimLeft();
+    return _notePrefixPattern.hasMatch(trimmed) ||
+        rx('^wishlist$we').hasMatch(trimmed);
+  }
+
   /// `ide: …`, `idea: …`, `note: …`, `catat …` → a note with the rest.
   ParseResult? _notePrefix(TextScan scan) {
-    final m = rx('^(?:(?:${alt(notePrefixes)})\\s*[:\\-]|catat(?:an)?$we)\\s*')
-        .firstMatch(scan.text);
+    final m = _notePrefixPattern.firstMatch(scan.text);
     if (m == null) return null;
     final body = scan.text.substring(m.end).trim();
     if (body.isEmpty) return null;

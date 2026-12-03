@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/widgets/sela_time_picker.dart';
 import '../../../domain/entities/course.dart';
 import '../../../domain/entities/expense.dart';
-import '../../../domain/entities/time_types.dart';
 import '../../../domain/parsing/money_parser.dart';
 import '../../../domain/parsing/parse_outcome.dart';
 import '../../../domain/parsing/parse_result.dart';
+import 'course_picker_sheet.dart';
 
 // Labels and small pickers used by the smart-input preview card.
 
@@ -34,9 +35,11 @@ IconData parseTypeIcon(ParseType type) => switch (type) {
 
 String categoryLabel(AppLocalizations l10n, ExpenseCategory c) => switch (c) {
   ExpenseCategory.food => l10n.categoryFood,
+  ExpenseCategory.drink => l10n.categoryDrink,
   ExpenseCategory.transport => l10n.categoryTransport,
   ExpenseCategory.shopping => l10n.categoryShopping,
   ExpenseCategory.bills => l10n.categoryBills,
+  ExpenseCategory.entertainment => l10n.categoryEntertainment,
   ExpenseCategory.other => l10n.categoryOther,
 };
 
@@ -47,6 +50,20 @@ String problemText(AppLocalizations l10n, ParseProblem p) => switch (p) {
   ParseProblem.needsIncomeAmount => l10n.problemNeedsIncomeAmount,
   ParseProblem.needsCourse => l10n.problemNeedsCourse,
   ParseProblem.noClass => l10n.problemNoClass,
+  ParseProblem.invalidRepeat => l10n.repeatInvalid,
+  ParseProblem.needsChangeTarget => l10n.problemChangeTarget,
+  ParseProblem.needsTaskTimePurpose =>
+    l10n.localeName.startsWith('id')
+        ? 'Mau mengubah deadline atau sesi pengerjaan? Tulis "deadline" atau buka sesi di Edit.'
+        : 'Change the deadline or a work session? Say "deadline", or open the session in Edit.',
+  ParseProblem.workConflict =>
+    l10n.localeName.startsWith('id')
+        ? 'Sesi ini bentrok. Pilih Edit untuk meninjau tanggal dan jam.'
+        : 'This session overlaps another schedule. Choose Edit to review its date and time.',
+  ParseProblem.workAfterDeadline =>
+    l10n.localeName.startsWith('id')
+        ? 'Sesi ini berakhir setelah deadline. Pilih Edit untuk meninjaunya.'
+        : 'This session ends after the deadline. Choose Edit to review it.',
 };
 
 /// Minor units as editable text (`12.50`, `15000`).
@@ -110,32 +127,7 @@ Future<String?> pickCourse(
   BuildContext context,
   List<Course> courses,
   String? currentId,
-) {
-  final l10n = AppLocalizations.of(context);
-  return showDialog<String>(
-    context: context,
-    builder: (context) => SimpleDialog(
-      title: Text(l10n.chipPickCourse),
-      children: [
-        for (final c in courses)
-          SimpleDialogOption(
-            key: ValueKey('pickCourse-${c.id}'),
-            onPressed: () => Navigator.pop(context, c.id),
-            child: Text(
-              '${c.code} · ${c.title}',
-              style: c.id == currentId
-                  ? const TextStyle(fontWeight: FontWeight.w700)
-                  : null,
-            ),
-          ),
-        SimpleDialogOption(
-          onPressed: () => Navigator.pop(context, ''),
-          child: Text(l10n.chipNoCourse),
-        ),
-      ],
-    ),
-  );
-}
+) => showCoursePickerSheet(context, courses, currentId);
 
 /// A one-field text dialog. Returns the text (null = cancelled).
 Future<String?> askText(
@@ -207,28 +199,13 @@ Future<({int start, int? end})?> pickTimes(
   int? start,
   int? end,
 }) async {
-  Widget builder(BuildContext context, Widget? child) => MediaQuery(
-    data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-    child: child!,
-  );
-  TimeOfDay tod(int m) => TimeOfDay(hour: (m ~/ 60) % 24, minute: m % 60);
-  final s = await showTimePicker(
+  final picked = await showSelaTimePicker(
     context: context,
-    initialTime: tod(start ?? 9 * 60),
-    builder: builder,
+    initialMinutes: start ?? 9 * 60,
+    range: true,
+    initialEnd: end,
   );
-  if (s == null || !context.mounted) return null;
-  final startMinutes = s.hour * 60 + s.minute;
-  final e = await showTimePicker(
-    context: context,
-    initialTime: tod(
-      end ?? (startMinutes + 60).clamp(0, MinutesOfDay.perDay - 1),
-    ),
-    builder: builder,
-  );
-  final endMinutes = e == null ? null : e.hour * 60 + e.minute;
-  return (
-    start: startMinutes,
-    end: endMinutes != null && endMinutes > startMinutes ? endMinutes : null,
-  );
+  return picked?.start == null
+      ? null
+      : (start: picked!.start!, end: picked.end);
 }

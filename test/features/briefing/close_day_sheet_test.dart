@@ -152,7 +152,7 @@ void main() {
     await settle(tester);
     final expenses = await data.expenses.getAll();
     expect(expenses.single.amountMinor, 850);
-    expect(expenses.single.category, ExpenseCategory.food);
+    expect(expenses.single.category, ExpenseCategory.drink);
     expect(expenses.single.note, 'kopi');
     expect(textOf(tester, 'closeDaySpendTotal'), 'RM8.50');
     expect(
@@ -277,7 +277,7 @@ void main() {
       notifications: notifications,
     );
     await settle(tester);
-    await tester.tap(find.text('More'));
+    await openTodayMenu(tester);
     await settle(tester);
 
     notifications.tap(NotificationPayload.today);

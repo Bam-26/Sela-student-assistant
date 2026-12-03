@@ -3,6 +3,8 @@
 Rangkuman semua yang Gartt minta dan putuskan untuk app **Sela**, plus status terakhirnya.
 Dipakai sebagai pegangan sebelum lanjut ke tahap berikutnya.
 
+Keputusan terkini 2026-12-01 — Sela dibagikan sebagai APK melalui website pemilik. Data disimpan lokal. AI opsional memakai provider dan API key pengguna. Firebase telah dihapus dari aplikasi. Sinkronisasi antarperangkat tercatat sebagai future enhancement di `docs/IMPROVEMENTS.md`.
+
 ---
 
 ## 1. Latar belakang & masalah
@@ -48,11 +50,11 @@ Dipakai sebagai pegangan sebelum lanjut ke tahap berikutnya.
 | **Target pengguna** | Untuk **mahasiswa secara umum** (bukan hanya Gartt). Import XMUM adalah bonus. |
 | **Platform** | **Flutter** (app mobile). |
 | **Stack** | Sudah menguasai Firebase, Flutter, React. Belum pernah Supabase & Next.js (kandidat untuk versi berikutnya). |
-| **AI** | Pakai **Gemini**. Catatan: langganan Gemini Pro 12 bulan itu untuk app chat, **bukan** kuota API. Disepakati lewat **Firebase AI Logic** (Gemini Developer API, free tier) + **parser lokal** sebagai jalur utama. AI hanya dipanggil kalau parser lokal ragu. |
+| **AI** | Provider teks/suara opsional dengan API key milik pengguna, termasuk Gemini melalui API langsung. Parser lokal dipakai lebih dahulu. |
 | **Sinkron antar device** | **Belum perlu** (scope jadi besar). Versi 1 local-first, tanpa login. |
 | **Google Calendar sync** | Tidak. |
 | **Hermes / asisten di Telegram** | Ditaruh di **versi berikutnya**. |
-| **Firebase setup** | Kode disiapkan dulu dengan placeholder, setup Firebase + Gemini dikerjakan **belakangan**. |
+| **Sinkronisasi antarperangkat** | Future enhancement. Pilihan backend seperti Firebase akan dievaluasi ketika fitur ini dirancang. |
 | **Target waktu** | **Seminggu.** |
 
 ## 5. Cara membangun yang diminta
@@ -96,5 +98,5 @@ Dipakai sebagai pegangan sebelum lanjut ke tahap berikutnya.
 1. Cek ulang di laptop: `flutter analyze` dan `flutter test`.
 2. **Jalankan app di HP/emulator** (perlu Android Studio + `flutter doctor --android-licenses`, lalu `flutter run`). Sejauh ini belum ada yang mencoba app-nya secara langsung.
 3. **Review kode** dengan mengirim zip `lib`, `test`, `docs`, `pubspec.yaml`.
-4. **Setup Firebase + Gemini** mengikuti `docs/FIREBASE_SETUP.md`.
+4. **Uji provider AI** dari Settings → AI & Voice menggunakan key pengguna.
 5. Versi berikutnya (di luar v1): login + sync (Supabase), asisten via Telegram/WhatsApp ala Hermes, widget home screen.

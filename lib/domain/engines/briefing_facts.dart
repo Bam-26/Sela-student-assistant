@@ -1,6 +1,8 @@
 import '../entities/expense.dart';
 import '../entities/item.dart';
 import '../entities/time_types.dart';
+import '../entities/work_session.dart';
+import 'event_recurrence.dart';
 import 'recurrence_engine.dart';
 
 /// How one class differs from the regular timetable on a day.
@@ -39,6 +41,14 @@ class Deadline {
   final LocalDate date;
 }
 
+/// An unfinished work session of an unfinished task.
+class PlannedWork {
+  const PlannedWork(this.item, this.session);
+
+  final Item item;
+  final WorkSession session;
+}
+
 /// Everything a briefing says about one day.
 class DayFacts {
   const DayFacts({
@@ -48,6 +58,7 @@ class DayFacts {
     required this.events,
     required this.deadlines,
     required this.spentMinor,
+    this.work = const [],
   });
 
   final LocalDate date;
@@ -65,9 +76,16 @@ class DayFacts {
   /// Expenses logged on [date] in the main currency (minor units).
   final int spentMinor;
 
+  /// Unfinished work sessions starting on [date], by start time.
+  final List<PlannedWork> work;
+
   /// Nothing scheduled, changed or due.
   bool get isFree =>
-      classCount == 0 && changes.isEmpty && events.isEmpty && deadlines.isEmpty;
+      classCount == 0 &&
+      changes.isEmpty &&
+      events.isEmpty &&
+      deadlines.isEmpty &&
+      work.isEmpty;
 }
 
 /// How many days ahead (after the day itself) deadlines are mentioned.
@@ -88,11 +106,12 @@ DayFacts collectDayFacts({
   bool within(DateTime t, DateTime to) => !t.isBefore(start) && t.isBefore(to);
 
   final events = [
-    for (final i in items)
-      if (i.type == ItemType.event &&
-          i.startAt != null &&
-          within(i.startAt!, dayEnd))
-        i,
+    for (final original in items)
+      for (final i in eventInstances(original, date, date.addDays(1)))
+        if (i.type == ItemType.event &&
+            i.startAt != null &&
+            within(i.startAt!, dayEnd))
+          i,
   ]..sort((a, b) => a.startAt!.compareTo(b.startAt!));
 
   final due = [
@@ -103,6 +122,13 @@ DayFacts collectDayFacts({
           within(i.dueAt!, deadlineEnd))
         i,
   ]..sort((a, b) => a.dueAt!.compareTo(b.dueAt!));
+
+  final work = [
+    for (final i in items)
+      if (i.type == ItemType.task && !i.done)
+        for (final s in i.sessions)
+          if (!s.done && within(s.startAt, dayEnd)) PlannedWork(i, s),
+  ]..sort((a, b) => a.session.startAt.compareTo(b.session.startAt));
 
   var spent = 0;
   for (final e in expenses) {
@@ -122,6 +148,7 @@ DayFacts collectDayFacts({
       for (final i in due) Deadline(i, LocalDate.fromDateTime(i.dueAt!)),
     ],
     spentMinor: spent,
+    work: work,
   );
 }
 

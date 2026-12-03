@@ -7,6 +7,7 @@ import '../../../core/providers.dart';
 import '../../../core/router.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/sela_mascot.dart';
+import '../../../core/widgets/sela_snack_bar.dart';
 import '../../../domain/entities/app_settings.dart';
 import '../../../domain/entities/semester.dart';
 import '../../../domain/entities/time_types.dart';
@@ -15,14 +16,13 @@ import '../../briefing/providers.dart';
 import '../../schedule/widgets/import_flow.dart';
 import '../../settings/widgets/data_settings.dart';
 import '../widgets/about_you_step.dart';
+import '../widgets/daily_setup_step.dart';
 import '../widgets/intro_step.dart';
-import '../widgets/last_touches_step.dart';
 import '../widgets/onboarding_step.dart';
 import '../widgets/semester_step.dart';
 import '../widgets/timetable_step.dart';
 
-/// First-launch setup (SPEC F1) in 4 steps: what Sela does, about you, your
-/// semester + timetable, last touches. Values are kept in a draft and saved
+/// First-launch setup in five steps. Values are kept in a draft and saved
 /// on finish (the semester and an import are saved as soon as the timetable
 /// is imported, since classes need their semester).
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -47,7 +47,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   void initState() {
     super.initState();
-    _settings = ref.read(settingsProvider).value ?? const AppSettings();
+    _settings = (ref.read(settingsProvider).value ?? const AppSettings())
+        .copyWith(notificationsEnabled: false);
     _name.text = _settings.name;
     final today = LocalDate.fromDateTime(ref.read(clockProvider).now());
     _semester = Semester(
@@ -124,8 +125,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             .read(settingsProvider.notifier)
             .save(restored.copyWith(onboardingDone: true));
       }
-      await container.read(notificationSchedulerProvider).requestPermission();
       container.invalidate(notificationPermissionProvider);
+      await container.read(reminderSyncProvider.notifier).replanNow();
       router.go(AppRoutes.today);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -133,20 +134,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Future<void> _finish() async {
+    final container = ProviderScope.containerOf(context, listen: false);
     final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
     final router = GoRouter.of(context);
+    final settings = _settings.copyWith(
+      name: _name.text.trim(),
+      onboardingDone: true,
+    );
     await ref
         .read(scheduleRepositoryProvider)
         .saveSemester(_semesterToSave(l10n));
-    await ref
-        .read(settingsProvider.notifier)
-        .save(
-          _settings.copyWith(name: _name.text.trim(), onboardingDone: true),
-        );
-    // Android 13+ asks for the notification permission here (SPEC F9).
-    await ref.read(notificationSchedulerProvider).requestPermission();
-    ref.invalidate(notificationPermissionProvider);
+    await container.read(settingsProvider.notifier).save(settings);
+    container.invalidate(notificationPermissionProvider);
+    await container.read(reminderSyncProvider.notifier).replanNow();
     router.go(_manual ? AppRoutes.timetable : AppRoutes.today);
   }
 
@@ -159,6 +160,37 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _setSettings(AppSettings value) => setState(() => _settings = value);
+
+  Future<void> _setNotifications(bool enabled) async {
+    if (_busy) return;
+    if (!enabled) {
+      _setSettings(_settings.copyWith(notificationsEnabled: false));
+      return;
+    }
+    final scheduler = ref.read(notificationSchedulerProvider);
+    setState(() => _busy = true);
+    var allowed = false;
+    try {
+      allowed =
+          await scheduler.isPermissionGranted() ||
+          await scheduler.requestPermission();
+    } on Object {
+      // Keep notifications off if the platform permission check fails.
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _settings = _settings.copyWith(notificationsEnabled: allowed);
+    });
+    ref.invalidate(notificationPermissionProvider);
+    if (!allowed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        selaSnackBar(
+          content: Text(AppLocalizations.of(context).notifPermissionDenied),
+        ),
+      );
+    }
+  }
 
   String? _importSummary(AppLocalizations l10n) {
     final plan = _imported;
@@ -314,6 +346,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         onManualChanged: (manual) => setState(() => _manual = manual),
       ),
     ),
-    LastTouchesStep(mood: mood, settings: _settings, onChanged: _setSettings),
+    DailySetupStep(
+      mood: mood,
+      settings: _settings,
+      onChanged: _setSettings,
+      onNotificationsChanged: _busy ? null : _setNotifications,
+    ),
   ];
 }

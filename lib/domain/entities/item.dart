@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 
 import 'json_helpers.dart';
+import 'task_repeat.dart';
+import 'work_session.dart';
 
 /// What kind of thing the user captured. Expenses have their own entity.
 enum ItemType { task, event, note, someday }
@@ -13,8 +15,9 @@ enum ItemSource { manual, parser, ai, import }
 
 /// A task, event, note or someday idea.
 ///
-/// - task: may have [dueAt], [estimateMinutes] and a scheduled time
-///   ([startAt]/[endAt]) set by the user or by a suggestion (MOVE).
+/// - task: optional [dueAt] deadline and independent [workSessions]. Legacy [estimateMinutes]
+///   values are retained for backup compatibility and ignored for task placement.
+///   Old [startAt]/[endAt] intervals remain readable through [sessions].
 /// - event: fixed [startAt]/[endAt], optional [location].
 /// - note: markdown [body], tags.
 /// - someday: an undated wish: a [WishKind.thing] to buy ([priceMinor],
@@ -45,6 +48,9 @@ class Item extends Equatable {
     this.link,
     this.starred = false,
     this.boughtAt,
+    this.repeat,
+    this.seriesId,
+    this.workSessions = const [],
   });
 
   factory Item.fromJson(Map<String, Object?> json) => Item(
@@ -74,6 +80,14 @@ class Item extends Equatable {
     link: json['link'] as String?,
     starred: json['starred'] as bool? ?? false,
     boughtAt: JsonX.readInstant(json['boughtAt']),
+    repeat: json['repeat'] == null
+        ? null
+        : TaskRepeat.fromJson(json['repeat'] as Map<String, Object?>),
+    seriesId: json['seriesId'] as String?,
+    workSessions: [
+      for (final raw in json['workSessions'] as List? ?? const [])
+        WorkSession.fromJson(Map<String, Object?>.from(raw as Map)),
+    ],
   );
 
   /// Backups from before the wishlist have no kind: someday ideas were
@@ -109,9 +123,35 @@ class Item extends Equatable {
   final String? link;
   final bool starred;
   final DateTime? boughtAt;
+  final TaskRepeat? repeat;
+
+  /// Completed occurrences refer to their live series; they have no rule.
+  final String? seriesId;
+  final List<WorkSession> workSessions;
+
+  /// Legacy schedules remain readable until the next save, including old backups.
+  List<WorkSession> get sessions => type != ItemType.task
+      ? const []
+      : [
+          ...workSessions,
+          if (startAt != null && !workSessions.any((s) => s.id == 'legacy-$id'))
+            WorkSession(
+              id: 'legacy-$id',
+              startAt: startAt!,
+              endAt: endAt != null && endAt!.isAfter(startAt!)
+                  ? endAt!
+                  : startAt!.add(const Duration(minutes: 30)),
+              done: done,
+            ),
+        ];
+
+  Item normalizeSchedule() => type == ItemType.task
+      ? copyWith(workSessions: sessions, startAt: null, endAt: null)
+      : this;
 
   /// A task/event placed at a time of day.
-  bool get isScheduled => startAt != null;
+  bool get isScheduled =>
+      type == ItemType.task ? sessions.isNotEmpty : startAt != null;
 
   /// A wish to buy. Someday items without a kind count as activities.
   bool get isThing => wishKind == WishKind.thing;
@@ -140,6 +180,9 @@ class Item extends Equatable {
     Object? link = unset,
     bool? starred,
     Object? boughtAt = unset,
+    Object? repeat = unset,
+    Object? seriesId = unset,
+    List<WorkSession>? workSessions,
   }) {
     return Item(
       id: id ?? this.id,
@@ -168,6 +211,9 @@ class Item extends Equatable {
       link: link == unset ? this.link : link as String?,
       starred: starred ?? this.starred,
       boughtAt: boughtAt == unset ? this.boughtAt : boughtAt as DateTime?,
+      repeat: repeat == unset ? this.repeat : repeat as TaskRepeat?,
+      seriesId: seriesId == unset ? this.seriesId : seriesId as String?,
+      workSessions: workSessions ?? this.workSessions,
     );
   }
 
@@ -194,6 +240,9 @@ class Item extends Equatable {
     'link': link,
     'starred': starred,
     'boughtAt': JsonX.instant(boughtAt),
+    'repeat': repeat?.toJson(),
+    'seriesId': seriesId,
+    'workSessions': workSessions.map((s) => s.toJson()).toList(),
   };
 
   @override
@@ -220,5 +269,8 @@ class Item extends Equatable {
     link,
     starred,
     boughtAt,
+    repeat,
+    seriesId,
+    workSessions,
   ];
 }

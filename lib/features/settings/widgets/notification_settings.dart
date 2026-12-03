@@ -5,21 +5,69 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/pickers.dart';
+import '../../../core/widgets/sela_snack_bar.dart';
 import '../../../domain/entities/app_settings.dart';
 import '../../briefing/providers.dart';
 
 /// Class reminder choices in minutes (0 = off).
 const classReminderChoices = [0, 5, 10, 15, 30, 60];
 
-/// Settings → Notifications: permission status + button, briefing times,
+/// Settings → Notifications: master switch and native permission, briefing times,
 /// class reminder lead time. Changes save immediately (and re-plan).
-class NotificationSettings extends ConsumerWidget {
+class NotificationSettings extends ConsumerStatefulWidget {
   const NotificationSettings({super.key, required this.settings});
 
   final AppSettings settings;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NotificationSettings> createState() =>
+      _NotificationSettingsState();
+}
+
+class _NotificationSettingsState extends ConsumerState<NotificationSettings> {
+  bool _busy = false;
+
+  Future<void> _setEnabled(bool enabled) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      var allowed = false;
+      if (enabled) {
+        final scheduler = ref.read(notificationSchedulerProvider);
+        allowed =
+            await scheduler.isPermissionGranted() ||
+            await scheduler.requestPermission();
+      }
+      if (!mounted) return;
+      ref.invalidate(notificationPermissionProvider);
+      await ref
+          .read(settingsProvider.notifier)
+          .edit((s) => s.copyWith(notificationsEnabled: allowed));
+      await ref.read(reminderSyncProvider.notifier).replanNow();
+      if (enabled && !allowed && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          selaSnackBar(
+            content: Text(AppLocalizations.of(context).notifPermissionDenied),
+          ),
+        );
+      }
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          selaSnackBar(
+            content: Text(AppLocalizations.of(context).itemSaveFailed),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = widget.settings;
+
     final l10n = AppLocalizations.of(context);
     final t = SelaTokens.of(context);
     final granted = ref.watch(notificationPermissionProvider).value;
@@ -29,31 +77,25 @@ class NotificationSettings extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ListTile(
+        SwitchListTile(
           key: const ValueKey('notifPermission'),
           contentPadding: EdgeInsets.zero,
-          leading: Icon(
-            granted == true
+          secondary: Icon(
+            settings.notificationsEnabled && granted == true
                 ? Icons.notifications_active_outlined
                 : Icons.notifications_off_outlined,
-            color: granted == true ? t.success : t.inkMuted,
+            color: settings.notificationsEnabled && granted == true
+                ? t.success
+                : t.inkMuted,
           ),
           title: Text(
-            granted == true ? l10n.notifPermissionOn : l10n.notifPermissionOff,
+            settings.notificationsEnabled && granted == true
+                ? l10n.notifPermissionOn
+                : l10n.notifPermissionOff,
           ),
           subtitle: granted == false ? Text(l10n.notifPermissionHint) : null,
-          trailing: granted == false
-              ? FilledButton.tonal(
-                  key: const ValueKey('notifAllow'),
-                  onPressed: () async {
-                    await ref
-                        .read(notificationSchedulerProvider)
-                        .requestPermission();
-                    ref.invalidate(notificationPermissionProvider);
-                  },
-                  child: Text(l10n.notifPermissionAllow),
-                )
-              : null,
+          value: settings.notificationsEnabled && granted == true,
+          onChanged: _busy || granted == null ? null : _setEnabled,
         ),
         TimeOfDayTile(
           key: const ValueKey('settingsMorning'),

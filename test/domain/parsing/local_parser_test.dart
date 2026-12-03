@@ -124,7 +124,7 @@ final cases = <Case>[
     'kopi 4,50',
     type: ParseType.expense,
     amount: 450,
-    category: ExpenseCategory.food,
+    category: ExpenseCategory.drink,
   ),
   Case('mau coba cafe Y nanti', type: ParseType.someday, title: 'cafe Y'),
   Case(
@@ -164,7 +164,6 @@ final cases = <Case>[
     title: 'submit report',
     date: d(10, 30),
     dueAt: DateTime(2026, 10, 30, 23, 59),
-    estimate: 120,
   ),
   Case('25/10 presentation', date: d(10, 25), title: 'presentation'),
   Case(
@@ -242,9 +241,9 @@ final cases = <Case>[
   Case('study group 3pm for 90 min', start: hm(15), end: hm(16, 30)),
 
   // ---- Durations ----
-  Case('kerjakan tugas DM 90 menit', type: ParseType.task, estimate: 90),
-  Case('finish slides 1.5h', type: ParseType.task, estimate: 90),
-  Case('selesaikan laporan 2 jam 30 menit', estimate: 150),
+  Case('kerjakan tugas DM 90 menit', type: ParseType.task),
+  Case('finish slides 1.5h', type: ParseType.task),
+  Case('selesaikan laporan 2 jam 30 menit'),
 
   // ---- Venue ----
   Case('rapat jam 3 di perpustakaan', venue: 'perpustakaan', start: hm(15)),
@@ -264,6 +263,19 @@ final cases = <Case>[
     type: ParseType.classCancel,
     courseId: 'c-dm',
     noDate: true,
+  ),
+  // Everyday Indonesian "dicancel" (2026-12-03).
+  Case(
+    'kelas data mining dicancel besok',
+    type: ParseType.classCancel,
+    courseId: 'c-dm',
+    date: d(10, 20),
+  ),
+  Case(
+    'SWE403 dicancelkan friday',
+    type: ParseType.classCancel,
+    courseId: 'c-dm',
+    date: d(10, 23),
   ),
   Case(
     'replacement class SWE404 thursday 3-5pm at B2-101',
@@ -308,7 +320,7 @@ final cases = <Case>[
     amount: 3000,
     category: ExpenseCategory.bills,
   ),
-  Case('coffee 12.90', amount: 1290, category: ExpenseCategory.food),
+  Case('coffee 12.90', amount: 1290, category: ExpenseCategory.drink),
   Case(
     '12 ringgit taxi',
     amount: 1200,
@@ -401,7 +413,23 @@ final cases = <Case>[
     category: ExpenseCategory.transport,
   ),
   Case('beli pulsa 50rb', currencySetting: 'IDR', amount: 50000),
-  Case('teh tarik RM2.50', amount: 250, category: ExpenseCategory.food),
+  Case('teh tarik RM2.50', amount: 250, category: ExpenseCategory.drink),
+  // Food is checked first, so a meal with a drink stays food.
+  Case('nasi lemak teh tarik 8', amount: 800, category: ExpenseCategory.food),
+  Case('boba 12', amount: 1200, category: ExpenseCategory.drink),
+  Case(
+    'nonton bioskop 35rb',
+    currencySetting: 'IDR',
+    amount: 35000,
+    category: ExpenseCategory.entertainment,
+  ),
+  // Entertainment is checked before bills.
+  Case(
+    'langganan netflix 54.90',
+    amount: 5490,
+    category: ExpenseCategory.entertainment,
+  ),
+  Case('kuota 30', amount: 3000, category: ExpenseCategory.bills),
   Case('bus fare 3.20', amount: 320, category: ExpenseCategory.transport),
   Case('paid rent RM450', amount: 45000, category: ExpenseCategory.bills),
   Case(
@@ -410,7 +438,7 @@ final cases = <Case>[
     title: 'app to split bills with housemates',
   ),
   Case('one day visit Langkawi', type: ParseType.someday),
-  Case('study for midterm 3 hours', type: ParseType.task, estimate: 180),
+  Case('study for midterm 3 hours', type: ParseType.task),
   Case(
     'meeting with group 8pm at library',
     type: ParseType.event,
@@ -518,6 +546,17 @@ void main() {
       expect(p.parse('swe quiz jumat').courseId, isNull);
       // Initials shorter than 3 letters ("dm", "st") are ignored.
       expect(p.parse('st quiz jumat').courseId, isNull);
+    });
+
+    test('one shared word is a course only when the text is about a class', () {
+      final p = LocalParser(clock: clock, courses: courses);
+      // "data" is only in Data Mining, but a task about big data is not it.
+      expect(p.parse('tugas big data besok').courseId, isNull);
+      expect(p.parse('meeting testing team jumat jam 3').courseId, isNull);
+      // The full title still matches anywhere.
+      expect(p.parse('tugas data mining besok').courseId, 'c-dm');
+      // With a class cue, one distinctive word is enough.
+      expect(p.parse('kelas ganti Mining sabtu jam 9').courseId, 'c-dm');
     });
 
     group('end times', () {

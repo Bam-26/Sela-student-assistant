@@ -7,6 +7,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/course_palette.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/editor_sheet.dart';
+import '../../../core/widgets/sela_snack_bar.dart';
 import '../../../domain/engines/occurrence_changes.dart';
 import '../../../domain/entities/class_exception.dart';
 import '../../../domain/entities/class_session.dart';
@@ -255,7 +256,9 @@ class CourseScreen extends ConsumerWidget {
   ) async {
     if (semester == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).needSemesterFirst)),
+        selaSnackBar(
+          content: Text(AppLocalizations.of(context).needSemesterFirst),
+        ),
       );
       return;
     }

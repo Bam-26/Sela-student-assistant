@@ -238,6 +238,40 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _repeatJsonMeta = const VerificationMeta(
+    'repeatJson',
+  );
+  @override
+  late final GeneratedColumn<String> repeatJson = GeneratedColumn<String>(
+    'repeat_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _workSessionsJsonMeta = const VerificationMeta(
+    'workSessionsJson',
+  );
+  @override
+  late final GeneratedColumn<String> workSessionsJson = GeneratedColumn<String>(
+    'work_sessions_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _seriesIdMeta = const VerificationMeta(
+    'seriesId',
+  );
+  @override
+  late final GeneratedColumn<String> seriesId = GeneratedColumn<String>(
+    'series_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -262,6 +296,9 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
     link,
     starred,
     boughtAt,
+    repeatJson,
+    workSessionsJson,
+    seriesId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -422,6 +459,27 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
         boughtAt.isAcceptableOrUnknown(data['bought_at']!, _boughtAtMeta),
       );
     }
+    if (data.containsKey('repeat_json')) {
+      context.handle(
+        _repeatJsonMeta,
+        repeatJson.isAcceptableOrUnknown(data['repeat_json']!, _repeatJsonMeta),
+      );
+    }
+    if (data.containsKey('work_sessions_json')) {
+      context.handle(
+        _workSessionsJsonMeta,
+        workSessionsJson.isAcceptableOrUnknown(
+          data['work_sessions_json']!,
+          _workSessionsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('series_id')) {
+      context.handle(
+        _seriesIdMeta,
+        seriesId.isAcceptableOrUnknown(data['series_id']!, _seriesIdMeta),
+      );
+    }
     return context;
   }
 
@@ -519,6 +577,18 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
         DriftSqlType.int,
         data['${effectivePrefix}bought_at'],
       ),
+      repeatJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}repeat_json'],
+      ),
+      workSessionsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}work_sessions_json'],
+      )!,
+      seriesId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}series_id'],
+      ),
     );
   }
 
@@ -553,6 +623,9 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
   final String? link;
   final bool starred;
   final int? boughtAt;
+  final String? repeatJson;
+  final String workSessionsJson;
+  final String? seriesId;
   const ItemRow({
     required this.id,
     required this.type,
@@ -576,6 +649,9 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     this.link,
     required this.starred,
     this.boughtAt,
+    this.repeatJson,
+    required this.workSessionsJson,
+    this.seriesId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -626,6 +702,13 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     if (!nullToAbsent || boughtAt != null) {
       map['bought_at'] = Variable<int>(boughtAt);
     }
+    if (!nullToAbsent || repeatJson != null) {
+      map['repeat_json'] = Variable<String>(repeatJson);
+    }
+    map['work_sessions_json'] = Variable<String>(workSessionsJson);
+    if (!nullToAbsent || seriesId != null) {
+      map['series_id'] = Variable<String>(seriesId);
+    }
     return map;
   }
 
@@ -675,6 +758,13 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       boughtAt: boughtAt == null && nullToAbsent
           ? const Value.absent()
           : Value(boughtAt),
+      repeatJson: repeatJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(repeatJson),
+      workSessionsJson: Value(workSessionsJson),
+      seriesId: seriesId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(seriesId),
     );
   }
 
@@ -706,6 +796,9 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       link: serializer.fromJson<String?>(json['link']),
       starred: serializer.fromJson<bool>(json['starred']),
       boughtAt: serializer.fromJson<int?>(json['boughtAt']),
+      repeatJson: serializer.fromJson<String?>(json['repeatJson']),
+      workSessionsJson: serializer.fromJson<String>(json['workSessionsJson']),
+      seriesId: serializer.fromJson<String?>(json['seriesId']),
     );
   }
   @override
@@ -734,6 +827,9 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       'link': serializer.toJson<String?>(link),
       'starred': serializer.toJson<bool>(starred),
       'boughtAt': serializer.toJson<int?>(boughtAt),
+      'repeatJson': serializer.toJson<String?>(repeatJson),
+      'workSessionsJson': serializer.toJson<String>(workSessionsJson),
+      'seriesId': serializer.toJson<String?>(seriesId),
     };
   }
 
@@ -760,6 +856,9 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     Value<String?> link = const Value.absent(),
     bool? starred,
     Value<int?> boughtAt = const Value.absent(),
+    Value<String?> repeatJson = const Value.absent(),
+    String? workSessionsJson,
+    Value<String?> seriesId = const Value.absent(),
   }) => ItemRow(
     id: id ?? this.id,
     type: type ?? this.type,
@@ -787,6 +886,9 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     link: link.present ? link.value : this.link,
     starred: starred ?? this.starred,
     boughtAt: boughtAt.present ? boughtAt.value : this.boughtAt,
+    repeatJson: repeatJson.present ? repeatJson.value : this.repeatJson,
+    workSessionsJson: workSessionsJson ?? this.workSessionsJson,
+    seriesId: seriesId.present ? seriesId.value : this.seriesId,
   );
   ItemRow copyWithCompanion(ItemsCompanion data) {
     return ItemRow(
@@ -818,6 +920,13 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       link: data.link.present ? data.link.value : this.link,
       starred: data.starred.present ? data.starred.value : this.starred,
       boughtAt: data.boughtAt.present ? data.boughtAt.value : this.boughtAt,
+      repeatJson: data.repeatJson.present
+          ? data.repeatJson.value
+          : this.repeatJson,
+      workSessionsJson: data.workSessionsJson.present
+          ? data.workSessionsJson.value
+          : this.workSessionsJson,
+      seriesId: data.seriesId.present ? data.seriesId.value : this.seriesId,
     );
   }
 
@@ -845,7 +954,10 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           ..write('priceCurrency: $priceCurrency, ')
           ..write('link: $link, ')
           ..write('starred: $starred, ')
-          ..write('boughtAt: $boughtAt')
+          ..write('boughtAt: $boughtAt, ')
+          ..write('repeatJson: $repeatJson, ')
+          ..write('workSessionsJson: $workSessionsJson, ')
+          ..write('seriesId: $seriesId')
           ..write(')'))
         .toString();
   }
@@ -874,6 +986,9 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     link,
     starred,
     boughtAt,
+    repeatJson,
+    workSessionsJson,
+    seriesId,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -900,7 +1015,10 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           other.priceCurrency == this.priceCurrency &&
           other.link == this.link &&
           other.starred == this.starred &&
-          other.boughtAt == this.boughtAt);
+          other.boughtAt == this.boughtAt &&
+          other.repeatJson == this.repeatJson &&
+          other.workSessionsJson == this.workSessionsJson &&
+          other.seriesId == this.seriesId);
 }
 
 class ItemsCompanion extends UpdateCompanion<ItemRow> {
@@ -926,6 +1044,9 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
   final Value<String?> link;
   final Value<bool> starred;
   final Value<int?> boughtAt;
+  final Value<String?> repeatJson;
+  final Value<String> workSessionsJson;
+  final Value<String?> seriesId;
   final Value<int> rowid;
   const ItemsCompanion({
     this.id = const Value.absent(),
@@ -950,6 +1071,9 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     this.link = const Value.absent(),
     this.starred = const Value.absent(),
     this.boughtAt = const Value.absent(),
+    this.repeatJson = const Value.absent(),
+    this.workSessionsJson = const Value.absent(),
+    this.seriesId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ItemsCompanion.insert({
@@ -975,6 +1099,9 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     this.link = const Value.absent(),
     this.starred = const Value.absent(),
     this.boughtAt = const Value.absent(),
+    this.repeatJson = const Value.absent(),
+    this.workSessionsJson = const Value.absent(),
+    this.seriesId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        type = Value(type),
@@ -1005,6 +1132,9 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     Expression<String>? link,
     Expression<bool>? starred,
     Expression<int>? boughtAt,
+    Expression<String>? repeatJson,
+    Expression<String>? workSessionsJson,
+    Expression<String>? seriesId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1030,6 +1160,9 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
       if (link != null) 'link': link,
       if (starred != null) 'starred': starred,
       if (boughtAt != null) 'bought_at': boughtAt,
+      if (repeatJson != null) 'repeat_json': repeatJson,
+      if (workSessionsJson != null) 'work_sessions_json': workSessionsJson,
+      if (seriesId != null) 'series_id': seriesId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1057,6 +1190,9 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     Value<String?>? link,
     Value<bool>? starred,
     Value<int?>? boughtAt,
+    Value<String?>? repeatJson,
+    Value<String>? workSessionsJson,
+    Value<String?>? seriesId,
     Value<int>? rowid,
   }) {
     return ItemsCompanion(
@@ -1082,6 +1218,9 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
       link: link ?? this.link,
       starred: starred ?? this.starred,
       boughtAt: boughtAt ?? this.boughtAt,
+      repeatJson: repeatJson ?? this.repeatJson,
+      workSessionsJson: workSessionsJson ?? this.workSessionsJson,
+      seriesId: seriesId ?? this.seriesId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1155,6 +1294,15 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     if (boughtAt.present) {
       map['bought_at'] = Variable<int>(boughtAt.value);
     }
+    if (repeatJson.present) {
+      map['repeat_json'] = Variable<String>(repeatJson.value);
+    }
+    if (workSessionsJson.present) {
+      map['work_sessions_json'] = Variable<String>(workSessionsJson.value);
+    }
+    if (seriesId.present) {
+      map['series_id'] = Variable<String>(seriesId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1186,6 +1334,9 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
           ..write('link: $link, ')
           ..write('starred: $starred, ')
           ..write('boughtAt: $boughtAt, ')
+          ..write('repeatJson: $repeatJson, ')
+          ..write('workSessionsJson: $workSessionsJson, ')
+          ..write('seriesId: $seriesId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4583,6 +4734,9 @@ typedef $$ItemsTableCreateCompanionBuilder = ItemsCompanion Function({
   Value<String?> link,
   Value<bool> starred,
   Value<int?> boughtAt,
+  Value<String?> repeatJson,
+  Value<String> workSessionsJson,
+  Value<String?> seriesId,
   Value<int> rowid,
 });
 typedef $$ItemsTableUpdateCompanionBuilder = ItemsCompanion Function({
@@ -4608,6 +4762,9 @@ typedef $$ItemsTableUpdateCompanionBuilder = ItemsCompanion Function({
   Value<String?> link,
   Value<bool> starred,
   Value<int?> boughtAt,
+  Value<String?> repeatJson,
+  Value<String> workSessionsJson,
+  Value<String?> seriesId,
   Value<int> rowid,
 });
 
@@ -4726,6 +4883,21 @@ class $$ItemsTableFilterComposer extends Composer<_$AppDatabase, $ItemsTable> {
 
   ColumnFilters<int> get boughtAt => $composableBuilder(
     column: $table.boughtAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get repeatJson => $composableBuilder(
+    column: $table.repeatJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get workSessionsJson => $composableBuilder(
+    column: $table.workSessionsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get seriesId => $composableBuilder(
+    column: $table.seriesId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4848,6 +5020,21 @@ class $$ItemsTableOrderingComposer
     column: $table.boughtAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get repeatJson => $composableBuilder(
+    column: $table.repeatJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get workSessionsJson => $composableBuilder(
+    column: $table.workSessionsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get seriesId => $composableBuilder(
+    column: $table.seriesId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ItemsTableAnnotationComposer
@@ -4930,6 +5117,19 @@ class $$ItemsTableAnnotationComposer
 
   GeneratedColumn<int> get boughtAt =>
       $composableBuilder(column: $table.boughtAt, builder: (column) => column);
+
+  GeneratedColumn<String> get repeatJson => $composableBuilder(
+    column: $table.repeatJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get workSessionsJson => $composableBuilder(
+    column: $table.workSessionsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get seriesId =>
+      $composableBuilder(column: $table.seriesId, builder: (column) => column);
 }
 
 class $$ItemsTableTableManager
@@ -4982,6 +5182,9 @@ class $$ItemsTableTableManager
                 Value<String?> link = const Value.absent(),
                 Value<bool> starred = const Value.absent(),
                 Value<int?> boughtAt = const Value.absent(),
+                Value<String?> repeatJson = const Value.absent(),
+                Value<String> workSessionsJson = const Value.absent(),
+                Value<String?> seriesId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ItemsCompanion(
                 id: id,
@@ -5006,6 +5209,9 @@ class $$ItemsTableTableManager
                 link: link,
                 starred: starred,
                 boughtAt: boughtAt,
+                repeatJson: repeatJson,
+                workSessionsJson: workSessionsJson,
+                seriesId: seriesId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5032,6 +5238,9 @@ class $$ItemsTableTableManager
                 Value<String?> link = const Value.absent(),
                 Value<bool> starred = const Value.absent(),
                 Value<int?> boughtAt = const Value.absent(),
+                Value<String?> repeatJson = const Value.absent(),
+                Value<String> workSessionsJson = const Value.absent(),
+                Value<String?> seriesId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ItemsCompanion.insert(
                 id: id,
@@ -5056,6 +5265,9 @@ class $$ItemsTableTableManager
                 link: link,
                 starred: starred,
                 boughtAt: boughtAt,
+                repeatJson: repeatJson,
+                workSessionsJson: workSessionsJson,
+                seriesId: seriesId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

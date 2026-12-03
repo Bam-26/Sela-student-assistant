@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
@@ -65,6 +66,15 @@ class ReminderSync extends Notifier<int> {
 
   Timer? _timer;
   bool _started = false;
+  Future<void> _queue = Future<void>.value();
+
+  void _requestReplan() {
+    unawaited(
+      replanNow().catchError((Object error, StackTrace stack) {
+        debugPrint('Notification replanning failed');
+      }),
+    );
+  }
 
   @override
   int build() {
@@ -73,18 +83,28 @@ class ReminderSync extends Notifier<int> {
       if (!next.hasValue) return;
       if (_started) {
         _timer?.cancel();
-        _timer = Timer(debounce, replanNow);
+        _timer = Timer(debounce, _requestReplan);
       } else {
         _started = true;
-        scheduleMicrotask(replanNow);
+        scheduleMicrotask(_requestReplan);
       }
     }, fireImmediately: true);
     return 0;
   }
 
   /// Cancels everything and schedules the next [planDays] days.
-  Future<void> replanNow() async {
+  Future<void> replanNow() {
     _timer?.cancel();
+    final next = _queue.then((_) => _applyLatest());
+    // A failed run must release the queue for the next request.
+    _queue = next.then<void>(
+      (_) {},
+      onError: (Object error, StackTrace stack) {},
+    );
+    return next;
+  }
+
+  Future<void> _applyLatest() async {
     if (!ref.mounted) return;
     final (settings, composer) = switch (ref.read(_plannerInputsProvider)) {
       AsyncData(:final value) => value,

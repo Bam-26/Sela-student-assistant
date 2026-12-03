@@ -16,6 +16,8 @@ class MoreScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final t = SelaTokens.of(context);
     final entries = [
+      (Icons.inbox_outlined, l10n.inboxTitle, AppRoutes.inbox, null),
+      (Icons.search, l10n.searchTitle, AppRoutes.search, null),
       (Icons.sticky_note_2_outlined, l10n.moreNotes, AppRoutes.notes, 2),
       (Icons.rule_outlined, l10n.moreRules, AppRoutes.rules, 5),
       (Icons.view_week_outlined, l10n.moreTimetable, AppRoutes.timetable, 0),

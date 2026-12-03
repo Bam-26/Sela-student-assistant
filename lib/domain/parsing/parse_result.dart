@@ -1,8 +1,9 @@
 import 'package:equatable/equatable.dart';
 
 import '../entities/expense.dart';
-import '../entities/item.dart' show WishKind;
+import '../entities/item.dart' show Item, WishKind;
 import '../entities/json_helpers.dart';
+import '../entities/task_repeat.dart';
 import '../entities/time_types.dart';
 import 'wish_link.dart';
 
@@ -47,7 +48,8 @@ enum ParseOrigin { local, ai }
 /// The structured reading of one smart-input line.
 ///
 /// - [date] is the day the text refers to (event/class day, task due day).
-/// - [start]/[end] are minutes since midnight on [date].
+/// - [start]/[end] are minutes since midnight on [date]; an end >= 1440
+///   can represent the following day.
 /// - [dueAt] is set for tasks with a date (23:59 unless a time was given).
 /// - [amountMinor] is in the minor units of [currency] (see `currencyDecimals`).
 /// - [wishKind], [priceMinor], [priceCurrency] and [link] describe a wish
@@ -60,6 +62,8 @@ class ParseResult extends Equatable {
     this.start,
     this.end,
     this.dueAt,
+    this.repeat,
+    this.repeatIssue = false,
     this.estimateMinutes,
     this.venue,
     this.courseId,
@@ -74,6 +78,12 @@ class ParseResult extends Equatable {
     this.priceMinor,
     this.priceCurrency,
     this.link,
+    this.changeExisting = false,
+    this.cancelExisting = false,
+    this.scheduleWork = false,
+    this.ambiguousTaskTime = false,
+    this.changeTarget,
+    this.changeDate,
   });
 
   /// Reads the JSON the AI returns (same field names as [toJson]). Unknown
@@ -84,19 +94,32 @@ class ParseResult extends Equatable {
     if (rawDate is String && rawDate.isNotEmpty) {
       try {
         date = LocalDate.parse(rawDate);
+        if (date.year < 1 || date.year > 9999) date = null;
       } on FormatException {
         date = null;
       }
     }
-    int? minutes(Object? v) {
+    int? boundedInt(Object? v, int min, int max) {
+      if (v is! num ||
+          !v.isFinite ||
+          v != v.truncateToDouble() ||
+          v < min ||
+          v > max) {
+        return null;
+      }
+      return v.toInt();
+    }
+
+    int? minutes(Object? v, {bool end = false}) {
       if (v is String && v.isNotEmpty) {
         try {
-          return MinutesOfDay.parse(v);
+          final value = MinutesOfDay.parse(v);
+          return value <= (end ? 2879 : 1439) ? value : null;
         } on FormatException {
           return null;
         }
       }
-      return JsonX.readInt(v);
+      return boundedInt(v, 0, end ? 2879 : 1439);
     }
 
     final category = json['category'];
@@ -104,23 +127,31 @@ class ParseResult extends Equatable {
     final rawTags = json['tags'];
     final type = JsonX.readEnum(ParseType.values, json['type'], ParseType.task);
     final isWish = type == ParseType.someday;
-    final price = isWish ? JsonX.readInt(json['priceMinor']) : null;
+    final price = isWish
+        ? boundedInt(json['priceMinor'], 1, 9007199254740991)
+        : null;
     final hasPrice = price != null && price > 0;
     final start = minutes(json['start']);
+    final title = json['title'] is String
+        ? (json['title'] as String).trim()
+        : '';
+    if (title.length > 4096) throw const FormatException('AI title too long');
     final due = type == ParseType.task && date != null
         ? date.toDateTime(start ?? MinutesOfDay.of(23, 59))
         : null;
     return ParseResult(
       type: type,
-      title: (json['title'] as String? ?? '').trim(),
+      title: title,
       date: date,
       start: start,
-      end: minutes(json['end']),
+      end: minutes(json['end'], end: true),
       dueAt: due,
-      estimateMinutes: JsonX.readInt(json['estimateMinutes']),
+      estimateMinutes: type == ParseType.someday
+          ? boundedInt(json['estimateMinutes'], 1, 1440)
+          : null,
       venue: _blankToNull(json['venue']) ?? _blankToNull(json['place']),
       courseId: _blankToNull(json['courseId']),
-      amountMinor: JsonX.readInt(json['amountMinor']),
+      amountMinor: boundedInt(json['amountMinor'], 1, 9007199254740991),
       currency: _blankToNull(json['currency']),
       category: category is String
           ? JsonX.readEnum(
@@ -129,11 +160,18 @@ class ParseResult extends Equatable {
               ExpenseCategory.other,
             )
           : null,
-      tags: rawTags is List ? rawTags.whereType<String>().toList() : const [],
-      confidence: rawConfidence is num
+      tags: rawTags is List
+          ? rawTags
+                .whereType<String>()
+                .where((t) => t.length <= 100)
+                .take(100)
+                .toList()
+          : const [],
+      confidence: rawConfidence is num && rawConfidence.isFinite
           ? rawConfidence.toDouble().clamp(0, 1).toDouble()
           : 0.7,
       origin: ParseOrigin.ai,
+      repeat: _readRepeat(json['repeat']),
       wishKind: isWish ? WishKind.values.asNameMap()[json['wishKind']] : null,
       priceMinor: hasPrice ? price : null,
       priceCurrency: hasPrice
@@ -149,6 +187,8 @@ class ParseResult extends Equatable {
   final int? start;
   final int? end;
   final DateTime? dueAt;
+  final TaskRepeat? repeat;
+  final bool repeatIssue;
   final int? estimateMinutes;
   final String? venue;
   final String? courseId;
@@ -165,6 +205,14 @@ class ParseResult extends Equatable {
   final int? priceMinor;
   final String? priceCurrency;
   final String? link;
+  final bool changeExisting;
+
+  /// Local command only; never trusted from AI JSON.
+  final bool cancelExisting;
+  final bool scheduleWork;
+  final bool ambiguousTaskTime;
+  final Item? changeTarget;
+  final LocalDate? changeDate;
 
   /// The price of a wish; an amount counts too when the type was switched
   /// from Expense in the preview.
@@ -183,6 +231,8 @@ class ParseResult extends Equatable {
     Object? start = unset,
     Object? end = unset,
     Object? dueAt = unset,
+    Object? repeat = unset,
+    bool? repeatIssue,
     Object? estimateMinutes = unset,
     Object? venue = unset,
     Object? courseId = unset,
@@ -204,7 +254,15 @@ class ParseResult extends Equatable {
       date: date == unset ? this.date : date as LocalDate?,
       start: start == unset ? this.start : start as int?,
       end: end == unset ? this.end : end as int?,
+      changeExisting: changeExisting,
+      cancelExisting: cancelExisting,
+      scheduleWork: scheduleWork,
+      ambiguousTaskTime: ambiguousTaskTime,
+      changeTarget: changeTarget,
+      changeDate: changeDate,
       dueAt: dueAt == unset ? this.dueAt : dueAt as DateTime?,
+      repeat: repeat == unset ? this.repeat : repeat as TaskRepeat?,
+      repeatIssue: repeatIssue ?? this.repeatIssue,
       estimateMinutes: estimateMinutes == unset
           ? this.estimateMinutes
           : estimateMinutes as int?,
@@ -231,11 +289,16 @@ class ParseResult extends Equatable {
   }
 
   Map<String, Object?> toJson() => {
+    'repeat': repeat?.toJson(),
     'type': type.name,
     'title': title,
     'date': date?.toIso(),
     'start': start == null ? null : MinutesOfDay.format(start!),
-    'end': end == null ? null : MinutesOfDay.format(end!),
+    'end': end == null
+        ? null
+        : end! > MinutesOfDay.perDay
+        ? end
+        : MinutesOfDay.format(end!),
     'estimateMinutes': estimateMinutes,
     'venue': venue,
     'courseId': courseId,
@@ -259,6 +322,14 @@ class ParseResult extends Equatable {
     start,
     end,
     dueAt,
+    repeat,
+    repeatIssue,
+    changeExisting,
+    cancelExisting,
+    scheduleWork,
+    ambiguousTaskTime,
+    changeTarget,
+    changeDate,
     estimateMinutes,
     venue,
     courseId,
@@ -282,5 +353,14 @@ class ParseResult extends Equatable {
 String? _blankToNull(Object? v) {
   if (v is! String) return null;
   final t = v.trim();
-  return t.isEmpty ? null : t;
+  return t.isEmpty || t.length > 4096 ? null : t;
+}
+
+TaskRepeat? _readRepeat(Object? value) {
+  if (value is! Map<String, Object?>) return null;
+  try {
+    return TaskRepeat.fromJson(value);
+  } on Object {
+    return null;
+  }
 }

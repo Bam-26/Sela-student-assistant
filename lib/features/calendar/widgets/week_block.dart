@@ -7,6 +7,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/engines/class_occurrence.dart';
 import '../../../domain/engines/timeline_builder.dart';
 import '../../../domain/entities/item.dart';
+import '../../../domain/entities/time_types.dart';
 
 /// A compact block in the week grid, printed solid in the course (or type)
 /// color with the code and time. A changed class gets a red edge; one that
@@ -27,7 +28,6 @@ class WeekBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = SelaTokens.of(context);
-    final text = Theme.of(context).textTheme;
     final e = entry;
     final o = e.occurrence;
     final item = e.item;
@@ -43,7 +43,9 @@ class WeekBlock extends StatelessWidget {
         (o != null &&
             (o.status == OccurrenceStatus.cancelled ||
                 o.status == OccurrenceStatus.movedAway)) ||
-        (item != null && item.type == ItemType.task && item.done);
+        (item != null &&
+            item.type == ItemType.task &&
+            (item.done || e.session?.done == true));
     final changed = o != null && o.status != OccurrenceStatus.normal;
     final fill = struck ? t.surface : color;
     final on = struck ? t.inkMuted : CoursePalette.onColor(fill);
@@ -90,27 +92,32 @@ class WeekBlock extends StatelessWidget {
             child: ClipRect(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(4, 3, 2, 2),
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: label,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: SelaType.display(
-                          14,
+                          13,
                           color: on,
                           tracking: 0.2,
                           height: 1.1,
                         ).copyWith(decoration: decoration),
                       ),
-                      TextSpan(
-                        text: '\n$detail',
-                        style: TextStyle(decoration: decoration),
-                      ),
-                    ],
-                  ),
-                  overflow: TextOverflow.fade,
-                  softWrap: true,
-                  style: text.labelSmall?.copyWith(color: on),
+                    ),
+                    Text(
+                      MinutesOfDay.format(e.startMinutes),
+                      maxLines: 1,
+                      overflow: TextOverflow.clip,
+                      style: SelaType.mono(
+                        10,
+                        color: on,
+                      ).copyWith(decoration: decoration),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -123,10 +130,15 @@ class WeekBlock extends StatelessWidget {
 
 /// Faint grid behind a day column: hour lines plus very faint 15-min lines.
 class WeekGridPainter extends CustomPainter {
-  WeekGridPainter({required this.line, required this.hourHeight});
+  WeekGridPainter({
+    required this.line,
+    required this.hourHeight,
+    this.positions,
+  });
 
   final Color line;
   final double hourHeight;
+  final List<double>? positions;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -137,12 +149,17 @@ class WeekGridPainter extends CustomPainter {
       ..color = line.withValues(alpha: 0.35)
       ..strokeWidth = 0.5;
     final step = hourHeight / 4;
-    for (var i = 0; i * step <= size.height; i++) {
-      final y = i * step;
+    for (
+      var i = 0;
+      positions != null ? i < positions!.length : i * step <= size.height;
+      i++
+    ) {
+      final y = positions != null ? positions![i] : i * step;
+      if (y > size.height) break;
       canvas.drawLine(
         Offset(0, y),
         Offset(size.width, y),
-        i % 4 == 0 ? hour : quarter,
+        i % (positions != null ? 2 : 4) == 0 ? hour : quarter,
       );
     }
     canvas.drawLine(Offset.zero, Offset(0, size.height), hour);
@@ -150,5 +167,7 @@ class WeekGridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(WeekGridPainter old) =>
-      old.line != line || old.hourHeight != hourHeight;
+      old.line != line ||
+      old.hourHeight != hourHeight ||
+      old.positions != positions;
 }

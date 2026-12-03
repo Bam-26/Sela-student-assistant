@@ -149,7 +149,7 @@ void main() {
       final e = parseQuickExpense('kopi 8.5', 'MYR')!;
       expect(e.amountMinor, 850);
       expect(e.currency, 'MYR');
-      expect(e.category, ExpenseCategory.food);
+      expect(e.category, ExpenseCategory.drink);
       expect(e.note, 'kopi');
     });
 

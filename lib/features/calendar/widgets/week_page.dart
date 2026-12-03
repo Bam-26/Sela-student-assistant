@@ -3,20 +3,23 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/format.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/async_states.dart';
-import '../../../domain/engines/overlap_layout.dart';
+import '../../../domain/engines/stacked_week_layout.dart';
 import '../../../domain/engines/timeline_builder.dart';
 import '../../../domain/entities/item.dart';
 import '../../../domain/entities/time_types.dart';
 import '../../items/widgets/item_editor_sheet.dart';
 import '../../items/widgets/item_menu.dart';
+import '../../items/widgets/work_session_sheet.dart';
 import '../../schedule/widgets/class_occurrence_sheet.dart';
 import '../../today/providers.dart';
 import 'week_block.dart';
 import 'week_grid_parts.dart';
+import 'week_now_line.dart';
 
 /// Width of the hour labels column (DESIGN: 44 px).
 const double weekGutter = 44;
@@ -62,7 +65,10 @@ class WeekPage extends ConsumerWidget {
     }
     final startHour = (first ~/ 60).clamp(0, 23);
     final endHour = ((last + 59) ~/ 60).clamp(startHour + 1, 24);
-    final height = (endHour - startHour) * weekHourHeight;
+    final scale = StackedWeekLayout([
+      for (final date in dates) [for (final e in entries[date]!) e.range],
+    ], minimumHeight: MediaQuery.textScalerOf(context).scale(68));
+    final height = scale.y(endHour * 60) - scale.y(startHour * 60);
 
     return Column(
       children: [
@@ -74,19 +80,43 @@ class WeekPage extends ConsumerWidget {
               top: SelaSpacing.sm,
               bottom: SelaSpacing.lg,
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Stack(
+              clipBehavior: Clip.none,
               children: [
-                WeekHourGutter(startHour: startHour, endHour: endHour),
-                for (final date in dates)
-                  Expanded(
-                    child: SizedBox(
-                      height: height,
-                      child: _DayColumn(
-                        date: date,
-                        entries: entries[date]!,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    WeekHourGutter(
+                      startHour: startHour,
+                      endHour: endHour,
+                      scale: scale,
+                    ),
+                    for (final date in dates)
+                      Expanded(
+                        child: SizedBox(
+                          height: height,
+                          child: _DayColumn(
+                            date: date,
+                            scale: scale,
+                            groups: scale.stacks[dates.indexOf(date)],
+                            entries: entries[date]!,
+                            startMinutes: startHour * 60,
+                            isToday: date == today,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                // Drawn over the blocks; taps go through to the grid.
+                if (dates.contains(today))
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: WeekNowLine(
+                        scale: scale,
                         startMinutes: startHour * 60,
-                        isToday: date == today,
+                        height: height,
+                        todayIndex: dates.indexOf(today),
+                        columns: dates.length,
                       ),
                     ),
                   ),
@@ -105,64 +135,65 @@ class _DayColumn extends ConsumerWidget {
     required this.entries,
     required this.startMinutes,
     required this.isToday,
+    required this.scale,
+    required this.groups,
   });
 
   final LocalDate date;
   final List<TimelineEntry> entries;
   final int startMinutes;
   final bool isToday;
+  final StackedWeekLayout scale;
+  final List<WeekStack> groups;
 
-  double _y(int minutes) => (minutes - startMinutes) / 60 * weekHourHeight;
+  double _y(int minutes) => scale.y(minutes) - scale.y(startMinutes);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = SelaTokens.of(context);
     final l10n = AppLocalizations.of(context);
-    final slots = packColumns([for (final e in entries) e.range]);
-    final now = isToday
-        ? ref.watch(nowProvider.select(MinutesOfDay.fromDateTime))
-        : null;
     return LayoutBuilder(
       builder: (context, box) => Stack(
         clipBehavior: Clip.none,
         children: [
           Positioned.fill(
-            child: GestureDetector(
-              key: ValueKey('week-empty-${date.toIso()}'),
-              behavior: HitTestBehavior.opaque,
-              onTapUp: (d) => _addAt(context, d.localPosition.dy),
-              // The grid is drawn over the column's paper.
-              child: CustomPaint(
-                foregroundPainter: WeekGridPainter(
-                  line: t.line,
-                  hourHeight: weekHourHeight,
-                ),
-                child: ColoredBox(
-                  color: isToday
-                      ? t.brandSoft.withValues(alpha: 0.55)
-                      : t.surface.withValues(alpha: 0.4),
+            child: Semantics(
+              button: true,
+              label: '${l10n.actionAdd}, ${Fmt.longDate(context, date)}',
+              onTap: () => _addAt(context, 0),
+              excludeSemantics: true,
+              child: GestureDetector(
+                key: ValueKey('week-empty-${date.toIso()}'),
+                behavior: HitTestBehavior.opaque,
+                onTapUp: (d) => _addAt(context, d.localPosition.dy),
+                // The grid is drawn over the column's paper.
+                child: CustomPaint(
+                  foregroundPainter: WeekGridPainter(
+                    line: t.line,
+                    hourHeight: weekHourHeight,
+                    positions: [
+                      for (var m = startMinutes; m <= 1440; m += 30) _y(m),
+                    ],
+                  ),
+                  child: ColoredBox(
+                    color: isToday
+                        ? t.brandSoft.withValues(alpha: 0.25)
+                        : t.surface.withValues(alpha: 0.4),
+                  ),
                 ),
               ),
             ),
           ),
-          for (var i = 0; i < entries.length; i++)
-            _positioned(context, ref, entries[i], slots[i], box.maxWidth),
-          if (now != null && now >= startMinutes && _y(now) <= box.maxHeight)
-            Positioned(
-              top: _y(now) - 4,
-              left: -4,
-              right: 0,
-              child: Semantics(
-                label: '${l10n.nowLabel} ${MinutesOfDay.format(now)}',
-                child: Row(
-                  key: const ValueKey('weekNowLine'),
-                  children: [
-                    Container(width: 8, height: 8, color: t.danger),
-                    Expanded(child: Container(height: 2, color: t.danger)),
-                  ],
-                ),
+          for (final group in groups)
+            for (var j = 0; j < group.indices.length; j++)
+              _positioned(
+                context,
+                ref,
+                entries[group.indices[j]],
+                group,
+                j,
+                box.maxWidth,
               ),
-            ),
         ],
       ),
     );
@@ -172,26 +203,29 @@ class _DayColumn extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     TimelineEntry e,
-    OverlapSlot slot,
+    WeekStack group,
+    int index,
     double width,
   ) {
-    final colWidth = width / slot.columns;
-    final minutes = math.max(e.durationMinutes, weekSnapMinutes);
+    final cardHeight = (_y(group.end) - _y(group.start)) / group.indices.length;
     final o = e.occurrence;
     final item = e.item;
-    final label = o?.course.code ?? item?.id ?? '';
+    final label = o?.course.code ?? '${item?.id}-${e.session?.id}';
     return Positioned(
       key: ValueKey(
         'week-block-$label-${date.toIso()}-${e.startMinutes}-${o?.status.name}',
       ),
-      top: _y(e.startMinutes) + 1,
-      height: minutes / 60 * weekHourHeight - 2,
-      left: colWidth * slot.column + 1,
-      width: colWidth - 2,
+      top: _y(group.start) + index * cardHeight + 2,
+      height: cardHeight - 4,
+      left: 3,
+      width: width - 6,
       child: WeekBlock(
         entry: e,
         onTap: o != null
             ? () => showClassOccurrenceSheet(context, o)
+            : e.session != null && item != null
+            ? () =>
+                  showWorkSessionEditor(context, task: item, session: e.session)
             : () => showItemEditor(context, item: item),
         onLongPress: item == null
             ? null
@@ -202,7 +236,7 @@ class _DayColumn extends ConsumerWidget {
 
   /// Opens the add sheet as a task at the tapped time (snapped, 1 h).
   void _addAt(BuildContext context, double dy) {
-    final raw = startMinutes + (dy / weekHourHeight * 60).floor();
+    final raw = scale.minuteAt(dy + scale.y(startMinutes));
     final start = (raw ~/ weekSnapMinutes * weekSnapMinutes).clamp(
       0,
       MinutesOfDay.perDay - weekSnapMinutes,

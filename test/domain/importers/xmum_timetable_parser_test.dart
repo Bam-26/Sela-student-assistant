@@ -20,6 +20,30 @@ String _table(List<String> rows) =>
 const _empty = '<td>&nbsp;</td>';
 
 void main() {
+  test('large rowspans keep later cells on their actual weekday', () {
+    final result = _parser.parse(
+      _table([
+        '<tr><td>8am-9am</td><td rowspan="999999">MAT101<br>Algebra<br>(Week 1-14)</td>$_empty</tr>',
+        '<tr><td>9am-10am</td><td>SWE401<br>Software<br>(Week 1-14)</td></tr>',
+      ]),
+    );
+    expect(result.sessions.map((s) => s.weekday), [1, 2]);
+    expect(result.sessions.first.endMinutes, 24 * 60);
+    expect(result.sessions.last.startMinutes, 9 * 60);
+  });
+
+  test('duplicate day headers do not create extra timetable columns', () {
+    final result = _parser.parse(
+      '<table><tr><th>Time</th><th>Monday</th><th>Monday</th></tr>'
+      '<tr><td>8am-9am</td><td>MAT101<br>Algebra</td><td>SWE401<br>Software</td></tr></table>',
+    );
+    expect(result.sessions.map((s) => s.code), ['MAT101']);
+    expect(
+      result.warnings.any((w) => w.kind == XmumWarningKind.outsideGrid),
+      isTrue,
+    );
+  });
+
   group('fixture xmum_timetable_202609', () {
     final result = _parser.parse(_fixture('xmum_timetable_202609.html'));
     final expected =

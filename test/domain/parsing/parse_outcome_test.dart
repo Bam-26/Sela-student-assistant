@@ -39,13 +39,13 @@ ParseOutcome outcome(String text, {String currency = 'MYR'}) {
 }
 
 void main() {
-  test('task with a date → due 23:59, with estimate', () {
+  test('task with a date has a deadline and ignores legacy estimates', () {
     final item =
         (outcome('submit report next friday 2 jam') as ItemOutcome).item;
     expect(item.type, ItemType.task);
     expect(item.title, 'submit report');
     expect(item.dueAt, DateTime(2026, 10, 30, 23, 59));
-    expect(item.estimateMinutes, 120);
+    expect(item.estimateMinutes, isNull);
     expect(item.startAt, isNull);
     expect(item.source, ItemSource.parser);
   });

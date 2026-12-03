@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sela/domain/engines/money_summary.dart';
+import 'package:sela/domain/entities/app_settings.dart';
 import 'package:sela/domain/entities/expense.dart';
 import 'package:sela/domain/entities/time_types.dart';
 
@@ -21,6 +22,46 @@ Expense _e(
 void main() {
   // Wed 21 Oct 2026; its week is Mon 19 – Sun 25 Oct.
   const today = LocalDate(2026, 10, 21);
+
+  test(
+    'history respects a year boundary and keeps other currencies visible',
+    () {
+      const newYear = LocalDate(2027, 1, 1);
+      final expenses = [
+        _e('previous-week', DateTime(2026, 12, 27, 23, 59), 100),
+        _e('dec', DateTime(2026, 12, 28), 200),
+        _e('jan', DateTime(2027, 1, 1), 300),
+        _e('foreign', DateTime(2027, 1, 2), 400, currency: 'USD'),
+        _e(
+          'pay',
+          DateTime(2027, 1, 3, 23, 59),
+          500,
+        ).copyWith(kind: MoneyKind.income),
+        _e('next-week', DateTime(2027, 1, 4), 600),
+      ];
+      final week = moneyHistory(expenses, newYear, MoneyPeriod.week, 0, 'MYR');
+      expect(week.start, const LocalDate(2026, 12, 28));
+      expect(week.last, const LocalDate(2027, 1, 3));
+      expect((week.spent, week.income), (500, 500));
+      expect(week.days.expand((day) => day.expenses).map((e) => e.id), [
+        'pay',
+        'foreign',
+        'jan',
+        'dec',
+      ]);
+      final month = moneyHistory(
+        expenses,
+        newYear,
+        MoneyPeriod.month,
+        -1,
+        'MYR',
+      );
+      expect(month.start, const LocalDate(2026, 12, 1));
+      expect(month.last, const LocalDate(2026, 12, 31));
+      expect((month.spent, month.income), (300, 0));
+      expect(month.categories.single.amountMinor, 300);
+    },
+  );
 
   group('moneyTotals', () {
     test('day / week / month boundaries', () {
@@ -129,5 +170,44 @@ void main() {
       expect(days.first.totalMinor, 500);
       expect(days.last.totalMinor, 100);
     });
+  });
+
+  test('category days list one category of one month, newest first', () {
+    final shopping = ExpenseCategory.shopping;
+    final expenses = [
+      _e('baju', DateTime(2026, 10, 3, 10), 5000, category: shopping),
+      _e('teko', DateTime(2026, 10, 21, 9), 3000, category: shopping),
+      _e(
+        'usd',
+        DateTime(2026, 10, 21, 8),
+        700,
+        category: shopping,
+        currency: 'USD',
+      ),
+      _e('lunch', DateTime(2026, 10, 21, 12), 1200),
+      _e('sept', DateTime(2026, 9, 30, 23), 900, category: shopping),
+      _e(
+        'refund',
+        DateTime(2026, 10, 5),
+        400,
+        category: shopping,
+      ).copyWith(kind: MoneyKind.income),
+    ];
+    final days = categoryDays(expenses, today, shopping, 'MYR');
+    expect(days.map((d) => d.date), [
+      const LocalDate(2026, 10, 21),
+      const LocalDate(2026, 10, 3),
+    ]);
+    expect(days.expand((d) => d.expenses).map((e) => e.id), [
+      'teko',
+      'usd',
+      'baju',
+    ]);
+    // Other currencies are listed but not added to the total.
+    expect(days.first.totalMinor, 3000);
+    expect(
+      categoryDays(expenses, today, ExpenseCategory.bills, 'MYR'),
+      isEmpty,
+    );
   });
 }

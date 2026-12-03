@@ -6,10 +6,13 @@ import '../../../core/ai_providers.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/today_button.dart';
 import '../../../domain/entities/ai_engine.dart';
 import '../../../domain/services/ai_outcome.dart';
 import '../widgets/engine_picker_sheet.dart';
 import '../widgets/settings_box.dart';
+import '../widgets/voice_quota_line.dart';
+import 'terms_screen.dart';
 
 /// Settings → AI & Voice: what Sela uses right now, and the user's own
 /// text and voice AI (bring your own key). Sela works fully without them.
@@ -35,7 +38,8 @@ class AiVoiceScreen extends ConsumerWidget {
         textStatus == EngineStatus.ready &&
         (settings?.aiEnabled ?? true) &&
         usage.problem == null;
-    final voiceOn = voiceStatus == EngineStatus.ready;
+    final voiceProblem = ref.watch(voiceStatusProvider).problem;
+    final voiceOn = voiceStatus == EngineStatus.ready && voiceProblem == null;
 
     SettingsBoxRow engineRow({
       required Key key,
@@ -47,6 +51,7 @@ class AiVoiceScreen extends ConsumerWidget {
       required VoidCallback onTap,
       String? detail,
       String? problem,
+      Widget? extra,
     }) => switch (status) {
       EngineStatus.off => SettingsBoxRow(
         key: key,
@@ -76,6 +81,7 @@ class AiVoiceScreen extends ConsumerWidget {
         label: label,
         title: name!,
         detail: detail,
+        extra: extra,
         stamp: problem,
         stampColor: t.danger,
         action: l10n.aiVoiceFix,
@@ -87,6 +93,7 @@ class AiVoiceScreen extends ConsumerWidget {
         label: label,
         title: name!,
         detail: detail,
+        extra: extra,
         stamp: l10n.aiStampActive,
         action: l10n.aiVoiceChange,
         onTap: onTap,
@@ -94,7 +101,10 @@ class AiVoiceScreen extends ConsumerWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.aiVoiceTitle)),
+      appBar: AppBar(
+        title: Text(l10n.aiVoiceTitle),
+        actions: const [TodayButton()],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(SelaSpacing.lg),
         children: [
@@ -127,7 +137,16 @@ class AiVoiceScreen extends ConsumerWidget {
                 title: voiceOn ? voiceName! : l10n.aiVoicePhone,
                 detail: voiceOn
                     ? l10n.aiVoicePhoneBackup
-                    : l10n.aiVoicePhoneOffline,
+                    : switch (voiceProblem) {
+                        AiOutcome.invalidKey => l10n.aiNowKeyRejected(
+                          voiceName ?? '',
+                        ),
+                        AiOutcome.usedUp => l10n.aiNowUsedUp(voiceName ?? ''),
+                        AiOutcome.failed => l10n.aiKeyTestFailed(
+                          voiceName ?? '',
+                        ),
+                        _ => l10n.aiVoicePhoneOffline,
+                      },
               ),
             ],
           ),
@@ -159,14 +178,73 @@ class AiVoiceScreen extends ConsumerWidget {
                 status: voiceStatus,
                 name: voiceName,
                 hint: l10n.aiVoiceVoiceHint,
+                extra: const VoiceQuotaLine(),
+                problem: switch (voiceProblem) {
+                  AiOutcome.invalidKey => l10n.aiStampKeyInvalid,
+                  AiOutcome.usedUp => l10n.aiStampUsedUp,
+                  _ => null,
+                },
                 onTap: () => pickVoiceEngine(context, ref),
               ),
             ],
           ),
+          const SizedBox(height: SelaSpacing.lg),
+          Text(l10n.aiVoiceLanguage, style: TextStyle(color: t.inkMuted)),
+          const SizedBox(height: SelaSpacing.sm),
+          SegmentedButton<String>(
+            key: const ValueKey('voiceLanguage'),
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: '',
+                label: Text(l10n.aiVoiceLangPhone, maxLines: 1),
+              ),
+              ButtonSegment(value: 'id_ID', label: Text(l10n.aiVoiceLangId)),
+              ButtonSegment(value: 'en_US', label: Text(l10n.aiVoiceLangEn)),
+            ],
+            selected: {settings?.voiceLocale ?? ''},
+            onSelectionChanged: (picked) => ref
+                .read(settingsProvider.notifier)
+                .edit(
+                  (s) => s.copyWith(
+                    voiceLocale: picked.first.isEmpty ? null : picked.first,
+                  ),
+                ),
+          ),
+          const SizedBox(height: SelaSpacing.sm),
+          Text(switch (settings?.voiceLocale) {
+            'id_ID' => l10n.aiVoiceIdHint,
+            'en_US' => l10n.aiVoiceEnHint,
+            _ => l10n.aiVoiceAutoHint,
+          }, style: TextStyle(fontSize: 12, color: t.inkMuted)),
           const SizedBox(height: SelaSpacing.md),
           Text(
             l10n.aiVoiceFooter,
             style: TextStyle(fontSize: 12.5, color: t.inkMuted),
+          ),
+          const SizedBox(height: SelaSpacing.md),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton(
+              key: const ValueKey('aiVoiceTerms'),
+              onPressed: () => TermsScreen.open(context),
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(color: t.ink),
+                backgroundColor: t.surface,
+                minimumSize: const Size(double.infinity, 55),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.shield_outlined, size: 19),
+                  const SizedBox(width: 11),
+                  Expanded(child: Text(l10n.termsTitle)),
+                  const Icon(Icons.chevron_right, size: 18),
+                ],
+              ),
+            ),
           ),
         ],
       ),

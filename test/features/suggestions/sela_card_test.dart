@@ -81,7 +81,7 @@ void main() {
     await settle(tester);
 
     expect(find.byKey(const ValueKey('selaCard')), findsOneWidget);
-    expect(cardText('Free 09:00–11:00 · 2h'), findsOneWidget);
+    expect(cardText('09:00–11:00'), findsOneWidget);
     expect(cardText('How about working on'), findsOneWidget);
     expect(cardText('FYP paper'), findsOneWidget);
     // The "needs 1h" line was dropped on 2026-11-06.
@@ -92,14 +92,15 @@ void main() {
     await settle(tester);
 
     final moved = (await d.items.getById('p'))!;
-    expect(moved.startAt, DateTime(2026, 10, 19, 9));
-    expect(moved.endAt, DateTime(2026, 10, 19, 10));
+    expect(moved.startAt, isNull);
+    expect(moved.sessions.single.startAt, DateTime(2026, 10, 19, 9));
+    expect(moved.sessions.single.endAt, DateTime(2026, 10, 19, 9, 30));
     final fb = await d.feedback.getForDate(monday);
     expect(fb.single.action, SuggestionAction.accepted);
     expect(fb.single.itemId, 'p');
     // The card advances to the next suggestion in the remaining gap.
     expect(cardText('Email lecturer'), findsOneWidget);
-    expect(cardText('Free 10:00–11:00 · 1h'), findsOneWidget);
+    expect(cardText('09:30–11:00'), findsOneWidget);
   });
 
   testWidgets('› cycles; Dismiss records feedback and hides it', (

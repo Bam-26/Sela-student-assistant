@@ -4,11 +4,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ai_providers.dart';
 import '../../../core/haptics.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/sela_mascot.dart';
+import '../../../core/widgets/sela_snack_bar.dart';
 import '../../../domain/entities/item.dart';
 import '../../../domain/entities/time_types.dart';
 import '../../../domain/parsing/local_parser.dart';
@@ -16,10 +18,14 @@ import '../../../domain/parsing/parse_outcome.dart';
 import '../../../domain/parsing/parse_result.dart';
 import '../../../domain/parsing/smart_parse.dart';
 import '../../../domain/services/ai_service.dart';
+import '../../../domain/services/voice_input.dart';
 import '../../items/widgets/item_editor_sheet.dart';
+import '../../items/widgets/item_feedback.dart';
+import '../../items/widgets/work_session_sheet.dart';
 import '../../schedule/providers.dart';
 import '../../wishlist/widgets/wish_editor_sheet.dart';
 import '../providers.dart';
+import '../saved_undo.dart';
 import 'chip_editors.dart';
 import 'parse_preview_card.dart';
 
@@ -67,10 +73,29 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar>
   bool _winking = false;
   Timer? _winkTimer;
 
+  /// True while the microphone is open.
+  bool _listening = false;
+  bool _startingVoice = false;
+  int _voiceGeneration = 0;
+  bool _empty = true;
+
+  /// The engine that is listening (stop goes to the same one), and whether
+  /// its clip is being turned into text.
+  VoiceInput? _voice;
+  bool _transcribing = false;
+
+  /// The cloud engine lost the last clip: the hint asks to say it again.
+  bool _voiceRetry = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // The mic turns into the send button as soon as there is text.
+    _controller.addListener(() {
+      final empty = _controller.text.trim().isEmpty;
+      if (empty != _empty && mounted) setState(() => _empty = empty);
+    });
   }
 
   /// The preview's height limit follows the keyboard.
@@ -80,10 +105,40 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar>
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.paused &&
+        state != AppLifecycleState.detached) {
+      return;
+    }
+    _cancelVoice();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // IndexedStack keeps inactive tabs alive, so dispose alone would
+    // leave the microphone running after navigating away from Today.
+    if (!TickerMode.valuesOf(context).enabled) _cancelVoice();
+  }
+
+  void _cancelVoice() {
+    if (!_listening && !_startingVoice) return;
+    _voiceGeneration++;
+    unawaited(_voice?.cancel());
+    setState(() {
+      _listening = false;
+      _transcribing = false;
+      _startingVoice = false;
+    });
+  }
+
+  @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _debounce?.cancel();
     _winkTimer?.cancel();
+    _voiceGeneration++;
+    if (_listening || _startingVoice) unawaited(_voice?.cancel());
     _controller.dispose();
     _focus.dispose();
     super.dispose();
@@ -106,6 +161,73 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar>
     );
     _focus.requestFocus();
     _onChanged(text);
+  }
+
+  /// Mic button: start listening, or stop when already listening. Spoken
+  /// words land in the field like typed ones, so they always go through
+  /// the preview card and are never saved on their own.
+  Future<void> _toggleMic() async {
+    if (_startingVoice) return;
+    if (_listening) {
+      final current = _voice;
+      if (current == null || _transcribing) return;
+      if (!current.stopsItself) setState(() => _transcribing = true);
+      await current.stop();
+      return;
+    }
+    // The keys load from the phone's secure storage: wait for them, or a
+    // first tap would always fall back to the phone's speech.
+    final generation = ++_voiceGeneration;
+    setState(() => _startingVoice = true);
+    try {
+      await ref.read(aiKeySlotsProvider.future);
+    } on Object {
+      // A key-store failure still leaves the phone's speech available.
+    }
+    if (!mounted || generation != _voiceGeneration) return;
+    ref.read(voiceStatusProvider.notifier).expire();
+    final voice = ref.read(voiceInputProvider);
+    _voice = voice;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final locale = ref.read(settingsProvider).value?.voiceLocale;
+    setState(() {
+      _listening = true;
+      _voiceRetry = false;
+    });
+    final started = await voice.start(
+      localeId: locale,
+      onText: (text, _) {
+        if (!mounted || generation != _voiceGeneration || text.isEmpty) return;
+        _controller.value = TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: text.length),
+        );
+        _onChanged(text);
+      },
+      onDone: () {
+        if (!mounted || generation != _voiceGeneration) return;
+        setState(() {
+          _listening = false;
+          _transcribing = false;
+        });
+      },
+      onFailed: () {
+        if (!mounted || generation != _voiceGeneration) return;
+        // In the field, not a snackbar: a snackbar would cover the mic.
+        setState(() => _voiceRetry = true);
+      },
+    );
+    if (!mounted || generation != _voiceGeneration) {
+      await voice.cancel();
+      return;
+    }
+    setState(() => _startingVoice = false);
+    if (started || !mounted) return;
+    setState(() => _listening = false);
+    messenger.showSnackBar(
+      selaSnackBar(content: Text(l10n.inputMicUnavailable)),
+    );
   }
 
   void _reset() {
@@ -144,7 +266,9 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar>
     setState(() => _busy = true);
     final r = await ref.read(smartInputProvider).parse(text);
     if (!mounted || gen != _generation) return;
-    if (r.confidence >= LocalParser.autoSaveThreshold) {
+    if (!r.cancelExisting &&
+        !r.scheduleWork &&
+        r.confidence >= LocalParser.autoSaveThreshold) {
       setState(() => _busy = false);
       await _save(r);
       return;
@@ -182,6 +306,8 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar>
       return;
     }
     Haptics.success();
+    // Saved: the keyboard goes away so the user sees the result.
+    _focus.unfocus();
     _generation++;
     _controller.clear();
     _winkTimer?.cancel();
@@ -192,12 +318,48 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar>
       _reset();
       _winking = true;
     });
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.inputSaved(parseTypeLabel(l10n, r.type)))),
-    );
+    final message = outcome is ItemCancellationOutcome
+        ? l10n.badgeCancelled
+        : l10n.inputSaved(parseTypeLabel(l10n, r.type));
+    final undo = undoForOutcome(ref, outcome);
+    if (undo == null) {
+      messenger.showSnackBar(selaSnackBar(content: Text(message)));
+      return;
+    }
+    showUndoFeedback(messenger, l10n, message, undo);
   }
 
   Future<void> _edit(ParseResult r, ItemType type) async {
+    if (r.changeExisting) {
+      if (r.changeTarget != null) {
+        if (r.scheduleWork) {
+          final saved = await showWorkSessionEditor(
+            context,
+            task: r.changeTarget!,
+            date: r.date,
+            startMinutes: r.start,
+            durationMinutes: r.end != null && r.start != null
+                ? r.end! - r.start!
+                : 60,
+          );
+          if (saved != null && mounted) {
+            _focus.unfocus();
+            _generation++;
+            _controller.clear();
+            setState(_reset);
+          }
+        } else {
+          await showItemEditor(context, item: r.changeTarget);
+        }
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          selaSnackBar(
+            content: Text(AppLocalizations.of(context).problemChangeTarget),
+          ),
+        );
+      }
+      return;
+    }
     final now = ref.read(clockProvider).now();
     final today = LocalDate.fromDateTime(now);
     final saved = type == ItemType.someday
@@ -209,10 +371,18 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar>
             date: r.date ?? (r.start != null ? today : null),
             startMinutes: type == ItemType.event ? r.start : null,
             endMinutes: type == ItemType.event ? r.end : null,
-            estimateMinutes: r.estimateMinutes,
             tags: r.tags,
+            courseId: r.courseId,
+            location: r.venue,
+            repeat: r.repeat,
+            dueMinutes: type == ItemType.task && r.start != null
+                ? r.start
+                : r.dueAt == null
+                ? null
+                : MinutesOfDay.fromDateTime(r.dueAt!),
           );
     if (saved == null || !mounted) return;
+    _focus.unfocus();
     _generation++;
     _controller.clear();
     setState(_reset);
@@ -225,6 +395,8 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar>
       ref.read(inputPrefillProvider.notifier).clear();
       _prefill(text);
     });
+    // Loads which AI keys exist before the first line or tap needs them.
+    ref.watch(aiKeySlotsProvider);
     final t = SelaTokens.of(context);
     final l10n = AppLocalizations.of(context);
     final courses = ref.watch(coursesProvider).value ?? const [];
@@ -323,7 +495,7 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar>
 
   /// Thinking while a line is parsed or saved, a wink right after a save.
   SelaMood get _fieldMood {
-    if (_busy || _saving) return SelaMood.thinking;
+    if (_busy || _saving || _listening) return SelaMood.thinking;
     return _winking ? SelaMood.wink : widget.mood;
   }
 
@@ -357,7 +529,13 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar>
               style: TextStyle(color: t.onChrome, fontSize: 15),
               cursorColor: t.sunny,
               decoration: InputDecoration(
-                hintText: l10n.inputHint,
+                hintText: !_listening
+                    ? (_voiceRetry ? l10n.inputVoiceRetry : l10n.inputHint)
+                    : _transcribing
+                    ? l10n.inputThinking
+                    : (_voice?.stopsItself ?? true)
+                    ? l10n.inputListening
+                    : l10n.inputListeningTapStop,
                 hintStyle: TextStyle(color: t.chromeMuted, fontSize: 15),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
@@ -367,12 +545,26 @@ class _SmartInputBarState extends ConsumerState<SmartInputBar>
               ),
             ),
           ),
-          IconButton(
-            key: const ValueKey('inputSend'),
-            tooltip: l10n.inputSend,
-            onPressed: _busy || _saving ? null : _submit,
-            icon: Icon(Icons.arrow_upward, color: t.sunny),
-          ),
+          // Empty field: speak. Something typed: send. Listening: stop.
+          if (_listening || _empty)
+            IconButton(
+              key: const ValueKey('inputMic'),
+              tooltip: _listening ? l10n.inputMicStop : l10n.inputMic,
+              onPressed: _busy || _saving || _startingVoice || _transcribing
+                  ? null
+                  : _toggleMic,
+              icon: Icon(
+                _listening ? Icons.stop_circle_outlined : Icons.mic_none,
+                color: _listening ? t.danger : t.sunny,
+              ),
+            )
+          else
+            IconButton(
+              key: const ValueKey('inputSend'),
+              tooltip: l10n.inputSend,
+              onPressed: _busy || _saving ? null : _submit,
+              icon: Icon(Icons.arrow_upward, color: t.sunny),
+            ),
         ],
       ),
     ),

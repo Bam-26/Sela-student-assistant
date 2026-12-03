@@ -12,8 +12,8 @@ import '../../domain/services/notification_scheduler.dart';
 
 /// [NotificationScheduler] on flutter_local_notifications. Android channels
 /// "Briefings", "Classes", "Tasks"; inexact scheduling only (no exact-alarm
-/// permission). Initializes lazily on first use; every platform error is
-/// logged and swallowed so notifications can never break the app.
+/// permission). Initializes lazily on first use. Scheduling failures propagate
+/// to the reminder coordinator, which reports them and permits a later retry.
 class LocalNotificationScheduler implements NotificationScheduler {
   LocalNotificationScheduler([FlutterLocalNotificationsPlugin? plugin])
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
@@ -36,10 +36,10 @@ class LocalNotificationScheduler implements NotificationScheduler {
       try {
         final zone = await FlutterTimezone.getLocalTimezone();
         tz.setLocalLocation(tz.getLocation(zone.identifier));
-      } on Object catch (e) {
+      } on Object {
         // Instants stay correct (TZDateTime.from keeps the moment); only
         // the zone name is unknown.
-        debugPrint('Time zone lookup failed, using UTC: $e');
+        debugPrint('Time zone lookup failed, using UTC');
       }
       await _plugin.initialize(
         settings: const InitializationSettings(
@@ -64,8 +64,8 @@ class LocalNotificationScheduler implements NotificationScheduler {
         }
       }
       return true;
-    } on Object catch (e) {
-      debugPrint('Notifications unavailable: $e');
+    } on Object {
+      debugPrint('Notifications unavailable');
       return false;
     }
   }
@@ -90,8 +90,8 @@ class LocalNotificationScheduler implements NotificationScheduler {
       }
       final ios = await _ios?.checkPermissions();
       return ios?.isEnabled ?? false;
-    } on Object catch (e) {
-      debugPrint('Notification permission check failed: $e');
+    } on Object {
+      debugPrint('Notification permission check failed');
       return false;
     }
   }
@@ -110,8 +110,8 @@ class LocalNotificationScheduler implements NotificationScheduler {
             sound: true,
           ) ??
           false;
-    } on Object catch (e) {
-      debugPrint('Notification permission request failed: $e');
+    } on Object {
+      debugPrint('Notification permission request failed');
       return false;
     }
   }
@@ -121,6 +121,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
     if (!await _init()) return;
     try {
       await _plugin.cancelAllPendingNotifications();
+      if (plan.isEmpty || !await isPermissionGranted()) return;
       for (final n in plan) {
         final (channelId, channelName) = _channels[n.channel]!;
         await _plugin.zonedSchedule(
@@ -142,8 +143,9 @@ class LocalNotificationScheduler implements NotificationScheduler {
           payload: n.payload,
         );
       }
-    } on Object catch (e) {
-      debugPrint('Scheduling notifications failed: $e');
+    } on Object {
+      debugPrint('Scheduling notifications failed');
+      rethrow;
     }
   }
 
@@ -157,8 +159,8 @@ class LocalNotificationScheduler implements NotificationScheduler {
       final details = await _plugin.getNotificationAppLaunchDetails();
       if (details == null || !details.didNotificationLaunchApp) return null;
       return details.notificationResponse?.payload;
-    } on Object catch (e) {
-      debugPrint('Reading the launch notification failed: $e');
+    } on Object {
+      debugPrint('Reading the launch notification failed');
       return null;
     }
   }

@@ -4,12 +4,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/item.dart';
-import '../providers.dart';
+import 'item_feedback.dart';
 
 /// Swipe a task to the right to toggle done. The row stays in place (the
 /// list updates from the repository), so nothing is actually dismissed.
 class SwipeToDone extends ConsumerWidget {
-  const SwipeToDone({super.key, required this.item, required this.child});
+  const SwipeToDone({
+    super.key,
+    required this.item,
+    required this.child,
+    this.onToggle,
+    this.gestureId,
+  });
+  final Future<void> Function()? onToggle;
+  final String? gestureId;
 
   final Item item;
   final Widget child;
@@ -20,7 +28,7 @@ class SwipeToDone extends ConsumerWidget {
     final t = SelaTokens.of(context);
     final l10n = AppLocalizations.of(context);
     return Dismissible(
-      key: ValueKey('swipe-${item.id}'),
+      key: ValueKey('swipe-${gestureId ?? item.id}'),
       direction: DismissDirection.startToEnd,
       background: Container(
         alignment: Alignment.centerLeft,
@@ -41,7 +49,11 @@ class SwipeToDone extends ConsumerWidget {
         ),
       ),
       confirmDismiss: (_) async {
-        await ref.read(itemActionsProvider).toggleDone(item);
+        if (onToggle != null) {
+          await onToggle!();
+        } else {
+          await toggleItemWithUndo(context, ref, item);
+        }
         return false;
       },
       child: child,

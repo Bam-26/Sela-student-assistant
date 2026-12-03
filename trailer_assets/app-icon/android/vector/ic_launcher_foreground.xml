@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sela the mascot (see SelaMascot): a squircle blob in brand indigo with
+     two ink eyes and a small smile. 108dp canvas, art inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#5B5BD6"
+        android:pathData="M54,30 C73,30 78,35 78,54 C78,73 73,78 54,78 C35,78 30,73 30,54 C30,35 35,30 54,30 Z" />
+    <path
+        android:fillColor="#47FFFFFF"
+        android:pathData="M42,37 C46,35 50,35 52,36 C49,38 44,40 40,44 C39,41 40,38 42,37 Z" />
+    <path
+        android:fillColor="#1F1D2B"
+        android:pathData="M43.2,52 a2.8,4 0 1,0 5.6,0 a2.8,4 0 1,0 -5.6,0 Z" />
+    <path
+        android:fillColor="#1F1D2B"
+        android:pathData="M59.2,52 a2.8,4 0 1,0 5.6,0 a2.8,4 0 1,0 -5.6,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44.6,50.6 a0.9,0.9 0 1,0 1.8,0 a0.9,0.9 0 1,0 -1.8,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M60.6,50.6 a0.9,0.9 0 1,0 1.8,0 a0.9,0.9 0 1,0 -1.8,0 Z" />
+    <path
+        android:strokeColor="#1F1D2B"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M50,60 Q54,63.5 58,60" />
+</vector>

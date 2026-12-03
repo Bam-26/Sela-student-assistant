@@ -36,7 +36,7 @@ final todayInspirationProvider = FutureProvider<DailyInspiration?>((ref) async {
   unawaited(
     engine
         .refreshAhead(date, mode)
-        .catchError((Object e) => debugPrint('Inspiration refresh failed: $e')),
+        .catchError((Object _) => debugPrint('Inspiration refresh failed')),
   );
   return picked;
 });

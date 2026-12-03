@@ -17,6 +17,7 @@ import '../../domain/repositories/schedule_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
 import '../../domain/repositories/suggestion_feedback_repository.dart';
 import '../../domain/services/backup_service.dart';
+import 'backup_validation.dart';
 
 /// Runs [action] atomically (e.g. a Drift transaction). Defaults to direct.
 typedef TransactionRunner = Future<void> Function(
@@ -35,10 +36,22 @@ class JsonBackupService implements BackupService {
     required this.feedback,
     required this.clock,
     TransactionRunner? transaction,
+    this.clearSecrets,
   }) : _transaction = transaction ?? ((action) => action());
 
   static const format = 'sela-backup';
   static const version = 1;
+
+  /// Record sections every backup must contain (possibly empty).
+  static const _recordKeys = [
+    'items',
+    'expenses',
+    'semesters',
+    'courses',
+    'sessions',
+    'exceptions',
+    'suggestionFeedback',
+  ];
 
   final ItemRepository items;
   final ExpenseRepository expenses;
@@ -48,6 +61,7 @@ class JsonBackupService implements BackupService {
   final SuggestionFeedbackRepository feedback;
   final Clock clock;
   final TransactionRunner _transaction;
+  final Future<void> Function()? clearSecrets;
 
   @override
   Future<String> exportJson() async {
@@ -75,8 +89,17 @@ class JsonBackupService implements BackupService {
   @override
   Future<void> importJson(String json) async {
     final parsed = _parse(json);
+    // A backup must not redirect an already-stored key, or silently enable
+    // an external AI destination. Keep this device's choices and consent.
+    final local = await settings.load();
     await _transaction(() async {
-      await settings.save(parsed.settings);
+      await settings.save(
+        parsed.settings.copyWith(
+          textAi: local.textAi,
+          voiceAi: local.voiceAi,
+          aiEnabled: local.aiEnabled && parsed.settings.aiEnabled,
+        ),
+      );
       if (parsed.rules == null) {
         await rules.clear();
       } else {
@@ -90,39 +113,58 @@ class JsonBackupService implements BackupService {
   }
 
   @override
-  Future<void> resetAll() => _transaction(() async {
-    await settings.save(const AppSettings());
-    await rules.clear();
-    await items.replaceAll(const []);
-    await expenses.replaceAll(const []);
-    await schedule.replaceAll(const ScheduleSnapshot());
-    await feedback.replaceAll(const []);
-  });
+  Future<void> resetAll() async {
+    await clearSecrets?.call();
+    await _transaction(() async {
+      await settings.save(const AppSettings());
+      await rules.clear();
+      await items.replaceAll(const []);
+      await expenses.replaceAll(const []);
+      await schedule.replaceAll(const ScheduleSnapshot());
+      await feedback.replaceAll(const []);
+    });
+  }
 
   /// Decodes everything up-front so bad input never deletes local data.
   _ParsedBackup _parse(String json) {
+    if (json.length > maxBackupBytes ||
+        utf8.encode(json).length > maxBackupBytes) {
+      throw const BackupFormatException('Backup is too large');
+    }
     final Object? decoded;
     try {
       decoded = jsonDecode(json);
-    } on FormatException catch (e) {
-      throw BackupFormatException('Not valid JSON: ${e.message}');
+    } on FormatException {
+      throw const BackupFormatException('Not valid JSON');
     }
     if (decoded is! Map<String, Object?> || decoded['format'] != format) {
       throw const BackupFormatException('Not a Sela backup');
     }
     final data = decoded;
     final fileVersion = data['version'];
-    if (fileVersion is! int || fileVersion > version) {
-      throw BackupFormatException('Unsupported backup version: $fileVersion');
+    if (fileVersion != version) {
+      throw const BackupFormatException('Unsupported backup version');
+    }
+    // Every export since v1 writes all sections. A missing one means a
+    // truncated or hand-made file, and restoring it would wipe local data.
+    if (data['settings'] is! Map<String, Object?> ||
+        !data.containsKey('rules') ||
+        !_recordKeys.every((key) => data[key] is List<Object?>)) {
+      throw const BackupFormatException('Incomplete backup');
     }
     try {
+      for (final key in _recordKeys) {
+        if ((data[key]! as List<Object?>).length > maxBackupRecords) {
+          throw const FormatException('Invalid record collection');
+        }
+      }
       List<T> list<T>(String key, T Function(Map<String, Object?>) fromJson) =>
           [
             for (final e in data[key] as List<Object?>? ?? const [])
               fromJson(e! as Map<String, Object?>),
           ];
       final rulesJson = data['rules'] as Map<String, Object?>?;
-      return _ParsedBackup(
+      final parsed = _ParsedBackup(
         settings: AppSettings.fromJson(
           data['settings'] as Map<String, Object?>? ?? const {},
         ),
@@ -137,8 +179,17 @@ class JsonBackupService implements BackupService {
         ),
         feedback: list('suggestionFeedback', SuggestionFeedback.fromJson),
       );
-    } on Object catch (e) {
-      throw BackupFormatException('Malformed backup: $e');
+      validateBackupData(
+        parsed.settings,
+        parsed.items,
+        parsed.expenses,
+        parsed.schedule,
+        rules: parsed.rules,
+        feedback: parsed.feedback,
+      );
+      return parsed;
+    } on Object {
+      throw const BackupFormatException('Malformed backup');
     }
   }
 }

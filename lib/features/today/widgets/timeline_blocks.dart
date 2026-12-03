@@ -85,8 +85,8 @@ TextStyle? struckStyle(TextStyle? style, bool struck, Color muted) => struck
     ? style?.copyWith(decoration: TextDecoration.lineThrough, color: muted)
     : style;
 
-/// A scheduled task (paper ticket with a done check) or an event (ink
-/// ticket: navy in light mode, near-white in dark).
+/// A scheduled task or suggested rest uses a paper ticket. Other events use
+/// an ink ticket.
 class ItemBlock extends StatelessWidget {
   const ItemBlock({
     super.key,
@@ -103,6 +103,9 @@ class ItemBlock extends StatelessWidget {
   final VoidCallback? onLongPress;
   final VoidCallback? onToggleDone;
 
+  // Accepted rest suggestions use a stable ID independent of the title.
+  static final _restId = RegExp(r'^sela-\d{4}-\d{2}-\d{2}-rest-\d+$');
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -110,8 +113,9 @@ class ItemBlock extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final isTask = item.type == ItemType.task;
     final struck = isTask && item.done;
-    final fill = isTask ? (struck ? t.surfaceAlt : t.surface) : t.ink;
-    final on = isTask ? (struck ? t.inkMuted : t.ink) : t.surface;
+    final paper = isTask || _restId.hasMatch(item.id);
+    final fill = paper ? (struck ? t.surfaceAlt : t.surface) : t.ink;
+    final on = paper ? (struck ? t.inkMuted : t.ink) : t.surface;
     final meta = [
       Fmt.timeRange(range.start, range.end),
       if (item.location case final loc? when loc.isNotEmpty) loc,

@@ -89,7 +89,13 @@ function toPlainText(html) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Allow', 'GET');
   if (req.method !== 'GET') return res.status(405).json({ error: 'GET only' });
+  if (Object.keys(req.query).some(name => name !== 'ref')) {
+    return res.status(400).json({ error: 'unknown parameter' });
+  }
   const ref = req.query.ref;
   const key = process.env.NLT_API_KEY;
   if (typeof ref !== 'string' || !ALLOWED.has(ref)) {
@@ -100,9 +106,27 @@ export default async function handler(req, res) {
     const url =
       'https://api.nlt.to/api/passages?version=NLT' +
       `&ref=${encodeURIComponent(ref)}&key=${encodeURIComponent(key)}`;
-    const upstream = await fetch(url);
+    const upstream = await fetch(url, { signal: AbortSignal.timeout(8000), redirect: 'error' });
     if (!upstream.ok) return res.status(502).json({ error: 'upstream failed' });
-    const text = toPlainText(await upstream.text());
+    if (Number(upstream.headers.get('content-length')) > 256 * 1024) {
+      await upstream.body?.cancel();
+      return res.status(502).json({ error: 'upstream failed' });
+    }
+    const reader = upstream.body?.getReader();
+    if (!reader) return res.status(502).json({ error: 'empty passage' });
+    const chunks = [];
+    let length = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      length += value.length;
+      if (length > 256 * 1024) {
+        await reader.cancel();
+        return res.status(502).json({ error: 'upstream failed' });
+      }
+      chunks.push(value);
+    }
+    const text = toPlainText(Buffer.concat(chunks).toString('utf8'));
     if (!text) return res.status(502).json({ error: 'empty passage' });
     // A verse never changes: repeat requests stay off the API.
     res.setHeader('Cache-Control', 's-maxage=86400');

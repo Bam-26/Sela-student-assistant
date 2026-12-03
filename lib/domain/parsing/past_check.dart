@@ -15,6 +15,7 @@ enum PastKind {
 /// Only tasks, events and replacement classes are checked: notes, wishes and
 /// money have no "when", and a cancelled class may be logged afterwards.
 PastKind? pastKind(ParseResult r, DateTime now) {
+  if (r.cancelExisting) return null;
   final checked =
       r.type == ParseType.task ||
       r.type == ParseType.event ||

@@ -1,10 +1,10 @@
 import '../parsing/parse_context.dart';
 import '../parsing/parse_result.dart';
 
-/// Optional AI help (Gemini via Firebase AI Logic). Implementations must
+/// Optional AI help through the user's selected provider. Implementations must
 /// never throw for normal failures: no answer = `null` / empty list.
 abstract interface class AiService {
-  /// Whether this service can answer at all (Firebase configured).
+  /// Whether the provider has the configuration and credentials it needs.
   bool get isAvailable;
 
   /// Structured reading of [text], or null when the AI can't help.
@@ -13,7 +13,7 @@ abstract interface class AiService {
 
 /// How the AI looks to the user (Settings).
 enum AiStatus {
-  /// Firebase is not set up yet (placeholder `firebase_options.dart`).
+  /// An AI provider is not configured with usable credentials.
   notConfigured,
 
   /// Configured and enabled.

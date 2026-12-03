@@ -77,6 +77,7 @@ class _SemesterStepState extends State<SemesterStep> {
       key: const ValueKey('semesterWeek1'),
       label: l10n.semesterWeek1,
       date: _value.week1Monday,
+      centered: true,
       selectable: (d) => d.weekday == DateTime.monday,
       onChanged: (d) => _set(_value.copyWith(week1Monday: d.mondayOfWeek)),
     );
@@ -102,7 +103,9 @@ class _SemesterStepState extends State<SemesterStep> {
   Widget _weeksStepper(AppLocalizations l10n) {
     final count = _value.weekCount;
     return LabeledBox(
+      key: const ValueKey('semesterWeekCount'),
       label: l10n.semesterWeeks,
+      centered: true,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

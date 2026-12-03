@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import '../../domain/entities/class_exception.dart';
@@ -8,7 +10,9 @@ import '../../domain/entities/item.dart';
 import '../../domain/entities/json_helpers.dart';
 import '../../domain/entities/semester.dart';
 import '../../domain/entities/suggestion_feedback.dart';
+import '../../domain/entities/task_repeat.dart';
 import '../../domain/entities/time_types.dart';
+import '../../domain/entities/work_session.dart';
 import 'database.dart';
 
 // Entity ⇄ row mappers. Instants: epoch ms. Dates: ISO text. Enums: name.
@@ -45,6 +49,14 @@ extension ItemRowMapper on ItemRow {
     link: link,
     starred: starred,
     boughtAt: _instantOrNull(boughtAt),
+    repeat: repeatJson == null
+        ? null
+        : TaskRepeat.fromJson(jsonDecode(repeatJson!) as Map<String, Object?>),
+    seriesId: seriesId,
+    workSessions: [
+      for (final raw in jsonDecode(workSessionsJson) as List)
+        WorkSession.fromJson(Map<String, Object?>.from(raw as Map)),
+    ],
   );
 }
 
@@ -73,6 +85,11 @@ extension ItemMapper on Item {
     link: Value(link),
     starred: Value(starred),
     boughtAt: Value(boughtAt?.millisecondsSinceEpoch),
+    repeatJson: Value(repeat == null ? null : jsonEncode(repeat!.toJson())),
+    seriesId: Value(seriesId),
+    workSessionsJson: Value(
+      jsonEncode(workSessions.map((s) => s.toJson()).toList()),
+    ),
   );
 }
 
