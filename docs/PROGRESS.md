@@ -4,12 +4,14 @@ Last updated 2026-12-02. Requirements and acceptance criteria are in `docs/SPEC.
 
 ## Money page redesign, step 1 (2026-12-03)
 
+- Version bumped to 0.1.3+4 for the release with these Money changes.
 - Money now has a "Today's damage" receipt (today's total and today's expenses) and a "This month" card ("Remaining this month" bar that shrinks to the left, navy / warning / danger, then By category with percentages).
 - New: `domain/engines/month_remaining.dart`, `todaySpending()` in `money_summary.dart`, widgets `today_damage_card.dart`, `month_remaining_card.dart`, `remaining_bar.dart`. Removed `money_totals.dart`. New strings in EN + ID.
-- Tests: added `test/domain/engines/month_remaining_test.dart` and two Money widget tests; updated Money tests for the new layout. Not run yet: `flutter analyze` and `flutter test` (the user runs them).
-- Step 2 done: Transactions is its own page (`screens/transactions_screen.dart`, route `/transactions`), opened from the "All transactions" row at the bottom of Money. Money tests open it for history checks; the text-scale test opens it too. Not run yet: `flutter analyze` and `flutter test`.
-- Edit expense/income sheet: Delete button (closes the sheet, Undo in a snackbar, like the swipe). Shared `expense_delete.dart`; one new widget test. Not run yet.
-- Categories: Drink and Entertainment added (7 in total; Other is labelled Others). Coffee/tea words now give Drink, Netflix/Spotify give Entertainment. Six tests changed from Food to Drink on purpose; five parser cases added. Not run yet.
+- Tests: added `test/domain/engines/month_remaining_test.dart` and two Money widget tests; updated Money tests for the new layout.
+- Step 2 done: Transactions is its own page (`screens/transactions_screen.dart`, route `/transactions`), opened from the "All transactions" row at the bottom of Money. Money tests open it for history checks; the text-scale test opens it too.
+- Edit expense/income sheet: Delete button (closes the sheet, Undo in a snackbar, like the swipe). Shared `expense_delete.dart`; one new widget test.
+- Categories: Drink and Entertainment added (7 in total; Other is labelled Others). Coffee/tea words now give Drink, Netflix/Spotify give Entertainment. Six tests changed from Food to Drink on purpose; five parser cases added.
+- Verified 2026-12-03 by the user: `flutter analyze` 0 errors (7 infos in older files); full `flutter test` 1015 passed, 1 failed (text-scale Money in Indonesian, `pageBack()` needs the English tooltip). Fixed in 81924ef; the user then re-ran `flutter analyze` (0 errors, same 7 infos) and the full `flutter test`: 1016 passed, 0 failed.
 
 ## Last touches before the GitHub upload (2026-12-03, version 0.1.2+3)
 

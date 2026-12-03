@@ -2,7 +2,7 @@ name: sela
 description: "Sela — a personal assistant for university students: notes, tasks, a replacement-aware class timetable, a custom calendar and light expense logging."
 publish_to: 'none'
 
-version: 0.1.2+3
+version: 0.1.3+4
 
 environment:
   sdk: ^3.13.3
