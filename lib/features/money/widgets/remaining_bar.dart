@@ -38,14 +38,18 @@ class RemainingBar extends StatelessWidget {
             key: const ValueKey('moneyRemainingPercent'),
             height: _tagHeight,
             padding: const EdgeInsets.symmetric(horizontal: 5),
-            alignment: Alignment.center,
             color: color,
-            child: Text(
-              '$percent%',
-              style: SelaType.mono(
-                11,
-                color: t.surface,
-                weight: FontWeight.w500,
+            // widthFactor 1 keeps the tag as wide as its text; a Container
+            // `alignment` would stretch it across the whole bar.
+            child: Center(
+              widthFactor: 1,
+              child: Text(
+                '$percent%',
+                style: SelaType.mono(
+                  11,
+                  color: t.surface,
+                  weight: FontWeight.w500,
+                ),
               ),
             ),
           );

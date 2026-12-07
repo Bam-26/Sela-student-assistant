@@ -2,6 +2,12 @@
 
 Last updated 2026-12-02. Requirements and acceptance criteria are in `docs/SPEC.md`. A concise Indonesian portfolio summary and current feature list are in `README.md`.
 
+## Remaining bar fix, 0.1.4+5 (2026-12-04)
+
+- The "88%" tag on the Money remaining bar stretched across the whole card (a `Container` with `alignment` fills its width), so it looked like a second bar. Now `Center(widthFactor: 1)` keeps it as wide as its text, over the end of the fill.
+- New `test/features/money/remaining_bar_test.dart` (tag width, tag position). The user ran `flutter test test/features/money`: all passed.
+- Version bumped to 0.1.4+5 for the release with this fix.
+
 ## Money page redesign, step 1 (2026-12-03)
 
 - Version bumped to 0.1.3+4 for the release with these Money changes.
